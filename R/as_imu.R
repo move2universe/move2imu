@@ -16,6 +16,7 @@ as_imu.move2 <- function(x,
                          gap_tol = 1e-6,
                          merge_continuous = TRUE,
                          drop = FALSE,
+                         allow_two_sample_bursts = FALSE,
                          ...) {
   check_move2_dots(...)
 
@@ -30,6 +31,7 @@ as_imu.move2 <- function(x,
     drop = drop,
     timestamp = move2::mt_time(x),
     track_id = move2::mt_track_id(x),
+    allow_two_sample_bursts = allow_two_sample_bursts,
     ...
   )
 }
@@ -45,6 +47,7 @@ as_imu.data.frame <- function(x,
                               gap_tol = 1e-6,
                               merge_continuous = TRUE,
                               drop = FALSE,
+                              allow_two_sample_bursts = FALSE,
                               ...) {
   # Check lengths and NA track IDs for consistency with move2 inputs
   if (length(timestamp) != nrow(x)) {
@@ -81,6 +84,7 @@ as_imu.data.frame <- function(x,
     gap_tol = gap_tol,
     merge_continuous = merge_continuous,
     drop = drop,
+    allow_two_sample_bursts = allow_two_sample_bursts,
     ...
   )
 }
@@ -96,7 +100,8 @@ as_imu_table <- function(x,
                          freq_tol = 1e-2,
                          gap_tol = 1e-6,
                          merge_continuous = TRUE,
-                         drop = FALSE) {
+                         drop = FALSE,
+                         allow_two_sample_bursts = FALSE) {
   timestamp <- timestamp_to_POSIXct(timestamp, arg = "timestamp")
 
   # Check input arg validity, including units matching and positive values
@@ -146,7 +151,8 @@ as_imu_table <- function(x,
         freq_tol = freq_tol,
         gap_tol = gap_tol,
         merge_continuous = merge_continuous,
-        drop = FALSE
+        drop = FALSE,
+        allow_two_sample_bursts = allow_two_sample_bursts
       )
     }
   )
@@ -169,7 +175,8 @@ as_imu_ <- function(x,
                     freq_tol = 1e-2,
                     gap_tol = 1e-6,
                     merge_continuous = TRUE,
-                    drop = FALSE) {
+                    drop = FALSE,
+                    allow_two_sample_bursts = FALSE) {
   check_colset(x, colset)
 
   imu_rows <- imu_sample_rows(x, sensor = sensor, colset = colset)
@@ -201,7 +208,8 @@ as_imu_ <- function(x,
       timestamp = timestamp,
       track_id = track_id,
       min_freq = min_freq,
-      freq_tol = freq_tol
+      freq_tol = freq_tol,
+      allow_two_sample_bursts = allow_two_sample_bursts
     )
   } else if (type == "compact") {
     out <- as_imu_compact(
@@ -288,7 +296,8 @@ as_imu_expanded <- function(x,
                             timestamp,
                             track_id,
                             min_freq = 0,
-                            freq_tol = 1e-2) {
+                            freq_tol = 1e-2,
+                            allow_two_sample_bursts = FALSE) {
   col_names <- as.character(colset)
   m <- as.matrix(as.data.frame(x)[, col_names])
 
@@ -308,7 +317,8 @@ as_imu_expanded <- function(x,
     timestamp = timestamp,
     track_id = track_id,
     min_freq = min_freq,
-    freq_tol = freq_tol
+    freq_tol = freq_tol,
+    allow_two_sample_bursts = allow_two_sample_bursts
   )
   burst_idx <- parsed$bursts
 
@@ -411,7 +421,8 @@ which_imu_vals <- function(x, colset) {
 #' Based on the timestamps of the samples in expanded-format IMU
 #' data, identify bursts based on the observed sampling frequency. Samples are
 #' first grouped into runs of consistent sampling frequency; any run whose
-#' overall frequency falls below `min_freq` is then split into individual
+#' overall frequency falls below `min_freq`, or that contains only 2 samples
+#' (unless `allow_two_sample_bursts = TRUE`), is then split into individual
 #' (length-1) bursts.
 #'
 #' @details
@@ -445,7 +456,8 @@ parse_bursts <- function(x,
                          timestamp,
                          track_id,
                          min_freq = 0,
-                         freq_tol = 1e-2) {
+                         freq_tol = 1e-2,
+                         allow_two_sample_bursts = FALSE) {
   # Coerce to Hz at the boundary so `1 / min_freq` below is in seconds,
   # matching the second-based sample intervals, regardless of the unit supplied.
   min_freq <- as_hz(min_freq)
@@ -471,26 +483,31 @@ parse_bursts <- function(x,
       is_freq_change <- freq_changes(diff(samp_times), freq_tol = freq_tol)
       run_id <- cumsum(is_freq_change)
 
-      # Explode any run collected slower than `min_freq` by calculating
-      # sample interval times and comparing to the `min_freq`-implied interval
+      runs <- split(samp_times, run_id)
+
+      # Average sample interval of each run (NA for length-1 runs)
       run_intervals <- unname(
         purrr::map_dbl(
-          split(samp_times, run_id),
+          runs,
           function(z) {
             if (length(z) < 2) NA_real_ else (max(z) - min(z)) / (length(z) - 1)
           }
         )
       )
 
+      # Explode all runs that are either slower than the `min_freq` or only 2
+      # samples long (unless `allow_two_sample_bursts = TRUE`)
       too_slow <- !is.na(run_intervals) & (run_intervals > min_interval)
-      run_start <- is_freq_change | too_slow[run_id]
+      is_pair <- lengths(runs, use.names = FALSE) == 2
+      explode <- too_slow | (is_pair & !allow_two_sample_bursts)
+      run_start <- is_freq_change | explode[run_id]
 
-      # Update `run_id` to split runs that were exploded by `min_freq` threshold
+      # Update `run_id` to split the exploded runs
       run_id <- run_id[run_start]
 
       # Calculate frequencies for each run, assigning NA to length-1 runs
       freq <- 1 / run_intervals[run_id]
-      freq[too_slow[run_id] | !is.finite(freq)] <- NA_real_
+      freq[explode[run_id] | !is.finite(freq)] <- NA_real_
 
       # Return as list of burst locations and frequencies
       list(

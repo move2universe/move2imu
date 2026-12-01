@@ -19,6 +19,7 @@ as_gyro(x, ...)
   gap_tol = 1e-06,
   merge_continuous = TRUE,
   drop = FALSE,
+  allow_two_sample_bursts = FALSE,
   ...
 )
 
@@ -32,6 +33,7 @@ as_gyro(x, ...)
   gap_tol = 1e-06,
   merge_continuous = TRUE,
   drop = FALSE,
+  allow_two_sample_bursts = FALSE,
   ...
 )
 }
@@ -94,6 +96,15 @@ be dropped from the output. If \code{drop = FALSE}, then the length of the
 output will match the number of rows in the input data \code{x} and
 bursts will be stored at the index location corresponding to the start time
 of the burst.}
+
+\item{allow_two_sample_bursts}{For expanded-format data, whether a burst
+can consist of only two samples. By default, a burst needs at least
+three samples, because two adjacent samples always imply a consistent
+sampling frequency, even when they come from an irregular signal.
+
+Allowing two-sample bursts may lead to parsing artifacts in the output.
+Set to \code{TRUE} only if your tag settings produce them (e.g., recording at
+1 Hz with a 2 s burst duration).}
 
 \item{timestamp}{When \code{x} is a \code{data.frame}, a vector of timestamps
 corresponding to the recording time of each row of \code{x}.
@@ -189,10 +200,12 @@ producing bursts with spurious sampling frequencies. For example,
 a 20Hz signal. Similarly, gradual timestamp drift within the \code{freq_tol}
 can produce misleading output frequencies for a burst.
 \item \code{freq_tol} also governs the similarity tolerance between two burst sampling
-frequencies when merging bursts (if \code{merge_continuous = TRUE}). Note that
-bursts that do not clear the \code{min_freq} threshold are automatically
-recorded in individual samples with \code{NA} frequency, meaning these cannot
-later be merged.
+frequencies when merging bursts (if \code{merge_continuous = TRUE}).
+\item In expanded-format data, samples that are not grouped into a burst are
+returned individually, with \code{NA} frequency. This happens when a run of
+samples falls below \code{min_freq}, or contains only two samples (see
+\code{allow_two_sample_bursts}). These individual samples cannot later be
+merged.
 \item \code{gap_tol} determines how much deviation in the time gap between bursts
 is tolerated when merging two bursts together, in seconds
 (if \code{merge_continuous = TRUE}). Two adjacent

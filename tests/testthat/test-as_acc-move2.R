@@ -75,8 +75,8 @@ test_that("the data.frame fixtures match their move2 originals", {
 })
 
 test_that("as_acc() takes timestamp and track_id from move2 metadata", {
-  ts <- c(0, 0.1, 0.2, 0.3)
-  id <- c("a", "a", "b", "b")
+  ts <- c(0, 0.1, 0.2, 0.3, 0.4, 0.5)
+  id <- c("a", "a", "a", "b", "b", "b")
 
   d <- acc_example_expanded(ts, id = id)
   m <- df_to_move2(d)
@@ -86,7 +86,7 @@ test_that("as_acc() takes timestamp and track_id from move2 metadata", {
   expect_identical(as_acc(m, drop = TRUE), as_acc_df(d, drop = TRUE))
 
   # The track boundary is genuinely consumed: one burst per track, where
-  # ignoring the split yields a single burst spanning all four samples.
+  # ignoring the split yields a single burst spanning all six samples.
   expect_length(as_acc(m, drop = TRUE), 2)
   expect_length(
     as_acc(d, timestamp = d$timestamp, track_id = NULL, drop = TRUE),

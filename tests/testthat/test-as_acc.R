@@ -505,6 +505,34 @@ test_that("Custom expanded-format colset works end-to-end", {
   expect_identical(as_acc_df(gul, colset = custom), a)
 })
 
+test_that("2-sample runs are split unless `allow_two_sample_bursts = TRUE`", {
+  # Irregularly spaced samples should not produce sets of 2-sample bursts
+  irregular <- acc_example_expanded(c(0, 7, 19, 26, 40, 61))
+  a <- as_acc_df(irregular, drop = TRUE)
+
+  expect_length(a, 6)
+  expect_true(all(is.na(freqs(a))))
+
+  # A 2-sample run next to a real burst is split, and the burst is unaffected
+  m <- acc_example_expanded(c(seq(0, 0.95, by = 0.05), 5, 9))
+  b <- as_acc_df(m, drop = TRUE)
+
+  expect_equal(n_samples(b), c(20, 1, 1))
+  expect_equal(as.numeric(freqs(b)), c(20, NA, NA))
+
+  # 3 regular samples are enough to form a burst
+  expect_length(as_acc_df(acc_example_expanded(c(0, 1, 2)), drop = TRUE), 1)
+
+  # `allow_two_sample_bursts = TRUE` keeps genuine 2-sample bursts
+  pair <- as_acc_df(
+    acc_example_expanded(c(0, 1)),
+    allow_two_sample_bursts = TRUE,
+    drop = TRUE
+  )
+  expect_equal(n_samples(pair), 2)
+  expect_equal(as.numeric(freqs(pair)), 1)
+})
+
 test_that("freq_tol and min_freq control burst parsing (gap_tol does not)", {
   # 1 Hz data with a single 1.001 s hiccup
   ts <- cumsum(c(0, rep(1, 26), 1.001, 0.999, 1, 1))

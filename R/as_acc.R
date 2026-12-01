@@ -61,6 +61,14 @@
 #'   output will match the number of rows in the input data `x` and
 #'   bursts will be stored at the index location corresponding to the start time
 #'   of the burst.
+#' @param allow_two_sample_bursts For expanded-format data, whether a burst
+#'   can consist of only two samples. By default, a burst needs at least
+#'   three samples, because two adjacent samples always imply a consistent
+#'   sampling frequency, even when they come from an irregular signal.
+#'
+#'   Allowing two-sample bursts may lead to parsing artifacts in the output.
+#'   Set to `TRUE` only if your tag settings produce them (e.g., recording at
+#'   1 Hz with a 2 s burst duration).
 #' @param ... These dots are for future extensions and must be empty.
 #'
 #' @details
@@ -134,10 +142,13 @@
 #'   can produce misleading output frequencies for a burst.
 #'
 #' - `freq_tol` also governs the similarity tolerance between two burst sampling
-#'   frequencies when merging bursts (if `merge_continuous = TRUE`). Note that
-#'   bursts that do not clear the `min_freq` threshold are automatically
-#'   recorded in individual samples with `NA` frequency, meaning these cannot
-#'   later be merged.
+#'   frequencies when merging bursts (if `merge_continuous = TRUE`).
+#'
+#' - In expanded-format data, samples that are not grouped into a burst are
+#'   returned individually, with `NA` frequency. This happens when a run of
+#'   samples falls below `min_freq`, or contains only two samples (see
+#'   `allow_two_sample_bursts`). These individual samples cannot later be
+#'   merged.
 #'
 #' - `gap_tol` determines how much deviation in the time gap between bursts
 #'   is tolerated when merging two bursts together, in seconds
@@ -243,6 +254,7 @@ as_acc.move2 <- function(x,
                          gap_tol = 1e-6,
                          merge_continuous = TRUE,
                          drop = FALSE,
+                         allow_two_sample_bursts = FALSE,
                          ...) {
   check_move2_dots(...)
   rlang::check_dots_empty()
@@ -256,6 +268,7 @@ as_acc.move2 <- function(x,
     gap_tol = gap_tol,
     merge_continuous = merge_continuous,
     drop = drop,
+    allow_two_sample_bursts = allow_two_sample_bursts,
     ...
   )
 }
@@ -271,6 +284,7 @@ as_acc.data.frame <- function(x,
                               gap_tol = 1e-6,
                               merge_continuous = TRUE,
                               drop = FALSE,
+                              allow_two_sample_bursts = FALSE,
                               ...) {
   rlang::check_dots_empty()
 
@@ -285,6 +299,7 @@ as_acc.data.frame <- function(x,
     drop = drop,
     timestamp = timestamp,
     track_id = track_id,
+    allow_two_sample_bursts = allow_two_sample_bursts,
     ...
   )
 }

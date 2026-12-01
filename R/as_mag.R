@@ -97,6 +97,7 @@ as_mag.move2 <- function(x,
                          gap_tol = 1e-6,
                          merge_continuous = TRUE,
                          drop = FALSE,
+                         allow_two_sample_bursts = FALSE,
                          ...) {
   check_move2_dots(...)
   rlang::check_dots_empty()
@@ -110,6 +111,7 @@ as_mag.move2 <- function(x,
     gap_tol = gap_tol,
     merge_continuous = merge_continuous,
     drop = drop,
+    allow_two_sample_bursts = allow_two_sample_bursts,
     ...
   )
 }
@@ -124,6 +126,7 @@ as_mag.data.frame <- function(x,
                               gap_tol = 1e-6,
                               merge_continuous = TRUE,
                               drop = FALSE,
+                              allow_two_sample_bursts = FALSE,
                               ...) {
   rlang::check_dots_empty()
 
@@ -138,6 +141,7 @@ as_mag.data.frame <- function(x,
     drop = drop,
     timestamp = timestamp,
     track_id = track_id,
+    allow_two_sample_bursts = allow_two_sample_bursts,
     ...
   )
 }
