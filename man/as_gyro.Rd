@@ -14,7 +14,7 @@ as_gyro(x, ...)
 \method{as_gyro}{move2}(
   x,
   colset = NULL,
-  min_freq = 0,
+  min_freq = 0.5,
   gap_tol = 0.001,
   merge_continuous = TRUE,
   drop = FALSE,
@@ -26,7 +26,7 @@ as_gyro(x, ...)
   timestamp,
   track_id,
   colset = NULL,
-  min_freq = 0,
+  min_freq = 0.5,
   gap_tol = 0.001,
   merge_continuous = TRUE,
   drop = FALSE,
@@ -49,12 +49,10 @@ Several common colsets are listed under \code{\link[=movebank_gyro_colsets]{move
 specify a custom set of columns, use \code{\link[=imu_colset]{imu_colset()}}.}
 
 \item{min_freq}{For expanded-format data, the minimum allowable burst
-frequency in the output.
-Any burst whose derived frequency falls below this value is instead split
-into individual (length-1) bursts. Increase this value to avoid producing
-slow-frequency bursts. By default, all samples recorded at consistent
-intervals will be combined into bursts, regardless of their sampling
-frequency.
+frequency in the output. Any burst whose derived frequency falls below
+this value is instead split into individual (length-1) bursts.
+Increase this value to avoid producing slow-frequency bursts. By default,
+samples recorded at at least 0.5 Hz will be combined into bursts.
 
 Inputs with compatible \link[units:units]{units} are converted to Hz
 internally. If no units are specified, \code{min_freq} is assumed to
@@ -219,8 +217,9 @@ drift is present.
 A sample that can't be grouped with a neighbouring sample is returned on its
 own, with \code{NA} frequency. These samples cannot later be merged with
 \code{\link[=merge_imu]{merge_imu()}}. If they should belong to a burst, increase \code{gap_tol}.
-Samples in runs whose frequency falls below \code{min_freq} are also returned
-individually.
+Samples in runs whose frequency falls below \code{min_freq} (0.5 Hz by default)
+are also returned individually. If you expect slower bursts, lower
+\code{min_freq}.
 }
 
 }

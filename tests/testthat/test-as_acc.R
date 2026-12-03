@@ -529,6 +529,17 @@ test_that("gap_tol and min_freq control burst parsing", {
   expect_length(as_acc_df(two, gap_tol = 0.5, merge_continuous = FALSE, drop = TRUE), 1)
 })
 
+test_that("`min_freq` of 0.5 Hz applies by default", {
+  # Single samples recorded alongside irregular GPS fixes, roughly every 5
+  # minutes. Without the default frequency floor, they would pair up into
+  # two-sample bursts.
+  ts <- cumsum(c(0, 300, 301.5, 298, 302, 299.2, 300.8, 297.5, 303))
+  m <- acc_example_expanded(ts)
+
+  expect_equal(n_samples(as_acc_df(m, drop = TRUE)), rep(1, length(ts)))
+  expect_equal(n_samples(as_acc_df(m, min_freq = 0, drop = TRUE)), c(2, 2, 2, 2, 1))
+})
+
 test_that("Rounded millisecond timestamps parse into one burst by default", {
   # 16 Hz has a 62.5 ms period, so millisecond timestamps alternate between
   # 62 and 63 ms intervals
@@ -909,9 +920,10 @@ test_that("Timestamps that are not POSIXct are normalized", {
 
   # Burst frequencies are derived from the timestamps for expanded data, so a
   # `Date` column must be seconds there too: a daily series is 1/86400 Hz.
+  # `min_freq = 0` keeps such a slow series as a single burst.
   e$timestamp <- as.Date("2020-01-01") + seq_len(nrow(e)) - 1
 
-  daily <- as_acc_df(e, drop = TRUE)
+  daily <- as_acc_df(e, min_freq = 0, drop = TRUE)
 
   expect_equal(as.numeric(freqs(daily)), signif(1 / 86400, 6))
   expect_identical(starts(daily), as.POSIXct("2020-01-01", tz = "UTC"))

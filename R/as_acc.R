@@ -29,12 +29,10 @@
 #'   Several common colsets are listed under [movebank_acc_colsets()]. To
 #'   specify a custom set of columns, use [imu_colset()].
 #' @param min_freq For expanded-format data, the minimum allowable burst
-#'   frequency in the output.
-#'   Any burst whose derived frequency falls below this value is instead split
-#'   into individual (length-1) bursts. Increase this value to avoid producing
-#'   slow-frequency bursts. By default, all samples recorded at consistent
-#'   intervals will be combined into bursts, regardless of their sampling
-#'   frequency.
+#'   frequency in the output. Any burst whose derived frequency falls below
+#'   this value is instead split into individual (length-1) bursts.
+#'   Increase this value to avoid producing slow-frequency bursts. By default,
+#'   samples recorded at at least 0.5 Hz will be combined into bursts.
 #'
 #'   Inputs with compatible [units][units::units] are converted to Hz
 #'   internally. If no units are specified, `min_freq` is assumed to
@@ -172,8 +170,9 @@
 #' A sample that can't be grouped with a neighbouring sample is returned on its
 #' own, with `NA` frequency. These samples cannot later be merged with
 #' [merge_imu()]. If they should belong to a burst, increase `gap_tol`.
-#' Samples in runs whose frequency falls below `min_freq` are also returned
-#' individually.
+#' Samples in runs whose frequency falls below `min_freq` (0.5 Hz by default)
+#' are also returned individually. If you expect slower bursts, lower
+#' `min_freq`.
 #'
 #' @return An object of class `acc` inheriting from class `imu`.
 #'
@@ -247,7 +246,7 @@ as_acc.default <- function(x, ...) {
 #' @export
 as_acc.move2 <- function(x,
                          colset = NULL,
-                         min_freq = 0,
+                         min_freq = 0.5,
                          gap_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE,
@@ -273,7 +272,7 @@ as_acc.data.frame <- function(x,
                               timestamp,
                               track_id,
                               colset = NULL,
-                              min_freq = 0,
+                              min_freq = 0.5,
                               gap_tol = 1e-3,
                               merge_continuous = TRUE,
                               drop = FALSE,
