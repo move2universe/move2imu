@@ -13,7 +13,7 @@ as_imu.move2 <- function(x,
                          colset = NULL,
                          min_freq = 0,
                          freq_tol = 1e-2,
-                         gap_tol = 1e-6,
+                         gap_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE,
                          ...) {
@@ -42,7 +42,7 @@ as_imu.data.frame <- function(x,
                               colset = NULL,
                               min_freq = 0,
                               freq_tol = 1e-2,
-                              gap_tol = 1e-6,
+                              gap_tol = 1e-3,
                               merge_continuous = TRUE,
                               drop = FALSE,
                               ...) {
@@ -94,7 +94,7 @@ as_imu_table <- function(x,
                          colset = NULL,
                          min_freq = 0,
                          freq_tol = 1e-2,
-                         gap_tol = 1e-6,
+                         gap_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE) {
   timestamp <- timestamp_to_POSIXct(timestamp, arg = "timestamp")
@@ -167,7 +167,7 @@ as_imu_ <- function(x,
                     track_id,
                     min_freq = 0,
                     freq_tol = 1e-2,
-                    gap_tol = 1e-6,
+                    gap_tol = 1e-3,
                     merge_continuous = TRUE,
                     drop = FALSE) {
   check_colset(x, colset)
@@ -191,6 +191,9 @@ as_imu_ <- function(x,
     )
   }
 
+  # `gap_tol` is an absolute time; work in plain seconds from here on
+  gap_tol <- as.numeric(units::set_units(gap_tol, "s"))
+
   type <- colset_type(colset)
 
   if (type == "expanded") {
@@ -201,7 +204,7 @@ as_imu_ <- function(x,
       timestamp = timestamp,
       track_id = track_id,
       min_freq = min_freq,
-      freq_tol = freq_tol
+      gap_tol = gap_tol
     )
   } else if (type == "compact") {
     out <- as_imu_compact(
@@ -288,7 +291,7 @@ as_imu_expanded <- function(x,
                             timestamp,
                             track_id,
                             min_freq = 0,
-                            freq_tol = 1e-2) {
+                            gap_tol = 1e-3) {
   col_names <- as.character(colset)
   m <- as.matrix(as.data.frame(x)[, col_names])
 
@@ -308,7 +311,7 @@ as_imu_expanded <- function(x,
     timestamp = timestamp,
     track_id = track_id,
     min_freq = min_freq,
-    freq_tol = freq_tol
+    gap_tol = gap_tol
   )
   burst_idx <- parsed$bursts
 
@@ -410,9 +413,9 @@ which_imu_vals <- function(x, colset) {
 #' @description
 #' Based on the timestamps of the samples in expanded-format IMU
 #' data, identify bursts based on the observed sampling frequency. Samples are
-#' first grouped into runs of consistent sampling frequency; any run whose
-#' overall frequency falls below `min_freq` is then split into individual
-#' (length-1) bursts.
+#' first grouped into runs whose consecutive sample intervals differ by at most
+#' `gap_tol`; any run whose overall frequency falls below `min_freq` is then
+#' split into individual (length-1) bursts.
 #'
 #' @details
 #' For continuous data, IMUs may dynamically update collection frequency.
@@ -428,7 +431,7 @@ which_imu_vals <- function(x, colset) {
 #' For samples at the boundary of a frequency change, there is
 #' a fundamental ambiguity as to whether these samples should be included in
 #' the burst prior to or the burst after the boundary timestamp. See comments
-#' to `freq_changes` for details on our approach.
+#' to `freq_changes()` for details on our approach.
 #'
 #' @inheritParams as_acc
 #' @param x data.frame with expanded-format IMU data
@@ -445,7 +448,7 @@ parse_bursts <- function(x,
                          timestamp,
                          track_id,
                          min_freq = 0,
-                         freq_tol = 1e-2) {
+                         gap_tol = 1e-3) {
   # Coerce to Hz at the boundary so `1 / min_freq` below is in seconds,
   # matching the second-based sample intervals, regardless of the unit supplied.
   min_freq <- as_hz(min_freq)
@@ -467,9 +470,10 @@ parse_bursts <- function(x,
 
       samp_times <- as.numeric(timestamp[i])
 
-      # Identify runs of consistent sampling frequency, within the tolerance
-      is_freq_change <- freq_changes(diff(samp_times), freq_tol = freq_tol)
-      run_id <- cumsum(is_freq_change)
+      # Identify runs of consistent sample intervals, within the timestamp
+      # noise tolerance
+      is_run_start <- freq_changes(diff(samp_times), gap_tol = gap_tol)
+      run_id <- cumsum(is_run_start)
 
       # Explode any run collected slower than `min_freq` by calculating
       # sample interval times and comparing to the `min_freq`-implied interval
@@ -483,7 +487,7 @@ parse_bursts <- function(x,
       )
 
       too_slow <- !is.na(run_intervals) & (run_intervals > min_interval)
-      run_start <- is_freq_change | too_slow[run_id]
+      run_start <- is_run_start | too_slow[run_id]
 
       # Update `run_id` to split runs that were exploded by `min_freq` threshold
       run_id <- run_id[run_start]
@@ -506,15 +510,15 @@ parse_bursts <- function(x,
   )
 }
 
-# Identify transition points from one frequency to another within a sequential
-# time difference vector.
+# Identify transition points from one sampling period to another within a
+# sequential time difference vector.
 #
 # Sequential IMU data may change frequency. This can occur either from
 # legitimate burst gaps or from changes in collection frequency. In general,
 # when a change of frequency is detected, we create a new group of IMU
 # values. See `new_freq_regime()` for more on the logic of how split points
 # are determined in ambiguous cases.
-freq_changes <- function(x, freq_tol = 1e-2) {
+freq_changes <- function(x, gap_tol = 1e-3) {
   d <- as.numeric(x)
 
   # Absolute difference between each pair of consecutive sample intervals, in
@@ -523,18 +527,11 @@ freq_changes <- function(x, freq_tol = 1e-2) {
   # the next.
   interval_dev <- abs(diff(d))
 
-  # `freq_tol` is the largest fractional gap allowed between two frequency
-  # estimates: two intervals belong to the same regime when the faster
-  # frequency is at most `(1 + freq_tol)` times the slower. Because the ratio of
-  # the larger to the smaller is invariant under reciprocal, this is identical
-  # whether taken on frequencies or on periods, so we take it directly on the
-  # periods `d` we already have. `fp_time_floor` backstops the relative test
-  # against sub-microsecond timestamp noise on short intervals; that noise is a
-  # time-domain quantity, so the backstop stays on the period difference.
-  prev_period <- d[-length(d)]
-  next_period <- d[-1]
-  ratio_dev <- pmax(prev_period, next_period) / pmin(prev_period, next_period) - 1
-  is_change <- (ratio_dev > freq_tol) & (interval_dev > fp_time_floor)
+  # Two consecutive intervals belong to the same regime when they differ by at
+  # most `gap_tol` seconds. Timestamp noise is a time error, so the tolerance is
+  # absolute rather than relative to the sampling period. `fp_time_floor`
+  # absorbs floating-point noise in the timestamps on top of `gap_tol`.
+  is_change <- interval_dev > gap_tol + fp_time_floor
 
   # Get runs of values within a given tolerance
   freq_within_tol <- cumsum(c(TRUE, is_change))

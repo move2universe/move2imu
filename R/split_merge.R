@@ -49,8 +49,9 @@
 #'   start is within `gap_tol`.
 #'
 #'   For example, setting `gap_tol = 0.02` would allow a burst that starts up
-#'   to 0.02 seconds after the end of the previous burst to be merged. See
-#'   details.
+#'   to 0.02 seconds before or after the end of the previous burst to be
+#'   merged. The default of 0.001 seconds accommodates timestamps recorded to
+#'   the nearest millisecond. See details.
 #' @param freq_tol Bare numeric value representing the relative tolerance to use
 #'   when determining whether two bursts share a sampling frequency. Bursts can
 #'   only be merged if their frequencies are consistent, within `freq_tol`.
@@ -76,7 +77,7 @@
 #' merge_imu(a)
 merge_imu <- function(x,
                       ids = NULL,
-                      gap_tol = 1e-6,
+                      gap_tol = 1e-3,
                       freq_tol = 1e-2,
                       drop = FALSE) {
   assert_imu(x)

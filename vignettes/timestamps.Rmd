@@ -179,7 +179,7 @@ gaps
 Each interval represents a local estimate of the sampling frequency. For
 instance, a signal collected at 20 Hz would produce intervals of 0.05 seconds.
 When all intervals in a sequence are essentially identical, the samples are
-grouped into a single burst with a frequency derived from that interval.
+grouped into a single burst with a frequency derived from those intervals.
 Whenever the time interval between samples changes, a new burst is initiated.
 
 The problem is that without an explicitly-recorded sampling frequency, it is
@@ -189,7 +189,7 @@ timestamps: either will produce irregular sampling intervals.
 ### Adding tolerance when parsing bursts
 
 Looking again at the gaps between the recorded timestamps, we can see that there is
-a small discrepancy that occurs between position 5 and 8. 
+a small discrepancy that occurs between position 5 and 8.
 
 ```{r}
 gaps[5:8]
@@ -201,29 +201,30 @@ the 7th timestamp comes slightly late: 52.5ms elapse before it
 arrives, and the subsequent timestamp thus comes relatively quickly (47.5ms)
 as the sampling frequency reestablishes itself.
 
-This local sampling frequency change initiates a new burst starting with
-the 7th timestamp. However, since this perturbation is quite small and the
-20 Hz sampling frequency starts again immediately afterward, it seems more
-likely that this individual timestamp was simply recorded late rather
-than representing a new collection frequency.
+The changes in the sampling interval initiate a new burst. Because the late
+sample's intervals differ from those on both sides of it, it can't be grouped
+with either neighbour and is returned on its own.
 
-We can smooth over these kinds of issues with the `freq_tol` argument to
-`as_acc()`. `freq_tol` allows you to specify a tolerance around the sampling
-frequency, preventing slight deviations in the sampling frequency from
-triggering a new burst.
+Since this perturbation is quite small and the 20 Hz sampling frequency
+starts again immediately afterward, it seems more likely that this individual
+timestamp was simply recorded late rather than representing a new collection
+frequency.
 
-`freq_tol` is defined relative to the running frequency. That is, two
-frequencies will be considered to belong to the same burst when the faster
-is at most `(1 + freq_tol)` times the slower. In our case, the largest frequency
-gap occurs in the deviation between the 7th and 8th timestamp. Here, the
-difference in the sampling periods (0.005, or 5ms) is roughly 10.5% of the local
-sampling period (0.0475).
+We can smooth over these kinds of issues with the `gap_tol` argument to
+`as_acc()`. `gap_tol` allows you to specify how much noise to allow in the
+recorded timestamps without initating burst splits, in seconds. Two consecutive
+intervals are treated as belonging to the same burst if they differ by at most
+`gap_tol`.
 
-Thus, setting `freq_tol = 0.11` should allow this discrepancy to be absorbed
-into the surrounding burst:
+By default, `gap_tol = 0.001`, which accommodates timestamps recorded to the
+nearest millisecond. But in our example, the largest change from one interval
+to the next is 5 ms (52.5 ms versus 47.5 ms). A `gap_tol` slightly larger than
+0.005 seconds should allow this discrepancy to be absorbed into the surrounding
+burst:
 
 ```{r}
-a <- as_acc(gul, freq_tol = 0.11, drop = TRUE)
+# `gap_tol` can be set as a numeric number of seconds or as explicit units:
+a <- as_acc(gul, gap_tol = units::set_units(55, "ms"), drop = TRUE)
 
 a
 ```
@@ -238,25 +239,24 @@ n_samples(a)
 ```
 
 Note that the second burst, recorded at 1 Hz, does not get subsumed into the
-first, as the sampling frequencies are much more than 11% different.
-However, at very extreme values of `freq_tol`, you *could* in theory force these
+first, as the 28 second gap between them is far larger than 0.006 seconds.
+However, at very extreme values of `gap_tol`, you *could* in theory force these
 signals to merge as well:
 
 ```{r}
 # Don't do this!
-as_acc(gul, freq_tol = 600, drop = TRUE)
+as_acc(gul, gap_tol = 30, drop = TRUE)
 ```
 
 As you can see, this produces a completely spurious burst sampling frequency
 of 0.317 Hz, as the tolerance blends signals from the two frequencies together,
 masking the gap between them. Essentially, we've spread out the time gap
 between the two bursts across all of the samples in this single burst, which
-drastically distorts the true sampling rate. Thus, you should strive to 
-keep the `freq_tol` as low as possible while still accommodating small 
-deviations in your data. If you have larger deviations, you may want to 
-consider analyzing them
-as separate bursts, or manually updating timestamps to avoid unexpected
-behavior of `freq_tol` elsewhere in your data.
+drastically distorts the true sampling rate. Thus, you should strive to
+keep `gap_tol` as low as possible while still accommodating the noise in
+your timestamps. If you have larger deviations, you may want to
+consider analyzing them as separate bursts, or manually updating timestamps
+to avoid unexpected behavior of `gap_tol` elsewhere in your data.
 
 ### Isolated IMU samples
 
@@ -266,8 +266,8 @@ sampling frequency can't be derived from only
 one sample, as no sampling interval exists to imply a certain frequency.
 
 These single-sample bursts can emerge because of timestamp noise, in which
-case they may be able to be incorporated into adjacent bursts by adapting the
-`freq_tol`.
+case they may be able to be incorporated into adjacent bursts by increasing
+`gap_tol`, as we saw above.
 
 Some tags also report single samples of IMU data alongside GPS recordings,
 which are typically reported at much slower frequencies. In these cases, you
@@ -284,7 +284,7 @@ For instance, if we set `min_freq = 2`, we would explode the 1 Hz burst from
 above into individual samples:
 
 ```{r}
-as_acc(gul, freq_tol = 0.11, min_freq = 2, drop = TRUE)
+as_acc(gul, gap_tol = 0.006, min_freq = 2, drop = TRUE)
 ```
 
 Note that individual samples will always have an `NA` frequency, which will

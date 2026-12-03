@@ -4,7 +4,7 @@
 \alias{merge_imu}
 \title{Merge adjacent bursts in an IMU vector}
 \usage{
-merge_imu(x, ids = NULL, gap_tol = 1e-06, freq_tol = 0.01, drop = FALSE)
+merge_imu(x, ids = NULL, gap_tol = 0.001, freq_tol = 0.01, drop = FALSE)
 }
 \arguments{
 \item{x}{An IMU vector (\code{acc}, \code{mag}, or \code{gyro})}
@@ -19,8 +19,9 @@ adjacent when the gap between the first burst's end and the second burst's
 start is within \code{gap_tol}.
 
 For example, setting \code{gap_tol = 0.02} would allow a burst that starts up
-to 0.02 seconds after the end of the previous burst to be merged. See
-details.}
+to 0.02 seconds before or after the end of the previous burst to be
+merged. The default of 0.001 seconds accommodates timestamps recorded to
+the nearest millisecond. See details.}
 
 \item{freq_tol}{Bare numeric value representing the relative tolerance to use
 when determining whether two bursts share a sampling frequency. Bursts can

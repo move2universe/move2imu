@@ -584,7 +584,7 @@ test_that("merge_imu() errors on invalid tolerances", {
 })
 
 test_that("gap_tol bridges a small boundary glitch", {
-  # Two 10 Hz bursts (30 samples = 3 s each). The second starts 0.5 ms late, so
+  # Two 10 Hz bursts (30 samples = 3 s each). The second starts 5 ms late, so
   # they are not exactly adjacent.
   a <- acc(
     c(
@@ -592,14 +592,14 @@ test_that("gap_tol bridges a small boundary glitch", {
       acc_burst_example(31:60, 31:60)
     ),
     frequency = units::set_units(10, "Hz"),
-    start = .as.POSIXct(c(0, 3.0005))
+    start = .as.POSIXct(c(0, 3.005))
   )
 
-  # Default gap_tol keeps them separate (exact adjacency required).
+  # Default gap_tol (1 ms) keeps them separate
   expect_length(merge_imu(a, drop = TRUE), 2)
 
   # A gap_tol larger than the glitch merges them into one burst.
-  merged <- merge_imu(a, gap_tol = 0.001, drop = TRUE)
+  merged <- merge_imu(a, gap_tol = 0.01, drop = TRUE)
   expect_length(merged, 1)
   expect_equal(n_samples(merged), 60L)
   expect_identical(starts(merged), as.POSIXct(0, tz = "UTC", origin = "1970-01-01"))
