@@ -220,11 +220,6 @@ by a timestamp glitch, and the adjacent bursts may have slightly different
 derived frequencies. If you see adjacent bursts with similar frequencies but
 little to no gap between them, then raising the \code{freq_tol} may allow them
 to merge cleanly.
-
-Because of floating-point timestamp noise, some values of \code{freq_tol} and
-\code{gap_tol} may not always admit the frequencies or gaps that you expect. To
-reliably allow frequencies and gaps within a given tolerance, you may want to
-set the values slightly above your desired output tolerance.
 }
 
 \subsection{Timestamp drift}{

@@ -605,6 +605,20 @@ test_that("gap_tol bridges a small boundary glitch", {
   expect_identical(starts(merged), as.POSIXct(0, tz = "UTC", origin = "1970-01-01"))
 })
 
+test_that("A gap of exactly `gap_tol` always counts as adjacent", {
+  # Two 10 Hz bursts (3 s each) at a present-day timestamp, where the second
+  # starts 5 ms after the first ends. Rounding in the stored timestamps makes
+  # the measured gap slightly larger than 0.005 s, but it should still count as
+  # within a `gap_tol` of 0.005.
+  a <- acc(
+    c(acc_burst_example(1:30, 1:30), acc_burst_example(31:60, 31:60)),
+    frequency = units::set_units(10, "Hz"),
+    start = .as.POSIXct(1.7e9 + c(0, 3.005))
+  )
+
+  expect_length(merge_imu(a, gap_tol = 0.005, drop = TRUE), 1)
+})
+
 test_that("freq_tol controls merging across a small frequency glitch", {
   # Two exactly-abutting bursts; the second's frequency is a hair different
   # (10 vs 10.001 Hz, a 0.01% relative difference).

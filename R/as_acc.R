@@ -173,11 +173,6 @@
 #' little to no gap between them, then raising the `freq_tol` may allow them
 #' to merge cleanly.
 #'
-#' Because of floating-point timestamp noise, some values of `freq_tol` and
-#' `gap_tol` may not always admit the frequencies or gaps that you expect. To
-#' reliably allow frequencies and gaps within a given tolerance, you may want to
-#' set the values slightly above your desired output tolerance.
-#'
 #' ### Timestamp drift
 #'
 #' Neither of these tolerance parameters addresses long-running timestamp drift.

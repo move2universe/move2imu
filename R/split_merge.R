@@ -129,9 +129,9 @@ merge_imu <- function(x,
   sv_s <- as.numeric(sv)
 
   # Collapsible bursts must end at the start time of the subsequent burst,
-  # within the absolute `gap_tol`.
+  # within the absolute `gap_tol`, accounting for floating point deviations.
   end_s <- sv_s + ns / fq
-  is_adjacent_burst <- abs(sv_s[-1] - end_s[-nv]) <= gap_tol
+  is_adjacent_burst <- abs(sv_s[-1] - end_s[-nv]) <= gap_tol + fp_time_floor
 
   # If no adjacent bursts, no need to proceed
   if (!any(is_adjacent_burst, na.rm = TRUE)) {

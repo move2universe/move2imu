@@ -166,21 +166,20 @@ check_freq_values <- function(x, arg = rlang::caller_arg(x), call = rlang::calle
 # Absolute floating-point noise floor for POSIXct-derived time differences, in
 # seconds. POSIXct is a double count of seconds since 1970; one ULP at a
 # contemporary epoch (~1.77e9 s) is ~4e-7 s, so a difference of two timestamps
-# carries ~sub-microsecond noise regardless of the sampling frequency. Relative
-# frequency comparisons (which divide by the sample period) inflate this noise
-# at high sampling frequencies, so those comparisons are backstopped with this
-# floor: a deviation must exceed both the relative `freq_tol` AND this absolute
-# floor to count as a real frequency change. This keeps sub-microsecond
-# timestamp jitter from being mistaken for a frequency change on fast (e.g.
-# >1 kHz) data.
+# carries sub-microsecond noise regardless of the sampling frequency. The floor
+# (1e-6 s) sits a few times above the raw ULP to absorb noise accumulated
+# across a burst's timestamps.
 #
-# The floor (1e-6 s) sits a few times above the raw ULP (~4e-7 s) to absorb
-# noise accumulated across a burst's timestamps. The trade-off is that a genuine
-# frequency change between two adjacent, gap-free regimes whose sample periods
-# differ by less than the floor will not be split (it merges into one burst with
-# a blended frequency). This is only an issue when `freq_tol / f` drops below the
-# floor -- i.e. above roughly `freq_tol * 1e6` Hz -- well beyond normal IMU
-# sampling rates, and near the resolution POSIXct can represent anyway.
+# It is used in two ways:
+#
+# - Added to `gap_tol` in absolute time comparisons (grouping samples into
+#   bursts, and checking that adjacent bursts line up when merging). This makes
+#   a difference of exactly `gap_tol` reliably count as within tolerance, rather
+#   than depending on how the timestamps happen to round.
+# - As a backstop to the relative `freq_tol` check when merging: two bursts'
+#   frequencies only count as different if their sample periods also differ by
+#   more than this floor. This keeps sub-microsecond timestamp noise from
+#   looking like a frequency difference on fast (e.g. >1 kHz) data.
 fp_time_floor <- 1e-6
 
 # From dplyr
