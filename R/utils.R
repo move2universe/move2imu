@@ -44,27 +44,6 @@ is_timestamp <- function(x) {
     (is.numeric(x) && !inherits(x, c("difftime", "units")))
 }
 
-# `freq_tol` is a relative tolerance, so it should not have units. But alongside
-# other tolerance arguments that do take units this may be a source of user
-# error. Simple guard to avoid this potential confusion.
-check_freq_tol <- function(freq_tol, call = rlang::caller_env()) {
-  if (inherits(freq_tol, "units")) {
-    abort_move2imu(
-      "{.arg freq_tol} must be a bare numeric value, not a {.cls units} object.",
-      call = call
-    )
-  }
-
-  if (as.numeric(freq_tol) < 0) {
-    abort_move2imu(
-      "{.arg freq_tol} must be greater than or equal to 0.",
-      call = call
-    )
-  }
-
-  invisible(NULL)
-}
-
 timestamp_to_POSIXct <- function(x,
                                  arg = rlang::caller_arg(x),
                                  call = rlang::caller_env()) {
@@ -176,10 +155,9 @@ check_freq_values <- function(x, arg = rlang::caller_arg(x), call = rlang::calle
 #   bursts, and checking that adjacent bursts line up when merging). This makes
 #   a difference of exactly `gap_tol` reliably count as within tolerance, rather
 #   than depending on how the timestamps happen to round.
-# - As a backstop to the relative `freq_tol` check when merging: two bursts'
-#   frequencies only count as different if their sample periods also differ by
-#   more than this floor. This keeps sub-microsecond timestamp noise from
-#   looking like a frequency difference on fast (e.g. >1 kHz) data.
+# - As the tolerance when checking that adjacent bursts share a frequency
+#   before merging: two frequencies count as the same if their sample periods
+#   differ by at most this floor.
 fp_time_floor <- 1e-6
 
 # From dplyr

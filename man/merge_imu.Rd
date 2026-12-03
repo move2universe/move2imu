@@ -4,7 +4,7 @@
 \alias{merge_imu}
 \title{Merge adjacent bursts in an IMU vector}
 \usage{
-merge_imu(x, ids = NULL, gap_tol = 0.001, freq_tol = 0.01, drop = FALSE)
+merge_imu(x, ids = NULL, gap_tol = 0.001, drop = FALSE)
 }
 \arguments{
 \item{x}{An IMU vector (\code{acc}, \code{mag}, or \code{gyro})}
@@ -23,13 +23,6 @@ to 0.02 seconds before or after the end of the previous burst to be
 merged. The default of 0.001 seconds accommodates timestamps recorded to
 the nearest millisecond. See details.}
 
-\item{freq_tol}{Bare numeric value representing the relative tolerance to use
-when determining whether two bursts share a sampling frequency. Bursts can
-only be merged if their frequencies are consistent, within \code{freq_tol}.
-Bursts can be merged when the faster frequency is at most \code{(1 + freq_tol)}
-times the slower. For example, \code{freq_tol = 0.01} merges bursts whose
-frequencies are within 1\% of each other.}
-
 \item{drop}{Logical indicating whether to drop entries that have been merged
 into other bursts. If \code{drop = FALSE} (default), the output will have the
 same length as the input \code{x}, with \code{NA} values at positions where bursts
@@ -42,9 +35,9 @@ A vector of the same class as \code{x}.
 \description{
 For a given IMU vector, identify temporally adjacent bursts and
 merge them into a single burst. Bursts whose end time coincides with the
-start time of the next burst (within \code{gap_tol}) and whose frequencies
-agree (within the relative \code{freq_tol}) are considered adjacent. Bursts
-with different frequencies, axes, or burst data units will not be merged.
+start time of the next burst (within \code{gap_tol}) and that have the same
+frequency are considered adjacent. Bursts with different frequencies, axes,
+or burst data units will not be merged.
 
 To merge bursts with differing units, convert them to a common
 unit first with \code{\link[=set_imu_units]{set_imu_units()}}.
@@ -68,9 +61,10 @@ a consistent burst frequency. If you instead prefer to preserve frequency,
 you will need to manually adjust the frequency of the
 output burst (see \code{\link[=freqs]{freqs()}}) or correct timestamps in the input data.
 
-Bursts with missing frequencies (e.g. a burst with only one sample)
-are not merged. To merge such bursts, you must assign them a sampling
-frequency (see \code{\link[=freqs]{freqs()}}).
+Bursts with missing frequencies (e.g. a burst with only one sample) have no
+frequency and are not merged. Similarly, adjacent bursts with slightly
+different frequencies will also fail to merge. To merge such bursts, you
+must assign them a common sampling frequency (see \code{\link[=freqs]{freqs()}}).
 
 Note that because the burst duration incorporates the elapsed time of the
 period after the last recorded sample, timestamp noise can make a

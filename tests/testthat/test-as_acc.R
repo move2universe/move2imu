@@ -505,19 +505,13 @@ test_that("Custom expanded-format colset works end-to-end", {
   expect_identical(as_acc_df(gul, colset = custom), a)
 })
 
-test_that("gap_tol and min_freq control burst parsing (freq_tol does not)", {
+test_that("gap_tol and min_freq control burst parsing", {
   # 1 Hz data with one timestamp recorded 1.5 ms late. Consecutive intervals
   # (1.0015 s then 0.9985 s) differ by 3 ms, more than the default `gap_tol`.
   ts <- cumsum(c(0, rep(1, 26), 1.0015, 0.9985, 1, 1))
   m <- acc_example_expanded(ts)
 
   expect_equal(n_samples(as_acc_df(m, drop = TRUE)), c(27, 1, 3))
-
-  # `freq_tol` has no effect on parsing
-  expect_identical(
-    as_acc_df(m, merge_continuous = FALSE, drop = TRUE),
-    as_acc_df(m, freq_tol = 0.5, merge_continuous = FALSE, drop = TRUE)
-  )
 
   # A burst whose frequency equals `min_freq` exactly is kept whole
   expect_length(as_acc_df(m, gap_tol = 0.004, min_freq = 1, drop = TRUE), 1)
@@ -598,29 +592,10 @@ test_that("as_acc() validates tolerances", {
       compact,
       timestamp = compact$ts,
       track_id = NULL,
-      freq_tol = -1,
-      merge_continuous = FALSE
-    ),
-    "`freq_tol` must be greater than or equal to 0"
-  )
-  expect_error(
-    as_acc(
-      compact,
-      timestamp = compact$ts,
-      track_id = NULL,
       gap_tol = -1,
       merge_continuous = FALSE
     ),
     "`gap_tol` must be greater than or equal to 0"
-  )
-  expect_error(
-    as_acc(
-      compact,
-      timestamp = compact$ts,
-      track_id = NULL,
-      freq_tol = units::set_units(1e-2, "Hz")
-    ),
-    "`freq_tol` must be a bare numeric value"
   )
 
   # An input with no rows to parse is checked the same way

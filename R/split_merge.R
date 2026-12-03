@@ -3,9 +3,9 @@
 #' @description
 #' For a given IMU vector, identify temporally adjacent bursts and
 #' merge them into a single burst. Bursts whose end time coincides with the
-#' start time of the next burst (within `gap_tol`) and whose frequencies
-#' agree (within the relative `freq_tol`) are considered adjacent. Bursts
-#' with different frequencies, axes, or burst data units will not be merged.
+#' start time of the next burst (within `gap_tol`) and that have the same
+#' frequency are considered adjacent. Bursts with different frequencies, axes,
+#' or burst data units will not be merged.
 #'
 #' To merge bursts with differing units, convert them to a common
 #' unit first with [set_imu_units()].
@@ -29,9 +29,10 @@
 #' you will need to manually adjust the frequency of the
 #' output burst (see [freqs()]) or correct timestamps in the input data.
 #'
-#' Bursts with missing frequencies (e.g. a burst with only one sample)
-#' are not merged. To merge such bursts, you must assign them a sampling
-#' frequency (see [freqs()]).
+#' Bursts with missing frequencies (e.g. a burst with only one sample) have no
+#' frequency and are not merged. Similarly, adjacent bursts with slightly
+#' different frequencies will also fail to merge. To merge such bursts, you
+#' must assign them a common sampling frequency (see [freqs()]).
 #'
 #' Note that because the burst duration incorporates the elapsed time of the
 #' period after the last recorded sample, timestamp noise can make a
@@ -52,12 +53,6 @@
 #'   to 0.02 seconds before or after the end of the previous burst to be
 #'   merged. The default of 0.001 seconds accommodates timestamps recorded to
 #'   the nearest millisecond. See details.
-#' @param freq_tol Bare numeric value representing the relative tolerance to use
-#'   when determining whether two bursts share a sampling frequency. Bursts can
-#'   only be merged if their frequencies are consistent, within `freq_tol`.
-#'   Bursts can be merged when the faster frequency is at most `(1 + freq_tol)`
-#'   times the slower. For example, `freq_tol = 0.01` merges bursts whose
-#'   frequencies are within 1% of each other.
 #' @param drop Logical indicating whether to drop entries that have been merged
 #'   into other bursts. If `drop = FALSE` (default), the output will have the
 #'   same length as the input `x`, with `NA` values at positions where bursts
@@ -78,7 +73,6 @@
 merge_imu <- function(x,
                       ids = NULL,
                       gap_tol = 1e-3,
-                      freq_tol = 1e-2,
                       drop = FALSE) {
   assert_imu(x)
 
@@ -99,8 +93,6 @@ merge_imu <- function(x,
   if (gap_tol < 0) {
     abort_move2imu("{.arg gap_tol} must be greater than or equal to 0.")
   }
-
-  check_freq_tol(freq_tol)
 
   # Work only with non-NA entries; track their original positions
   valid <- which(!is.na(x))
@@ -141,17 +133,10 @@ merge_imu <- function(x,
     return(x)
   }
 
-  # Collapsible bursts must share a sampling frequency, within `(1 + freq_tol)`:
-  # the faster is at most that many times the slower.
-  prev_freq <- fq[-nv]
-  next_freq <- fq[-1]
-  ratio_dev <- pmax(prev_freq, next_freq) / pmin(prev_freq, next_freq) - 1
-
-  # `fp_time_floor` backstops the relative test against sub-microsecond timestamp
-  # jitter. That noise is a time-domain quantity, so the backstop is evaluated on
-  # the implied sample period (1/freq) in seconds, not on the frequency itself.
-  period_dev <- abs(period_s[-1] - period_s[-nv])
-  is_same_freq <- !((ratio_dev > freq_tol) & (period_dev > fp_time_floor))
+  # Collapsible bursts must share a sampling frequency. Frequencies are
+  # compared through their sample periods so that `fp_time_floor` can absorb
+  # floating-point noise.
+  is_same_freq <- abs(period_s[-1] - period_s[-nv]) <= fp_time_floor
 
   bv <- bursts(xv)
 

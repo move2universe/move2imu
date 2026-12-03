@@ -51,20 +51,13 @@
 #'   Inputs with compatible [units][units::units] are converted to seconds
 #'   internally. If no units are specified, `gap_tol` is assumed to be in
 #'   seconds.
-#' @param freq_tol Bare numeric value specifying the relative tolerance to use
-#'   when merging adjacent bursts (see `merge_continuous`). Two bursts can only
-#'   be merged when the faster frequency is at most `(1 + freq_tol)` times the
-#'   slower. For example, `freq_tol = 0.01` merges bursts whose frequencies are
-#'   within 1% of each other.
-#'
-#'   `freq_tol` does not affect how expanded-format samples are grouped into
-#'   bursts (see `gap_tol`). See details.
 #' @param merge_continuous Logical value indicating whether to merge
-#'   adjacent bursts. Two adjacent bursts can be merged if the end of the first
+#'   adjacent bursts. Two adjacent bursts are merged if the end of the first
 #'   burst coincides with the start of the second burst (within `gap_tol`)
-#'   and their frequencies agree (within `freq_tol`). This is useful for
+#'   and they have the same sampling frequency. This is useful for
 #'   processing continuous data that have been stored in chunks
-#'   split at regular intervals (e.g. e-obs data). See [merge_imu()].
+#'   split at regular intervals (i.e. in compact-format data). See
+#'   [merge_imu()].
 #' @param drop Logical indicating whether empty bursts should
 #'   be dropped from the output. If `drop = FALSE`, then the length of the
 #'   output will match the number of rows in the input data `x` and
@@ -118,26 +111,19 @@
 #'
 #' `as_*()` functions allow for a small amount of noise when identifying
 #' burst start and end times and when deciding if adjacent bursts can be merged
-#' together. You can control these parameters with the `gap_tol` and `freq_tol`
-#' arguments.
+#' together. You can control this with the `gap_tol` argument, which sets the
+#' tolerance for noise in the recorded timestamps, in seconds.
 #'
-#' - `gap_tol` sets the tolerance for noise in the recorded timestamps
-#'   themselves, in seconds. When grouping samples
-#'   into bursts, two consecutive intervals belong to the same burst if they
-#'   differ by at most `gap_tol`. For instance, for data recorded at 20 Hz
-#'   (intervals of 50 ms) with `gap_tol = 0.001` (1 ms), an interval of 50 ms
-#'   can be followed by one of 49-51 ms without starting a new burst.
+#' When grouping samples into bursts, two consecutive intervals belong to the
+#' same burst if they differ by at most `gap_tol`. For instance, for data
+#' recorded at 20 Hz (intervals of 50 ms) with `gap_tol = 0.001` (1 ms), an
+#' interval of 50 ms can be followed by one of 49-51 ms without starting a new
+#' burst.
 #'
-#'   Similarly, when merging adjacent bursts, the end of the first burst must
-#'   also be within `gap_tol` of the start of the second burst. Use
-#'   [burst_intervals()] to see the gap times between adjacent bursts.
-#'
-#' - `freq_tol` governs how similar two adjacent bursts' sampling frequencies
-#'   must be if they are to be merged, as a proportion of the smaller frequency.
-#'   Two bursts' frequencies must be within this proportion of each other
-#'   to be merged. (The bursts must also satisfy the input `gap_tol`.) This
-#'   argument is only relevant when merging bursts (i.e. with
-#'   `merge_continuous = TRUE`).
+#' Similarly, when merging adjacent bursts, the end of the first burst must
+#' also be within `gap_tol` of the start of the second burst. Use
+#' [burst_intervals()] to see the gap times between adjacent bursts. Adjacent
+#' bursts are only merged if they also have the same sampling frequency.
 #'
 #' ### Guidelines
 #'
@@ -153,8 +139,8 @@
 #' adjacent intervals of 52 ms and 48 ms. To avoid splitting a burst at this
 #' timestamp, the provided `gap_tol` must cover the difference between the two
 #' (i.e. `0.004`). Note that this is twice the actual error in the timestamp
-#' itself. When the `gap_tol` is too low in these cases, the offending timestamp
-#' will generally end up in a single-sample "burst" of its own.
+#' itself. When `gap_tol` is too low, the burst is split at the late timestamp,
+#' often leaving that sample in a single-sample "burst" of its own.
 #'
 #' You can explore the distribution of sampling intervals in your data with
 #' `table(diff(timestamp))`, where `timestamp` is the vector of timestamps
@@ -167,15 +153,9 @@
 #' frequencies. Keep `gap_tol` below the difference in sampling interval
 #' implied by any frequencies that you need to keep apart.
 #'
-#' `freq_tol` is rarely needed. In some cases, a single burst may be split
-#' by a timestamp glitch, and the adjacent bursts may have slightly different
-#' derived frequencies. If you see adjacent bursts with similar frequencies but
-#' little to no gap between them, then raising the `freq_tol` may allow them
-#' to merge cleanly.
-#'
 #' ### Timestamp drift
 #'
-#' Neither of these tolerance parameters addresses long-running timestamp drift.
+#' `gap_tol` does not address long-running timestamp drift.
 #' Samples that gradually drift in time can have intervals that change by less
 #' than `gap_tol` from one to the next, so they are grouped into a single
 #' burst. Each burst assumes that its samples are evenly-spaced, so recovering
@@ -268,7 +248,6 @@ as_acc.default <- function(x, ...) {
 as_acc.move2 <- function(x,
                          colset = NULL,
                          min_freq = 0,
-                         freq_tol = 1e-2,
                          gap_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE,
@@ -281,7 +260,6 @@ as_acc.move2 <- function(x,
     sensor = "acc",
     colset = colset,
     min_freq = min_freq,
-    freq_tol = freq_tol,
     gap_tol = gap_tol,
     merge_continuous = merge_continuous,
     drop = drop,
@@ -296,7 +274,6 @@ as_acc.data.frame <- function(x,
                               track_id,
                               colset = NULL,
                               min_freq = 0,
-                              freq_tol = 1e-2,
                               gap_tol = 1e-3,
                               merge_continuous = TRUE,
                               drop = FALSE,
@@ -308,7 +285,6 @@ as_acc.data.frame <- function(x,
     sensor = "acc",
     colset = colset,
     min_freq = min_freq,
-    freq_tol = freq_tol,
     gap_tol = gap_tol,
     merge_continuous = merge_continuous,
     drop = drop,

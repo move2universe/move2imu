@@ -15,7 +15,6 @@ as_mag(x, ...)
   x,
   colset = NULL,
   min_freq = 0,
-  freq_tol = 0.01,
   gap_tol = 0.001,
   merge_continuous = TRUE,
   drop = FALSE,
@@ -28,7 +27,6 @@ as_mag(x, ...)
   track_id,
   colset = NULL,
   min_freq = 0,
-  freq_tol = 0.01,
   gap_tol = 0.001,
   merge_continuous = TRUE,
   drop = FALSE,
@@ -62,15 +60,6 @@ Inputs with compatible \link[units:units]{units} are converted to Hz
 internally. If no units are specified, \code{min_freq} is assumed to
 be in Hz.}
 
-\item{freq_tol}{Bare numeric value specifying the relative tolerance to use
-when merging adjacent bursts (see \code{merge_continuous}). Two bursts can only
-be merged when the faster frequency is at most \code{(1 + freq_tol)} times the
-slower. For example, \code{freq_tol = 0.01} merges bursts whose frequencies are
-within 1\% of each other.
-
-\code{freq_tol} does not affect how expanded-format samples are grouped into
-bursts (see \code{gap_tol}). See details.}
-
 \item{gap_tol}{Absolute tolerance (in seconds) for smoothing noise in the
 recorded timestamps. When grouping expanded-format samples into bursts, two
 consecutive sample intervals belong to the same burst if they differ by
@@ -85,11 +74,12 @@ internally. If no units are specified, \code{gap_tol} is assumed to be in
 seconds.}
 
 \item{merge_continuous}{Logical value indicating whether to merge
-adjacent bursts. Two adjacent bursts can be merged if the end of the first
+adjacent bursts. Two adjacent bursts are merged if the end of the first
 burst coincides with the start of the second burst (within \code{gap_tol})
-and their frequencies agree (within \code{freq_tol}). This is useful for
+and they have the same sampling frequency. This is useful for
 processing continuous data that have been stored in chunks
-split at regular intervals (e.g. e-obs data). See \code{\link[=merge_imu]{merge_imu()}}.}
+split at regular intervals (i.e. in compact-format data). See
+\code{\link[=merge_imu]{merge_imu()}}.}
 
 \item{drop}{Logical indicating whether empty bursts should
 be dropped from the output. If \code{drop = FALSE}, then the length of the
@@ -167,26 +157,19 @@ loss of precision due to rounding.
 
 \verb{as_*()} functions allow for a small amount of noise when identifying
 burst start and end times and when deciding if adjacent bursts can be merged
-together. You can control these parameters with the \code{gap_tol} and \code{freq_tol}
-arguments.
-\itemize{
-\item \code{gap_tol} sets the tolerance for noise in the recorded timestamps
-themselves, in seconds. When grouping samples
-into bursts, two consecutive intervals belong to the same burst if they
-differ by at most \code{gap_tol}. For instance, for data recorded at 20 Hz
-(intervals of 50 ms) with \code{gap_tol = 0.001} (1 ms), an interval of 50 ms
-can be followed by one of 49-51 ms without starting a new burst.
+together. You can control this with the \code{gap_tol} argument, which sets the
+tolerance for noise in the recorded timestamps, in seconds.
+
+When grouping samples into bursts, two consecutive intervals belong to the
+same burst if they differ by at most \code{gap_tol}. For instance, for data
+recorded at 20 Hz (intervals of 50 ms) with \code{gap_tol = 0.001} (1 ms), an
+interval of 50 ms can be followed by one of 49-51 ms without starting a new
+burst.
 
 Similarly, when merging adjacent bursts, the end of the first burst must
 also be within \code{gap_tol} of the start of the second burst. Use
-\code{\link[=burst_intervals]{burst_intervals()}} to see the gap times between adjacent bursts.
-\item \code{freq_tol} governs how similar two adjacent bursts' sampling frequencies
-must be if they are to be merged, as a proportion of the smaller frequency.
-Two bursts' frequencies must be within this proportion of each other
-to be merged. (The bursts must also satisfy the input \code{gap_tol}.) This
-argument is only relevant when merging bursts (i.e. with
-\code{merge_continuous = TRUE}).
-}
+\code{\link[=burst_intervals]{burst_intervals()}} to see the gap times between adjacent bursts. Adjacent
+bursts are only merged if they also have the same sampling frequency.
 \subsection{Guidelines}{
 
 In general, \code{gap_tol} should be set at least to the precision of your
@@ -201,8 +184,8 @@ instance, at 20 Hz (intervals of 50 ms), a sample recorded 2 ms late gives
 adjacent intervals of 52 ms and 48 ms. To avoid splitting a burst at this
 timestamp, the provided \code{gap_tol} must cover the difference between the two
 (i.e. \code{0.004}). Note that this is twice the actual error in the timestamp
-itself. When the \code{gap_tol} is too low in these cases, the offending timestamp
-will generally end up in a single-sample "burst" of its own.
+itself. When \code{gap_tol} is too low, the burst is split at the late timestamp,
+often leaving that sample in a single-sample "burst" of its own.
 
 You can explore the distribution of sampling intervals in your data with
 \code{table(diff(timestamp))}, where \code{timestamp} is the vector of timestamps
@@ -214,17 +197,11 @@ would allow signals recorded between 40 Hz (25 ms intervals) and 66.7 Hz
 (15 ms intervals) to be combined. This blending becomes worse at higher
 frequencies. Keep \code{gap_tol} below the difference in sampling interval
 implied by any frequencies that you need to keep apart.
-
-\code{freq_tol} is rarely needed. In some cases, a single burst may be split
-by a timestamp glitch, and the adjacent bursts may have slightly different
-derived frequencies. If you see adjacent bursts with similar frequencies but
-little to no gap between them, then raising the \code{freq_tol} may allow them
-to merge cleanly.
 }
 
 \subsection{Timestamp drift}{
 
-Neither of these tolerance parameters addresses long-running timestamp drift.
+\code{gap_tol} does not address long-running timestamp drift.
 Samples that gradually drift in time can have intervals that change by less
 than \code{gap_tol} from one to the next, so they are grouped into a single
 burst. Each burst assumes that its samples are evenly-spaced, so recovering

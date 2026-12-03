@@ -12,7 +12,6 @@ as_imu.move2 <- function(x,
                          sensor,
                          colset = NULL,
                          min_freq = 0,
-                         freq_tol = 1e-2,
                          gap_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE,
@@ -24,7 +23,6 @@ as_imu.move2 <- function(x,
     sensor = sensor,
     colset = colset,
     min_freq = min_freq,
-    freq_tol = freq_tol,
     gap_tol = gap_tol,
     merge_continuous = merge_continuous,
     drop = drop,
@@ -41,7 +39,6 @@ as_imu.data.frame <- function(x,
                               track_id,
                               colset = NULL,
                               min_freq = 0,
-                              freq_tol = 1e-2,
                               gap_tol = 1e-3,
                               merge_continuous = TRUE,
                               drop = FALSE,
@@ -77,7 +74,6 @@ as_imu.data.frame <- function(x,
     track_id = track_id,
     colset = colset,
     min_freq = min_freq,
-    freq_tol = freq_tol,
     gap_tol = gap_tol,
     merge_continuous = merge_continuous,
     drop = drop,
@@ -93,7 +89,6 @@ as_imu_table <- function(x,
                          track_id,
                          colset = NULL,
                          min_freq = 0,
-                         freq_tol = 1e-2,
                          gap_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE) {
@@ -103,8 +98,6 @@ as_imu_table <- function(x,
   if (as.numeric(as_hz(min_freq)) < 0) {
     abort_move2imu("{.arg min_freq} must be greater than or equal to 0.")
   }
-
-  check_freq_tol(freq_tol)
 
   if (as.numeric(units::set_units(gap_tol, "s")) < 0) {
     abort_move2imu("{.arg gap_tol} must be greater than or equal to 0.")
@@ -143,7 +136,6 @@ as_imu_table <- function(x,
         timestamp = timestamp,
         track_id = track_id,
         min_freq = min_freq,
-        freq_tol = freq_tol,
         gap_tol = gap_tol,
         merge_continuous = merge_continuous,
         drop = FALSE
@@ -166,7 +158,6 @@ as_imu_ <- function(x,
                     timestamp,
                     track_id,
                     min_freq = 0,
-                    freq_tol = 1e-2,
                     gap_tol = 1e-3,
                     merge_continuous = TRUE,
                     drop = FALSE) {
@@ -222,7 +213,6 @@ as_imu_ <- function(x,
       out,
       ids = track_id,
       gap_tol = gap_tol,
-      freq_tol = freq_tol,
       drop = drop
     )
   }
