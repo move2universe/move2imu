@@ -201,17 +201,18 @@ implied by any frequencies that you need to keep apart.
 
 \subsection{Timestamp drift}{
 
-\code{interval_tol} does not address long-running timestamp drift.
 Samples that gradually drift in time can have intervals that change by less
 than \code{interval_tol} from one to the next, so they are grouped into a single
-burst. Each burst assumes that its samples are evenly-spaced, so recovering
-the timestamps from such a burst will show a discrepancy between the original
-timestamps and the burst-derived sample timestamps.
+burst. Each burst assumes that its samples are evenly spaced, so recovering
+the timestamps from such a burst will show a difference between the original
+timestamps and the burst-derived sample timestamps. You can check whether
+drift may be present in your data by looking for discrepancies between the
+burst-derived samples obtained with \code{\link[=imu_samples]{imu_samples()}} and the original input
+timestamps.
 
-You can check whether drift may be present in your data by comparing the
-burst-derived samples obtained with \code{\link[=imu_samples]{imu_samples()}} with the original input
-timestamps. Differences between the two that grow steadily indicate that
-drift is present.
+True clock drift (i.e., drift between the tag's reported time and the actual
+time) can't be accounted for during parsing, as there is no signature of the
+drift in the timestamps themselves.
 }
 
 \subsection{Single-sample bursts}{
