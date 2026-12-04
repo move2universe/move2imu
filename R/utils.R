@@ -151,10 +151,10 @@ check_freq_values <- function(x, arg = rlang::caller_arg(x), call = rlang::calle
 #
 # It is used in two ways:
 #
-# - Added to `gap_tol` in absolute time comparisons (grouping samples into
+# - Added to `interval_tol` in absolute time comparisons (grouping samples into
 #   bursts, and checking that adjacent bursts line up when merging). This makes
-#   a difference of exactly `gap_tol` reliably count as within tolerance, rather
-#   than depending on how the timestamps happen to round.
+#   a difference of exactly `interval_tol` reliably count as within tolerance,
+#   rather than depending on how the timestamps happen to round.
 # - As the tolerance when checking that adjacent bursts share a frequency
 #   before merging: two frequencies count as the same if their sample periods
 #   differ by at most this floor.

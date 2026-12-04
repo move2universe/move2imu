@@ -4,7 +4,7 @@
 \alias{merge_imu}
 \title{Merge adjacent bursts in an IMU vector}
 \usage{
-merge_imu(x, ids = NULL, gap_tol = 0.001, drop = FALSE)
+merge_imu(x, ids = NULL, interval_tol = 0.001, drop = FALSE)
 }
 \arguments{
 \item{x}{An IMU vector (\code{acc}, \code{mag}, or \code{gyro})}
@@ -13,13 +13,13 @@ merge_imu(x, ids = NULL, gap_tol = 0.001, drop = FALSE)
 If provided, bursts in \code{x} will not be merged across different values of
 this vector, even if their timestamps and frequencies align.}
 
-\item{gap_tol}{Absolute tolerance (in seconds) to use when determining
+\item{interval_tol}{Absolute tolerance (in seconds) to use when determining
 whether two bursts are adjacent in time and can be merged. Two bursts are
 adjacent when the gap between the first burst's end and the second burst's
-start is within \code{gap_tol}.
+start is within \code{interval_tol}.
 
-For example, setting \code{gap_tol = 0.02} would allow a burst that starts up
-to 0.02 seconds before or after the end of the previous burst to be
+For example, setting \code{interval_tol = 0.02} would allow a burst that starts
+up to 0.02 seconds before or after the end of the previous burst to be
 merged. The default of 0.001 seconds accommodates timestamps recorded to
 the nearest millisecond. See details.}
 
@@ -35,7 +35,7 @@ A vector of the same class as \code{x}.
 \description{
 For a given IMU vector, identify temporally adjacent bursts and
 merge them into a single burst. Bursts whose end time coincides with the
-start time of the next burst (within \code{gap_tol}) and that have the same
+start time of the next burst (within \code{interval_tol}) and that have the same
 frequency are considered adjacent. Bursts with different frequencies, axes,
 or burst data units will not be merged.
 
@@ -45,12 +45,12 @@ unit first with \code{\link[=set_imu_units]{set_imu_units()}}.
 \details{
 A burst's end is taken as one sample period after its last sample.
 A burst of \code{n} samples at frequency \code{f} therefore ends \code{n / f} seconds after
-its start. The next burst is adjacent when it starts within \code{gap_tol} of
+its start. The next burst is adjacent when it starts within \code{interval_tol} of
 that point.
 
 After merging, the burst's frequency is recomputed from its new
 sample count and overall time span. The gap between the bursts therefore
-impacts the derived output frequency of the new burst. If the \code{gap_tol} is
+impacts the derived output frequency of the new burst. If \code{interval_tol} is
 set to allow any timestamp noise, the gap between the two bursts may not
 precisely correspond with the sampling periods of the bursts being merged.
 In these cases, the recorded output frequency of the merged burst will
@@ -70,7 +70,7 @@ Note that because the burst duration incorporates the elapsed time of the
 period after the last recorded sample, timestamp noise can make a
 subsequent burst appear to start slightly "before" the previous burst
 ends (a small negative time gap). This jitter will also be incorporated into
-\code{gap_tol}.
+\code{interval_tol}.
 }
 \examples{
 a <- acc(

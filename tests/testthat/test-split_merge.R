@@ -568,17 +568,17 @@ test_that("split_imu() round-trip in dataframe workflow", {
   expect_identical(result$a2, a[!is.na(a)])
 })
 
-test_that("merge_imu() errors on an invalid `gap_tol`", {
+test_that("merge_imu() errors on an invalid `interval_tol`", {
   a <- acc(
     c(acc_burst_example(1:30, 1:30), acc_burst_example(31:60, 31:60)),
     frequency = units::set_units(10, "Hz"),
     start = .as.POSIXct(c(0, 3))
   )
 
-  expect_error(merge_imu(a, gap_tol = -1), "`gap_tol` must be greater than")
+  expect_error(merge_imu(a, interval_tol = -1), "`interval_tol` must be greater than")
 })
 
-test_that("gap_tol bridges a small boundary glitch", {
+test_that("interval_tol bridges a small boundary glitch", {
   # Two 10 Hz bursts (30 samples = 3 s each). The second starts 5 ms late, so
   # they are not exactly adjacent.
   a <- acc(
@@ -590,28 +590,28 @@ test_that("gap_tol bridges a small boundary glitch", {
     start = .as.POSIXct(c(0, 3.005))
   )
 
-  # Default gap_tol (1 ms) keeps them separate
+  # Default interval_tol (1 ms) keeps them separate
   expect_length(merge_imu(a, drop = TRUE), 2)
 
-  # A gap_tol larger than the glitch merges them into one burst.
-  merged <- merge_imu(a, gap_tol = 0.01, drop = TRUE)
+  # A interval_tol larger than the glitch merges them into one burst.
+  merged <- merge_imu(a, interval_tol = 0.01, drop = TRUE)
   expect_length(merged, 1)
   expect_equal(n_samples(merged), 60L)
   expect_identical(starts(merged), as.POSIXct(0, tz = "UTC", origin = "1970-01-01"))
 })
 
-test_that("A gap of exactly `gap_tol` always counts as adjacent", {
+test_that("A gap of exactly `interval_tol` always counts as adjacent", {
   # Two 10 Hz bursts (3 s each) at a present-day timestamp, where the second
   # starts 5 ms after the first ends. Rounding in the stored timestamps makes
   # the measured gap slightly larger than 0.005 s, but it should still count as
-  # within a `gap_tol` of 0.005.
+  # within an `interval_tol` of 0.005.
   a <- acc(
     c(acc_burst_example(1:30, 1:30), acc_burst_example(31:60, 31:60)),
     frequency = units::set_units(10, "Hz"),
     start = .as.POSIXct(1.7e9 + c(0, 3.005))
   )
 
-  expect_length(merge_imu(a, gap_tol = 0.005, drop = TRUE), 1)
+  expect_length(merge_imu(a, interval_tol = 0.005, drop = TRUE), 1)
 })
 
 test_that("Bursts merge only if their frequencies match exactly", {
@@ -646,25 +646,25 @@ test_that("Frequencies that differ only by floating-point noise still merge", {
 })
 
 test_that("Bursts with estimated frequencies are not merged", {
-  # 20 Hz samples with one timestamp recorded 2.5 ms late. A `gap_tol` that
+  # 20 Hz samples with one timestamp recorded 2.5 ms late. An `interval_tol` that
   # covers the error (but not the 5 ms change between intervals) splits the
   # samples into two pieces that line up in time, but whose frequencies,
   # estimated from the timestamps, differ slightly (about 19.83 and 20 Hz).
   ts <- cumsum(c(0, rep(0.05, 5), 0.0525, 0.0475, rep(0.05, 4)))
   m <- acc_example_expanded(ts)
-  a <- as_acc_df(m, gap_tol = 0.003, merge_continuous = FALSE, drop = TRUE)
+  a <- as_acc_df(m, interval_tol = 0.003, merge_continuous = FALSE, drop = TRUE)
   expect_equal(n_samples(a), c(7, 5))
 
   # `merge_imu()` keeps the pieces apart, and `as_acc()` and `merge_imu()` agree
-  expect_equal(n_samples(merge_imu(a, gap_tol = 0.003, drop = TRUE)), c(7, 5))
+  expect_equal(n_samples(merge_imu(a, interval_tol = 0.003, drop = TRUE)), c(7, 5))
   expect_identical(
-    merge_imu(a, gap_tol = 0.003, drop = TRUE),
-    as_acc_df(m, gap_tol = 0.003, drop = TRUE)
+    merge_imu(a, interval_tol = 0.003, drop = TRUE),
+    as_acc_df(m, interval_tol = 0.003, drop = TRUE)
   )
 
-  # A `gap_tol` covering the change between intervals keeps them together
+  # An `interval_tol` covering the change between intervals keeps them together
   # while parsing
-  expect_equal(n_samples(as_acc_df(m, gap_tol = 0.006, drop = TRUE)), 12)
+  expect_equal(n_samples(as_acc_df(m, interval_tol = 0.006, drop = TRUE)), 12)
 })
 
 test_that("merged frequency is recomputed from the burst span", {
@@ -690,7 +690,7 @@ test_that("merged frequency is recomputed from the burst span", {
     frequency = units::set_units(10, "Hz"),
     start = .as.POSIXct(c(0, 3.0005))
   )
-  merged <- merge_imu(b, gap_tol = 0.001, drop = TRUE)
+  merged <- merge_imu(b, interval_tol = 0.001, drop = TRUE)
   expect_equal(as.numeric(freqs(merged)), signif(59 / 5.9005, 6))
 })
 

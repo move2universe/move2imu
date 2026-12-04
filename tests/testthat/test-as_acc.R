@@ -505,16 +505,17 @@ test_that("Custom expanded-format colset works end-to-end", {
   expect_identical(as_acc_df(gul, colset = custom), a)
 })
 
-test_that("gap_tol and min_freq control burst parsing", {
+test_that("interval_tol and min_freq control burst parsing", {
   # 1 Hz data with one timestamp recorded 1.5 ms late. Consecutive intervals
-  # (1.0015 s then 0.9985 s) differ by 3 ms, more than the default `gap_tol`.
+  # (1.0015 s then 0.9985 s) differ by 3 ms, more than the default
+  # `interval_tol`.
   ts <- cumsum(c(0, rep(1, 26), 1.0015, 0.9985, 1, 1))
   m <- acc_example_expanded(ts)
 
   expect_equal(n_samples(as_acc_df(m, drop = TRUE)), c(27, 1, 3))
 
   # A burst whose frequency equals `min_freq` exactly is kept whole
-  expect_length(as_acc_df(m, gap_tol = 0.004, min_freq = 1, drop = TRUE), 1)
+  expect_length(as_acc_df(m, interval_tol = 0.004, min_freq = 1, drop = TRUE), 1)
 
   # Genuinely slow data (0.5 Hz) fall below the floor and are exploded into
   # individual (length-1) bursts; with no floor they stay a single burst.
@@ -522,11 +523,11 @@ test_that("gap_tol and min_freq control burst parsing", {
   expect_length(as_acc_df(slow, min_freq = 1, drop = TRUE), 10)
   expect_length(as_acc_df(slow, min_freq = 0, drop = TRUE), 1)
 
-  # `gap_tol` acts during parsing, so gaps are already addressed without needing
-  # a merge
+  # `interval_tol` acts during parsing, so gaps are already addressed without
+  # needing a merge
   two <- acc_example_expanded(c(0:9, 10.5 + 0:9))
   expect_length(as_acc_df(two, drop = TRUE), 2)
-  expect_length(as_acc_df(two, gap_tol = 0.5, merge_continuous = FALSE, drop = TRUE), 1)
+  expect_length(as_acc_df(two, interval_tol = 0.5, merge_continuous = FALSE, drop = TRUE), 1)
 })
 
 test_that("`min_freq` of 0.5 Hz applies by default", {
@@ -550,22 +551,22 @@ test_that("Rounded millisecond timestamps parse into one burst by default", {
   expect_equal(as.numeric(freqs(a)), 16, tolerance = 1e-3)
 })
 
-test_that("Changes in sampling period are split only when larger than `gap_tol`", {
+test_that("Changes in sampling period are split only when larger than `interval_tol`", {
   # A change of tag setting from 20 Hz to 25 Hz (50 ms to 40 ms) is split
   ts <- c(seq(0, by = 0.05, length.out = 50), 2.45 + seq(0.04, by = 0.04, length.out = 50))
   a <- as_acc_df(acc_example_expanded(ts), drop = TRUE)
   expect_equal(as.numeric(freqs(a)), c(20, 25))
 
   # 100 Hz to about 90.9 Hz changes the period by exactly 1 ms (10 ms to
-  # 11 ms), which the default `gap_tol` treats as timestamp noise. The samples
-  # form one burst at an averaged frequency.
+  # 11 ms), which the default `interval_tol` treats as timestamp noise. The
+  # samples form one burst at an averaged frequency.
   ts <- c(seq(0, by = 0.01, length.out = 50), 0.49 + seq(0.011, by = 0.011, length.out = 50))
   m <- acc_example_expanded(ts)
 
   expect_length(as_acc_df(m, drop = TRUE), 1)
 
-  # A smaller `gap_tol` separates the two rates
-  expect_length(as_acc_df(m, gap_tol = 1e-4, drop = TRUE), 2)
+  # A smaller `interval_tol` separates the two rates
+  expect_length(as_acc_df(m, interval_tol = 1e-4, drop = TRUE), 2)
 })
 
 test_that("A lone late timestamp is split off on its own", {
@@ -573,15 +574,15 @@ test_that("A lone late timestamp is split off on its own", {
   ts <- cumsum(c(0, rep(0.05, 5), 0.0525, 0.0475, rep(0.05, 4)))
   m <- acc_example_expanded(ts)
 
-  # With the default `gap_tol`, the late sample is returned on its own and the
-  # samples on either side keep their 20 Hz frequency
+  # With the default `interval_tol`, the late sample is returned on its own and
+  # the samples on either side keep their 20 Hz frequency
   a <- as_acc_df(m, drop = TRUE)
   expect_equal(n_samples(a), c(6, 1, 5))
   expect_equal(as.numeric(freqs(a)), c(20, NA, 20))
 
   # The late sample's intervals (52.5 ms then 47.5 ms) differ by 5 ms. A
-  # `gap_tol` covering that keeps all samples in one burst.
-  b <- as_acc_df(m, gap_tol = 0.006, merge_continuous = FALSE, drop = TRUE)
+  # `interval_tol` covering that keeps all samples in one burst.
+  b <- as_acc_df(m, interval_tol = 0.006, merge_continuous = FALSE, drop = TRUE)
   expect_equal(n_samples(b), 12)
   expect_equal(as.numeric(freqs(b)), 20)
 })
@@ -603,16 +604,16 @@ test_that("as_acc() validates tolerances", {
       compact,
       timestamp = compact$ts,
       track_id = NULL,
-      gap_tol = -1,
+      interval_tol = -1,
       merge_continuous = FALSE
     ),
-    "`gap_tol` must be greater than or equal to 0"
+    "`interval_tol` must be greater than or equal to 0"
   )
 
   # An input with no rows to parse is checked the same way
   expect_error(
-    as_acc(compact[0, ], timestamp = compact$ts[0], track_id = NULL, gap_tol = -1),
-    "`gap_tol` must be greater than or equal to 0"
+    as_acc(compact[0, ], timestamp = compact$ts[0], track_id = NULL, interval_tol = -1),
+    "`interval_tol` must be greater than or equal to 0"
   )
 })
 
@@ -832,11 +833,11 @@ test_that("burst frequency is span-based (unbiased) for non-uniform spacing", {
   m_uniform <- acc_example_expanded(c(0, 1, 2))
   expect_equal(as.numeric(freqs(as_acc_df(m_uniform, drop = TRUE))), 1)
 
-  # Non-uniform spacing normally splits bursts, but a gap_tol covering the
+  # Non-uniform spacing normally splits bursts, but a interval_tol covering the
   # 0.4 s deviation incorporates them together.
   # The derived frequency is biased with (mean(1/diff)); instead use (n-1)/span.
   m_jitter <- acc_example_expanded(c(0, 1, 2.4))
-  a <- as_acc_df(m_jitter, gap_tol = 0.4, drop = TRUE)
+  a <- as_acc_df(m_jitter, interval_tol = 0.4, drop = TRUE)
 
   expect_length(a, 1)
   expect_equal(as.numeric(freqs(a)), signif(2 / 2.4, 6))

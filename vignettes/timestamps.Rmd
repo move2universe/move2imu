@@ -210,21 +210,21 @@ starts again immediately afterward, it seems more likely that this individual
 timestamp was simply recorded late rather than representing a new collection
 frequency.
 
-We can smooth over these kinds of issues with the `gap_tol` argument to
-`as_acc()`. `gap_tol` allows you to specify how much noise to allow in the
+We can smooth over these kinds of issues with the `interval_tol` argument to
+`as_acc()`. `interval_tol` allows you to specify how much noise to allow in the
 recorded timestamps without initating burst splits, in seconds. Two consecutive
 intervals are treated as belonging to the same burst if they differ by at most
-`gap_tol`.
+`interval_tol`.
 
-By default, `gap_tol = 0.001`, which accommodates timestamps recorded to
+By default, `interval_tol = 0.001`, which accommodates timestamps recorded to
 the nearest millisecond. But in our example, the largest change from one
-interval to the next is 5 ms (52.5 ms versus 47.5 ms). A `gap_tol`
+interval to the next is 5 ms (52.5 ms versus 47.5 ms). An `interval_tol`
 slightly larger than 0.005 seconds should allow this discrepancy to be absorbed
 into the surrounding burst:
 
 ```{r}
-# `gap_tol` can be set as a numeric number of seconds or as explicit units:
-a <- as_acc(gul, gap_tol = units::set_units(6, "ms"), drop = TRUE)
+# `interval_tol` can be set as a numeric number of seconds or as explicit units:
+a <- as_acc(gul, interval_tol = units::set_units(6, "ms"), drop = TRUE)
 
 a
 ```
@@ -239,19 +239,19 @@ n_samples(a)
 ```
 
 Note that the second burst, recorded at 1 Hz, does not get subsumed into the
-first, as the 28 second gap between them is far larger than `gap_tol`.
+first, as the 28 second gap between them is far larger than `interval_tol`.
 
-In some cases, though, it is possible for a large `gap_tol` to blend
+In some cases, though, it is possible for a large `interval_tol` to blend
 signals recorded at different frequencies. For instance, a 50 Hz signal produces
 20 ms timestamp intervals, while a 40 Hz signal produces 25 ms timestamp
-intervals. A `gap_tol` of 5 ms would therefore combine these two into
+intervals. An `interval_tol` of 5 ms would therefore combine these two into
 a single burst with an averaged frequency (assuming that the frequency changed
 without a gap in recording).
 
-Thus, you should strive to keep `gap_tol` as low as possible while still
+Thus, you should strive to keep `interval_tol` as low as possible while still
 accommodating the noise in your timestamps. If you have larger deviations, you
 may want to consider analyzing them as separate bursts, or manually updating
-timestamps to avoid unexpected behavior of `gap_tol` elsewhere in your
+timestamps to avoid unexpected behavior of `interval_tol` elsewhere in your
 data.
 
 ### Isolated IMU samples
@@ -263,7 +263,7 @@ one sample, as no sampling interval exists to imply a certain frequency.
 
 These single-sample bursts can emerge because of timestamp noise, in which
 case they may be able to be incorporated into adjacent bursts by increasing
-`gap_tol`, as we saw above.
+`interval_tol`, as we saw above.
 
 Some tags also report single samples of IMU data alongside GPS recordings,
 which are typically reported at much slower frequencies. In these cases, you
@@ -277,7 +277,7 @@ For instance, if we set `min_freq = 2`, we would explode the 1 Hz burst from
 above into individual samples:
 
 ```{r}
-a <- as_acc(gul, gap_tol = 0.006, min_freq = 2, drop = TRUE)
+a <- as_acc(gul, interval_tol = 0.006, min_freq = 2, drop = TRUE)
 
 n_samples(a)
 ```
@@ -371,14 +371,14 @@ prevents the bursts from appearing adjacent to each other in time.
 
 ### Adding tolerance when merging bursts
 
-To address this issue, you can set the `gap_tol` parameter to relax the
+To address this issue, you can set the `interval_tol` parameter to relax the
 requirement that an adjacent burst start immediately as the previous burst ends.
-For instance, a `gap_tol` of 0.03 would allow any two bursts separated
+For instance, an `interval_tol` of 0.03 would allow any two bursts separated
 by a gap of at most 0.03 seconds (and with the same sampling frequency) to be
 merged.
 
 ```{r}
-a <- as_acc(alb, gap_tol = 0.03, drop = TRUE)
+a <- as_acc(alb, interval_tol = 0.03, drop = TRUE)
 ```
 
 Now we can see that the remaining positive gaps are all around 600 seconds

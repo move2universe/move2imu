@@ -37,21 +37,22 @@
 #'   Inputs with compatible [units][units::units] are converted to Hz
 #'   internally. If no units are specified, `min_freq` is assumed to
 #'   be in Hz.
-#' @param gap_tol Absolute tolerance (in seconds) for smoothing noise in the
-#'   recorded timestamps. When grouping expanded-format samples into bursts, two
-#'   consecutive sample intervals belong to the same burst if they differ by
-#'   at most `gap_tol`. When merging adjacent bursts (see `merge_continuous`),
-#'   the next burst must start within `gap_tol` of the end of the previous one.
+#' @param interval_tol Tolerance (in seconds) for noise in the intervals
+#'   between recorded timestamps. When grouping expanded-format samples into
+#'   bursts, two consecutive sample intervals belong to the same burst if they
+#'   differ by at most `interval_tol`. When merging adjacent bursts (see
+#'   `merge_continuous`), the next burst must start within `interval_tol` of the
+#'   end of the previous one.
 #'
 #'   The default of 0.001 accommodates timestamps recorded to the
 #'   nearest millisecond. See details.
 #'
 #'   Inputs with compatible [units][units::units] are converted to seconds
-#'   internally. If no units are specified, `gap_tol` is assumed to be in
+#'   internally. If no units are specified, `interval_tol` is assumed to be in
 #'   seconds.
 #' @param merge_continuous Logical value indicating whether to merge
 #'   adjacent bursts. Two adjacent bursts are merged if the end of the first
-#'   burst coincides with the start of the second burst (within `gap_tol`)
+#'   burst coincides with the start of the second burst (within `interval_tol`)
 #'   and they have the same sampling frequency. This is useful for
 #'   processing continuous data that have been stored in chunks
 #'   split at regular intervals (i.e. in compact-format data). See
@@ -109,53 +110,53 @@
 #'
 #' `as_*()` functions allow for a small amount of noise when identifying
 #' burst start and end times and when deciding if adjacent bursts can be merged
-#' together. You can control this with the `gap_tol` argument, which sets the
-#' tolerance for noise in the recorded timestamps, in seconds.
+#' together. You can control this with the `interval_tol` argument, which sets
+#' how much the intervals between timestamps may vary, in seconds.
 #'
 #' When grouping samples into bursts, two consecutive intervals belong to the
-#' same burst if they differ by at most `gap_tol`. For instance, for data
-#' recorded at 20 Hz (intervals of 50 ms) with `gap_tol = 0.001` (1 ms), an
+#' same burst if they differ by at most `interval_tol`. For instance, for data
+#' recorded at 20 Hz (intervals of 50 ms) with `interval_tol = 0.001` (1 ms), an
 #' interval of 50 ms can be followed by one of 49-51 ms without starting a new
 #' burst.
 #'
 #' Similarly, when merging adjacent bursts, the end of the first burst must
-#' also be within `gap_tol` of the start of the second burst. Use
+#' also be within `interval_tol` of the start of the second burst. Use
 #' [burst_intervals()] to see the gap times between adjacent bursts. Adjacent
 #' bursts are only merged if they also have the same sampling frequency.
 #'
 #' ### Guidelines
 #'
-#' In general, `gap_tol` should be set at least to the precision of your
+#' In general, `interval_tol` should be set at least to the precision of your
 #' timestamps to correctly absorb artifacts that result from timestamp rounding.
-#' For instance, for data reported at the millisecond level, `gap_tol` should
-#' be set to `0.001`. If your data contain additional timestamp jitter (see
-#' below), then raise the `gap_tol` further to account for it.
+#' For instance, for data reported at the millisecond level, `interval_tol`
+#' should be set to `0.001`. If your data contain additional timestamp jitter
+#' (see below), then raise the `interval_tol` further to account for it.
 #'
 #' Sometimes individual timestamps come earlier or later than expected. This
 #' perturbs both the preceding and the subsequent timestamps. For
 #' instance, at 20 Hz (intervals of 50 ms), a sample recorded 2 ms late gives
 #' adjacent intervals of 52 ms and 48 ms. To avoid splitting a burst at this
-#' timestamp, the provided `gap_tol` must cover the difference between the two
-#' (i.e. `0.004`). Note that this is twice the actual error in the timestamp
-#' itself. When `gap_tol` is too low, the burst is split at the late timestamp,
-#' often leaving that sample in a single-sample "burst" of its own.
+#' timestamp, the provided `interval_tol` must cover the difference between the
+#' two (i.e. `0.004`). Note that this is twice the actual error in the timestamp
+#' itself. When `interval_tol` is too low, the burst is split at the late
+#' timestamp, often leaving that sample in a single-sample "burst" of its own.
 #'
 #' You can explore the distribution of sampling intervals in your data with
 #' `table(diff(timestamp))`, where `timestamp` is the vector of timestamps
 #' in your data.
 #'
-#' Note that a high `gap_tol` can risk combining signals from different
-#' frequencies. For instance, at 50 Hz (20 ms intervals), `gap_tol = 0.005`
+#' Note that a high `interval_tol` can risk combining signals from different
+#' frequencies. For instance, at 50 Hz (20 ms intervals), `interval_tol = 0.005`
 #' would allow signals recorded between 40 Hz (25 ms intervals) and 66.7 Hz
 #' (15 ms intervals) to be combined. This blending becomes worse at higher
-#' frequencies. Keep `gap_tol` below the difference in sampling interval
+#' frequencies. Keep `interval_tol` below the difference in sampling interval
 #' implied by any frequencies that you need to keep apart.
 #'
 #' ### Timestamp drift
 #'
-#' `gap_tol` does not address long-running timestamp drift.
+#' `interval_tol` does not address long-running timestamp drift.
 #' Samples that gradually drift in time can have intervals that change by less
-#' than `gap_tol` from one to the next, so they are grouped into a single
+#' than `interval_tol` from one to the next, so they are grouped into a single
 #' burst. Each burst assumes that its samples are evenly-spaced, so recovering
 #' the timestamps from such a burst will show a discrepancy between the original
 #' timestamps and the burst-derived sample timestamps.
@@ -169,7 +170,7 @@
 #'
 #' A sample that can't be grouped with a neighbouring sample is returned on its
 #' own, with `NA` frequency. These samples cannot later be merged with
-#' [merge_imu()]. If they should belong to a burst, increase `gap_tol`.
+#' [merge_imu()]. If they should belong to a burst, increase `interval_tol`.
 #' Samples in runs whose frequency falls below `min_freq` (0.5 Hz by default)
 #' are also returned individually. If you expect slower bursts, lower
 #' `min_freq`.
@@ -247,7 +248,7 @@ as_acc.default <- function(x, ...) {
 as_acc.move2 <- function(x,
                          colset = NULL,
                          min_freq = 0.5,
-                         gap_tol = 1e-3,
+                         interval_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE,
                          ...) {
@@ -259,7 +260,7 @@ as_acc.move2 <- function(x,
     sensor = "acc",
     colset = colset,
     min_freq = min_freq,
-    gap_tol = gap_tol,
+    interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
     ...
@@ -273,7 +274,7 @@ as_acc.data.frame <- function(x,
                               track_id,
                               colset = NULL,
                               min_freq = 0.5,
-                              gap_tol = 1e-3,
+                              interval_tol = 1e-3,
                               merge_continuous = TRUE,
                               drop = FALSE,
                               ...) {
@@ -284,7 +285,7 @@ as_acc.data.frame <- function(x,
     sensor = "acc",
     colset = colset,
     min_freq = min_freq,
-    gap_tol = gap_tol,
+    interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
     timestamp = timestamp,

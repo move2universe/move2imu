@@ -12,7 +12,7 @@ as_imu.move2 <- function(x,
                          sensor,
                          colset = NULL,
                          min_freq = 0.5,
-                         gap_tol = 1e-3,
+                         interval_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE,
                          ...) {
@@ -23,7 +23,7 @@ as_imu.move2 <- function(x,
     sensor = sensor,
     colset = colset,
     min_freq = min_freq,
-    gap_tol = gap_tol,
+    interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
     timestamp = move2::mt_time(x),
@@ -39,7 +39,7 @@ as_imu.data.frame <- function(x,
                               track_id,
                               colset = NULL,
                               min_freq = 0.5,
-                              gap_tol = 1e-3,
+                              interval_tol = 1e-3,
                               merge_continuous = TRUE,
                               drop = FALSE,
                               ...) {
@@ -74,7 +74,7 @@ as_imu.data.frame <- function(x,
     track_id = track_id,
     colset = colset,
     min_freq = min_freq,
-    gap_tol = gap_tol,
+    interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
     ...
@@ -89,7 +89,7 @@ as_imu_table <- function(x,
                          track_id,
                          colset = NULL,
                          min_freq = 0.5,
-                         gap_tol = 1e-3,
+                         interval_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE) {
   timestamp <- timestamp_to_POSIXct(timestamp, arg = "timestamp")
@@ -99,8 +99,8 @@ as_imu_table <- function(x,
     abort_move2imu("{.arg min_freq} must be greater than or equal to 0.")
   }
 
-  if (as.numeric(units::set_units(gap_tol, "s")) < 0) {
-    abort_move2imu("{.arg gap_tol} must be greater than or equal to 0.")
+  if (as.numeric(units::set_units(interval_tol, "s")) < 0) {
+    abort_move2imu("{.arg interval_tol} must be greater than or equal to 0.")
   }
 
   if (nrow(x) == 0) {
@@ -136,7 +136,7 @@ as_imu_table <- function(x,
         timestamp = timestamp,
         track_id = track_id,
         min_freq = min_freq,
-        gap_tol = gap_tol,
+        interval_tol = interval_tol,
         merge_continuous = merge_continuous,
         drop = FALSE
       )
@@ -158,7 +158,7 @@ as_imu_ <- function(x,
                     timestamp,
                     track_id,
                     min_freq = 0.5,
-                    gap_tol = 1e-3,
+                    interval_tol = 1e-3,
                     merge_continuous = TRUE,
                     drop = FALSE) {
   check_colset(x, colset)
@@ -182,8 +182,8 @@ as_imu_ <- function(x,
     )
   }
 
-  # `gap_tol` is an absolute time; work in plain seconds from here on
-  gap_tol <- as.numeric(units::set_units(gap_tol, "s"))
+  # `interval_tol` is an absolute time; work in plain seconds from here on
+  interval_tol <- as.numeric(units::set_units(interval_tol, "s"))
 
   type <- colset_type(colset)
 
@@ -195,7 +195,7 @@ as_imu_ <- function(x,
       timestamp = timestamp,
       track_id = track_id,
       min_freq = min_freq,
-      gap_tol = gap_tol
+      interval_tol = interval_tol
     )
   } else if (type == "compact") {
     out <- as_imu_compact(
@@ -212,7 +212,7 @@ as_imu_ <- function(x,
     out <- merge_imu(
       out,
       ids = track_id,
-      gap_tol = gap_tol,
+      interval_tol = interval_tol,
       drop = drop
     )
   }
@@ -281,7 +281,7 @@ as_imu_expanded <- function(x,
                             timestamp,
                             track_id,
                             min_freq = 0.5,
-                            gap_tol = 1e-3) {
+                            interval_tol = 1e-3) {
   col_names <- as.character(colset)
   m <- as.matrix(as.data.frame(x)[, col_names])
 
@@ -301,7 +301,7 @@ as_imu_expanded <- function(x,
     timestamp = timestamp,
     track_id = track_id,
     min_freq = min_freq,
-    gap_tol = gap_tol
+    interval_tol = interval_tol
   )
   burst_idx <- parsed$bursts
 
@@ -404,8 +404,8 @@ which_imu_vals <- function(x, colset) {
 #' Based on the timestamps of the samples in expanded-format IMU
 #' data, identify bursts based on the observed sampling frequency. Samples are
 #' first grouped into runs whose consecutive sample intervals differ by at most
-#' `gap_tol`; any run whose overall frequency falls below `min_freq` is then
-#' split into individual (length-1) bursts.
+#' `interval_tol`; any run whose overall frequency falls below `min_freq` is
+#' then split into individual (length-1) bursts.
 #'
 #' @details
 #' For continuous data, IMUs may dynamically update collection frequency.
@@ -438,7 +438,7 @@ parse_bursts <- function(x,
                          timestamp,
                          track_id,
                          min_freq = 0.5,
-                         gap_tol = 1e-3) {
+                         interval_tol = 1e-3) {
   # Coerce to Hz at the boundary so `1 / min_freq` below is in seconds,
   # matching the second-based sample intervals, regardless of the unit supplied.
   min_freq <- as_hz(min_freq)
@@ -462,7 +462,7 @@ parse_bursts <- function(x,
 
       # Identify runs of consistent sample intervals, within the timestamp
       # noise tolerance
-      is_run_start <- freq_changes(diff(samp_times), gap_tol = gap_tol)
+      is_run_start <- freq_changes(diff(samp_times), interval_tol = interval_tol)
       run_id <- cumsum(is_run_start)
 
       # Explode any run collected slower than `min_freq` by calculating
@@ -508,7 +508,7 @@ parse_bursts <- function(x,
 # when a change of frequency is detected, we create a new group of IMU
 # values. See `new_freq_regime()` for more on the logic of how split points
 # are determined in ambiguous cases.
-freq_changes <- function(x, gap_tol = 1e-3) {
+freq_changes <- function(x, interval_tol = 1e-3) {
   d <- as.numeric(x)
 
   # Absolute difference between each pair of consecutive sample intervals, in
@@ -518,10 +518,11 @@ freq_changes <- function(x, gap_tol = 1e-3) {
   interval_dev <- abs(diff(d))
 
   # Two consecutive intervals belong to the same regime when they differ by at
-  # most `gap_tol` seconds. Timestamp noise is a time error, so the tolerance is
-  # absolute rather than relative to the sampling period. `fp_time_floor`
-  # absorbs floating-point noise in the timestamps on top of `gap_tol`.
-  is_change <- interval_dev > gap_tol + fp_time_floor
+  # most `interval_tol` seconds. Timestamp noise is a time error, so the
+  # tolerance is absolute rather than relative to the sampling period.
+  # `fp_time_floor` absorbs floating-point noise in the timestamps on top of
+  # `interval_tol`.
+  is_change <- interval_dev > interval_tol + fp_time_floor
 
   # Get runs of values within a given tolerance
   freq_within_tol <- cumsum(c(TRUE, is_change))
