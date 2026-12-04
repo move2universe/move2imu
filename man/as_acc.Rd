@@ -157,7 +157,8 @@ loss of precision due to rounding.
 \verb{as_*()} functions allow for a small amount of noise when identifying
 burst start and end times and when deciding if adjacent bursts can be merged
 together. You can control this with the \code{interval_tol} argument, which sets
-how much the intervals between timestamps may vary, in seconds.
+how much the intervals between timestamps may vary, in seconds. See
+\code{vignette("timestamps", package = "move2imu")} for worked examples.
 
 When grouping samples into bursts, two consecutive intervals belong to the
 same burst if they differ by at most \code{interval_tol}. For instance, for data
