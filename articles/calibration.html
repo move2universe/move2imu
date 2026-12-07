@@ -166,7 +166,12 @@ these data, these tags are generation 1 (tag IDs up to 2241). For the
 purposes of demonstration, we’ll suppose these were collected on low
 sensitivity:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/acc_calibration.html">acc_calibration</a></span><span class="op">(</span>manufacturer <span class="op">=</span> <span class="st">"eobs"</span>, tag_id <span class="op">=</span> <span class="fl">1000</span>, sensitivity <span class="op">=</span> <span class="st">"low"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/acc_calibration.html">acc_calibration</a></span><span class="op">(</span></span>
+<span>  manufacturer <span class="op">=</span> <span class="st">"eobs"</span>,</span>
+<span>  tag_id <span class="op">=</span> <span class="fl">1000</span>,</span>
+<span>  sensitivity <span class="op">=</span> <span class="st">"low"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
 <span><span class="va">cal</span></span>
 <span><span class="co">#&gt; &lt;acc_calibration[1]&gt;</span></span>
 <span><span class="co">#&gt; [1] {offset=[2048] slope=[0.0027] orientation=[1, -1, 1]}</span></span></code></pre></div>
@@ -375,7 +380,12 @@ specifying the offset and slope for the transformation function:</p>
 <p>If the calibration differs by axis, you can specify per-axis
 parameters:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/acc_calibration.html">acc_calibration</a></span><span class="op">(</span>offset_x <span class="op">=</span> <span class="fl">2048</span>, offset_y <span class="op">=</span> <span class="fl">2040</span>, slope <span class="op">=</span> <span class="fl">0.001</span>, orientation_y <span class="op">=</span> <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/acc_calibration.html">acc_calibration</a></span><span class="op">(</span></span>
+<span>  offset_x <span class="op">=</span> <span class="fl">2048</span>,</span>
+<span>  offset_y <span class="op">=</span> <span class="fl">2040</span>,</span>
+<span>  slope <span class="op">=</span> <span class="fl">0.001</span>,</span>
+<span>  orientation_y <span class="op">=</span> <span class="op">-</span><span class="fl">1</span></span>
+<span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;acc_calibration[1]&gt;</span></span>
 <span><span class="co">#&gt; [1] {offset=[2048, 2040, NA] slope=[0.001] orientation=[1, -1, 1]}</span></span></code></pre></div>
 <p>You can also specify individual arguments to override a manufacturer

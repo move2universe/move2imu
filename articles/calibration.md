@@ -119,7 +119,12 @@ sensitivity:
 
 ``` r
 
-cal <- acc_calibration(manufacturer = "eobs", tag_id = 1000, sensitivity = "low")
+cal <- acc_calibration(
+  manufacturer = "eobs",
+  tag_id = 1000,
+  sensitivity = "low"
+)
+
 cal
 #> <acc_calibration[1]>
 #> [1] {offset=[2048] slope=[0.0027] orientation=[1, -1, 1]}
@@ -376,7 +381,12 @@ If the calibration differs by axis, you can specify per-axis parameters:
 
 ``` r
 
-acc_calibration(offset_x = 2048, offset_y = 2040, slope = 0.001, orientation_y = -1)
+acc_calibration(
+  offset_x = 2048,
+  offset_y = 2040,
+  slope = 0.001,
+  orientation_y = -1
+)
 #> <acc_calibration[1]>
 #> [1] {offset=[2048, 2040, NA] slope=[0.001] orientation=[1, -1, 1]}
 ```

@@ -59,8 +59,8 @@ gul <- gul[acc_sample_rows(gul), ][1:21, ]
 
 # Artificially modify the timestamps for this vignette
 ts <- c(
-  rep(29, 2), 
-  cumsum(c(0, rep(.05, 5), .0525, 0.0475, rep(.05, 4))), 
+  rep(29, 2),
+  cumsum(c(0, rep(.05, 5), .0525, 0.0475, rep(.05, 4))),
   seq(30, 35),
   60
 )
