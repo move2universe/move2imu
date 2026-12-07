@@ -2,14 +2,14 @@
 #'
 #' @description
 #' Provides a diagnostic overview of an IMU vector (`acc`, `mag`, or `gyro`).
-#' 
-#' Includes information about data time range, axes, sampling frequencies, 
+#'
+#' Includes information about data time range, axes, sampling frequencies,
 #' burst lengths, inter-burst intervals, and sample values.
-#' 
+#'
 #' @details
-#' The intervals shown are the gaps between consecutive bursts (end of one to 
-#' the start of the next), computed in vector order (see [burst_intervals()]). 
-#' If bursts come from different sources (e.g. different tags), there may be 
+#' The intervals shown are the gaps between consecutive bursts (end of one to
+#' the start of the next), computed in vector order (see [burst_intervals()]).
+#' If bursts come from different sources (e.g. different tags), there may be
 #' noticeable interval artifacts between some bursts where sources change.
 #'
 #' Note that the sample-value quantiles consider all axes and units
@@ -51,6 +51,7 @@ summary.imu <- function(object, ...) {
   f <- freqs(x)
   out$freq_unit <- units::deparse_unit(f)
   out$freqs_rng <- .range(as.numeric(f))
+  out$freqs_n_na <- sum(is.na(f))
 
   # Samples per burst
   sm <- n_samples(x)
@@ -138,7 +139,11 @@ print.imu_summary <- function(x, ...) {
   cat("Axes:", paste(axis_parts, collapse = ", "), "\n")
 
   # Frequency
-  cat("Frequencies:", format_range(x$freqs_rng, x$freq_unit), "\n")
+  freq_str <- format_range(x$freqs_rng, x$freq_unit)
+  if (!is.null(x$freqs_rng) && x$freqs_n_na > 0) {
+    freq_str <- paste0(freq_str, " (", format_count(x$freqs_n_na), " NA)")
+  }
+  cat("Frequencies:", freq_str, "\n")
 
   # Samples
   cat("Samples per burst:", format_range(x$samples_rng), "\n")
