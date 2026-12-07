@@ -620,7 +620,7 @@ test_that("as_acc() validates tolerances", {
 test_that("duplicate timestamps within a track are rejected", {
   expect_error(
     as_acc_df(acc_example_expanded(c(0, 0, 0, 1, 2, 3))),
-    "strictly increasing"
+    class = "move2imu_error_timestamp_duplicated"
   )
 
   # Duplicates shared across different tracks should be fine
@@ -635,7 +635,14 @@ test_that("out-of-order timestamps within a track are rejected", {
       c(0, 0.05, 0.10, 0, 0.10, 0.05),
       id = c("a", "a", "a", "b", "b", "b")
     )),
-    "strictly increasing"
+    class = "move2imu_error_timestamp_unordered"
+  )
+})
+
+test_that("out-of-order timestamps are reported before duplicates", {
+  expect_error(
+    as_acc_df(acc_example_expanded(c(0, 0, 1, 0.5))),
+    class = "move2imu_error_timestamp_unordered"
   )
 })
 
@@ -671,7 +678,7 @@ test_that("Only IMU records are considered when checking data ordering", {
   )
 
   # Across all records the timestamps are neither ordered nor unique
-  expect_false(times_ordered(d$timestamp, d$id))
+  expect_true(any(time_steps(d$timestamp, d$id) <= 0))
 
   # But the acc records alone are strictly increasing
   expect_no_error(a <- as_acc_df(d, drop = TRUE))
@@ -682,8 +689,14 @@ test_that("Only IMU records are considered when checking data ordering", {
 })
 
 test_that("compact bursts must also be ordered and unique within a track", {
-  expect_error(as_acc_df(acc_example_compact(.as.POSIXct(c(2, 0)))), "strictly increasing")
-  expect_error(as_acc_df(acc_example_compact(.as.POSIXct(c(0, 0)))), "strictly increasing")
+  expect_error(
+    as_acc_df(acc_example_compact(.as.POSIXct(c(2, 0)))),
+    class = "move2imu_error_timestamp_unordered"
+  )
+  expect_error(
+    as_acc_df(acc_example_compact(.as.POSIXct(c(0, 0)))),
+    class = "move2imu_error_timestamp_duplicated"
+  )
   expect_no_error(as_acc_df(acc_example_compact(.as.POSIXct(c(0, 2)))))
 
   comp <- acc_example_compact(.as.POSIXct(c(0, 0)), id = c(1, 2))

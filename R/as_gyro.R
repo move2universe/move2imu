@@ -112,7 +112,8 @@ as_gyro.move2 <- function(x,
     interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
-    ...
+    ...,
+    call = rlang::current_env()
   )
 }
 #' @rdname as_gyro
@@ -138,6 +139,7 @@ as_gyro.data.frame <- function(x,
     drop = drop,
     timestamp = timestamp,
     track_id = track_id,
-    ...
+    ...,
+    call = rlang::current_env()
   )
 }

@@ -117,12 +117,11 @@ be represented in a single row in the output (corresponding to the start
 timestamp of the burst).
 \subsection{Input requirements}{
 
-\verb{as_*()} functions require that the input be sorted by track and strictly
-increasing in time. Duplicate timestamps within a single track must be
-resolved before calling \verb{as_*()}. For \code{move2} inputs, see
-\code{\link[move2:mt_is_track_id_cleaved]{move2::mt_is_track_id_cleaved()}}, \code{\link[move2:mt_is_time_ordered]{move2::mt_is_time_ordered()}}, and
-\code{\link[move2:mt_filter_unique]{move2::mt_filter_unique()}} for help diagnosing issues with data
-organization.
+\verb{as_*()} functions require that the input be sorted by track and in
+increasing time order (with no duplicate timestamps) within each track. For
+\code{move2} inputs, see \code{\link[move2:mt_is_track_id_cleaved]{move2::mt_is_track_id_cleaved()}},
+\code{\link[move2:mt_is_time_ordered]{move2::mt_is_time_ordered()}}, and \code{\link[move2:mt_filter_unique]{move2::mt_filter_unique()}} for help
+diagnosing issues with data organization.
 
 IMU data may be stored in \strong{expanded} format (one sample per row, with a
 column for each axis) or \strong{compact} format (one burst per row, stored as a

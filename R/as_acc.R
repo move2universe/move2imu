@@ -73,12 +73,11 @@
 #'
 #' ## Input requirements
 #'
-#' `as_*()` functions require that the input be sorted by track and strictly
-#' increasing in time. Duplicate timestamps within a single track must be
-#' resolved before calling `as_*()`. For `move2` inputs, see
-#' [move2::mt_is_track_id_cleaved()], [move2::mt_is_time_ordered()], and
-#' [move2::mt_filter_unique()] for help diagnosing issues with data
-#' organization.
+#' `as_*()` functions require that the input be sorted by track and in
+#' increasing time order (with no duplicate timestamps) within each track. For
+#' `move2` inputs, see [move2::mt_is_track_id_cleaved()],
+#' [move2::mt_is_time_ordered()], and [move2::mt_filter_unique()] for help
+#' diagnosing issues with data organization.
 #'
 #' IMU data may be stored in **expanded** format (one sample per row, with a
 #' column for each axis) or **compact** format (one burst per row, stored as a
@@ -265,7 +264,8 @@ as_acc.move2 <- function(x,
     interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
-    ...
+    ...,
+    call = rlang::current_env()
   )
 }
 
@@ -292,6 +292,7 @@ as_acc.data.frame <- function(x,
     drop = drop,
     timestamp = timestamp,
     track_id = track_id,
-    ...
+    ...,
+    call = rlang::current_env()
   )
 }

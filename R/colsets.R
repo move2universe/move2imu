@@ -294,7 +294,7 @@ active_gyro_colsets <- function(x) {
   active_colsets_(x, "gyro")
 }
 
-active_colsets_ <- function(x, sensor) {
+active_colsets_ <- function(x, sensor, call = rlang::caller_env()) {
   force(x)
 
   config <- switch(sensor,
@@ -313,7 +313,7 @@ active_colsets_ <- function(x, sensor) {
   )
 
   if (length(colsets) == 0) {
-    abort_missing_colset(sensor)
+    abort_missing_colset(sensor, call = call)
   }
 
   colsets

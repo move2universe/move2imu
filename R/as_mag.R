@@ -108,7 +108,8 @@ as_mag.move2 <- function(x,
     interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
-    ...
+    ...,
+    call = rlang::current_env()
   )
 }
 #' @rdname as_mag
@@ -134,6 +135,7 @@ as_mag.data.frame <- function(x,
     drop = drop,
     timestamp = timestamp,
     track_id = track_id,
-    ...
+    ...,
+    call = rlang::current_env()
   )
 }
