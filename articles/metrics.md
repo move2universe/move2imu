@@ -233,12 +233,11 @@ alb_v <- alb |>
   filter(!is.na(vedba)) |>
   sf::st_drop_geometry() |>
   as_tibble() |>
-  select(individual_local_identifier, timestamp, vedba) |>
-  rename(vedba_time = timestamp)
+  select(individual_local_identifier, timestamp, vedba)
 
 head(alb_v)
 #> # A tibble: 6 × 3
-#>   individual_local_identifier vedba_time                         vedba
+#>   individual_local_identifier timestamp                          vedba
 #>   <fct>                       <dttm>              [standard_free_fall]
 #> 1 4266-84831108               2008-07-27 00:00:56               0.0689
 #> 2 4266-84831108               2008-07-27 00:15:00               0.0722
@@ -259,70 +258,48 @@ alb_gps <- alb |>
 ```
 
 We can then join our VeDBA values to our GPS fix locations by each
-animal’s ID and recording timestamp. However, if we require timestamps
-to match exactly, only 2 of the 9 fixes would have a match:
+animal’s ID and recording timestamp. However, the timestamps associated
+with the VeDBA values aren’t always the same as the timestamps when our
+GPS fixes were recorded:
 
 ``` r
 
-left_join(
-  alb_gps,
-  alb_v,
-  by = join_by(individual_local_identifier, timestamp == vedba_time)
-) |>
-  pull(vedba)
-#> Units: [standard_free_fall]
-#> [1] 0.06888490 0.07373745         NA         NA         NA         NA         NA
-#> [8]         NA         NA
+# GPS fix timestamps that also appear among the VeDBA timestamps
+mt_time(alb_gps) %in% alb_v$timestamp
+#> [1]  TRUE  TRUE FALSE FALSE FALSE FALSE FALSE FALSE FALSE
 ```
 
-Instead, we can use a *rolling join* to match all records by a provided
-inequality. Here, `closest(timestamp >= vedba_time)` links records by
-matching each GPS fix timestamp to the most recent VeDBA record that
-started at or before it, within the same individual:
+move2 provides the
+[`mt_join_time()`](https://bartk.gitlab.io/move2/reference/mt_join_time.html)
+function to make it easier to match records based on nearby timestamps
+within track IDs. By default, each GPS fix is matched to its temporally
+closest VeDBA value, regardless of how far apart the timestamps are for
+each recording. We provide a `window` value to make sure that we only
+keep matches where the records are at most 1 second apart:
 
 ``` r
 
-alb_joined <- left_join(
-  alb_gps,
-  alb_v,
-  by = join_by(individual_local_identifier, closest(timestamp >= vedba_time))
-)
-```
-
-A rolling join always takes the closest match, no matter how far away in
-time it is. Before using the result, you may want to discard matches
-where the records are far from each other in time. For instance, here we
-compute the time difference for each match and keep only cases where the
-difference is at most 2 seconds:
-
-``` r
-
-alb_joined <- alb_joined |>
-  mutate(
-    gap = as.numeric(timestamp - vedba_time, units = "secs"),
-    vedba = if_else(gap <= 2, vedba, NA)
-  )
+alb_joined <- mt_join_time(alb_gps, alb_v, window = units::set_units(1, "s"))
 
 alb_joined |>
   as_tibble() |>
-  select(individual_local_identifier, timestamp, vedba_time, gap, vedba)
-#> # A tibble: 9 × 5
-#>   individual_local_ide…¹ timestamp           vedba_time               gap  vedba
-#>   <fct>                  <dttm>              <dttm>                 <dbl> [stan…
-#> 1 4266-84831108          2008-07-27 00:00:56 2008-07-27 00:00:56 0        0.0689
-#> 2 4261-2228              2008-07-27 00:00:15 2008-07-27 00:00:15 0        0.0737
-#> 3 2131-2131              2008-07-27 00:00:55 2008-07-27 00:00:55 0.999    0.237 
-#> 4 1163-1163              2008-07-27 00:00:50 2008-07-27 00:00:50 0.998    0.176 
-#> 5 3275-30662             2008-07-27 00:00:43 2008-07-27 00:00:43 0.998    0.0538
-#> 6 unbanded-153           2008-07-27 00:00:55 2008-07-27 00:00:55 0.999    0.342 
-#> 7 unbanded-154           2008-07-27 00:00:56 2008-07-27 00:00:56 0.001000 0.0111
-#> 8 unbanded-156           2008-07-27 00:00:17 2008-07-27 00:00:17 0.001000 0.0106
-#> 9 unbanded-159           2008-07-27 00:00:14 2008-07-27 00:00:14 0.999    0.210 
-#> # ℹ abbreviated name: ¹​individual_local_identifier
+  select(individual_local_identifier, timestamp, vedba)
+#> # A tibble: 9 × 3
+#>   individual_local_identifier timestamp                          vedba
+#>   <fct>                       <dttm>              [standard_free_fall]
+#> 1 4266-84831108               2008-07-27 00:00:56               0.0689
+#> 2 4261-2228                   2008-07-27 00:00:15               0.0737
+#> 3 2131-2131                   2008-07-27 00:00:55               0.237 
+#> 4 1163-1163                   2008-07-27 00:00:50               0.176 
+#> 5 3275-30662                  2008-07-27 00:00:43               0.0538
+#> 6 unbanded-153                2008-07-27 00:00:55               0.342 
+#> 7 unbanded-154                2008-07-27 00:00:56               0.0111
+#> 8 unbanded-156                2008-07-27 00:00:17               0.0106
+#> 9 unbanded-159                2008-07-27 00:00:14               0.210
 ```
 
 Here every fix is within a second of its burst, so all matches are kept.
-The check matters more when records are sparse.
+Providing a `window` is more important when records are sparse.
 
 ### Interpolating locations
 
