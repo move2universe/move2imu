@@ -864,7 +864,8 @@ test_that("as_acc() validates timestamp and track_id for data.frame input", {
   expect_error(as_acc(d), 'argument "timestamp" is missing')
   expect_error(
     as_acc(d, timestamp = d$timestamp),
-    'argument "track_id" is missing'
+    "track_id = NULL",
+    class = "move2imu_error_track_unspecified"
   )
   expect_no_error(as_acc(d, timestamp = as.numeric(d$timestamp), track_id = NULL))
   # Rejected by the shared `timestamp_to_POSIXct()`, so the wording matches the

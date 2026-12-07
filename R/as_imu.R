@@ -55,6 +55,19 @@ as_imu.data.frame <- function(x,
     )
   }
 
+  # `track_id` has no default to prevent multi-track data from being parsed
+  # incorrectly by accident. Point users to `NULL` for single-track data.
+  if (missing(track_id)) {
+    abort_move2imu(
+      c(
+        "{.arg track_id} must be supplied for data frame input.",
+        "i" = "Use {.code track_id = NULL} if all rows belong to a single track."
+      ),
+      class = "track_unspecified",
+      call = call
+    )
+  }
+
   if (!is.null(track_id)) {
     if (length(track_id) != nrow(x)) {
       abort_move2imu(
