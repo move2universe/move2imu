@@ -1,5 +1,5 @@
 # Changelog
 
-## move2imu 0.1.0
+## move2imu (development version)
 
 - Initial package development
