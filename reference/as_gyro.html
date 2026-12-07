@@ -178,12 +178,11 @@ timestamp of the burst).</p><div class="section">
 <h3 id="input-requirements">Input requirements<a class="anchor" aria-label="anchor" href="#input-requirements"></a></h3>
 
 
-<p><code>as_*()</code> functions require that the input be sorted by track and strictly
-increasing in time. Duplicate timestamps within a single track must be
-resolved before calling <code>as_*()</code>. For <code>move2</code> inputs, see
-<code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">move2::mt_is_track_id_cleaved()</a></code>, <code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">move2::mt_is_time_ordered()</a></code>, and
-<code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">move2::mt_filter_unique()</a></code> for help diagnosing issues with data
-organization.</p>
+<p><code>as_*()</code> functions require that the input be sorted by track and in
+increasing time order (with no duplicate timestamps) within each track. For
+<code>move2</code> inputs, see <code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">move2::mt_is_track_id_cleaved()</a></code>,
+<code><a href="https://bartk.gitlab.io/move2/reference/assertions.html" class="external-link">move2::mt_is_time_ordered()</a></code>, and <code><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">move2::mt_filter_unique()</a></code> for help
+diagnosing issues with data organization.</p>
 <p>IMU data may be stored in <strong>expanded</strong> format (one sample per row, with a
 column for each axis) or <strong>compact</strong> format (one burst per row, stored as a
 space-delimited string alongside columns giving the burst's axes and

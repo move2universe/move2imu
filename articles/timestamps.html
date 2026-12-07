@@ -138,10 +138,10 @@ resolved before parsing IMU data.</p>
 <p>If we try to build bursts from unordered data, we get an error:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">gul</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `as_imu_()`:</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Timestamps must be strictly increasing within each track.</span></span>
-<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Order data by track and time and remove duplicate timestamps. See</span></span>
-<span><span class="co">#&gt;   `move2::mt_filter_unique()`.</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `as_acc()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Timestamps must be in increasing order within each track.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Order data by track and time before parsing. See</span></span>
+<span><span class="co">#&gt;   `move2::mt_is_time_ordered()`.</span></span></code></pre></div>
 <p>We can order our data and filter out any duplicate records using
 move2’s accessors and helpers. Here, we sort on track ID and time and
 then select the first record in all cases where timestamps are

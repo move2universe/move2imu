@@ -145,9 +145,9 @@ input data will be represented in a single row in the output
 
 ### Input requirements
 
-`as_*()` functions require that the input be sorted by track and
-strictly increasing in time. Duplicate timestamps within a single track
-must be resolved before calling `as_*()`. For `move2` inputs, see
+`as_*()` functions require that the input be sorted by track and in
+increasing time order (with no duplicate timestamps) within each track.
+For `move2` inputs, see
 [`move2::mt_is_track_id_cleaved()`](https://bartk.gitlab.io/move2/reference/assertions.html),
 [`move2::mt_is_time_ordered()`](https://bartk.gitlab.io/move2/reference/assertions.html),
 and

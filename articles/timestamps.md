@@ -79,10 +79,10 @@ If we try to build bursts from unordered data, we get an error:
 ``` r
 
 as_acc(gul)
-#> Error in `as_imu_()`:
-#> ! Timestamps must be strictly increasing within each track.
-#> ℹ Order data by track and time and remove duplicate timestamps. See
-#>   `move2::mt_filter_unique()`.
+#> Error in `as_acc()`:
+#> ! Timestamps must be in increasing order within each track.
+#> ℹ Order data by track and time before parsing. See
+#>   `move2::mt_is_time_ordered()`.
 ```
 
 We can order our data and filter out any duplicate records using move2’s
