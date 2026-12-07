@@ -1,7 +1,7 @@
 Package: move2imu
 Type: Package
 Title: Handling IMU Data from Animal-Borne Tags
-Version: 0.1.0
+Version: 0.0.0.9000
 Authors@R: c(
     person("Finn", "Roberts", , "froberts@ab.mpg.de", role = c("aut", "cre"),
            comment = c(ORCID = "0009-0002-6157-3542")),
