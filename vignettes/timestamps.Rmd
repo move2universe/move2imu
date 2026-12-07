@@ -201,25 +201,23 @@ the 7th timestamp comes slightly late: 52.5ms elapse before it
 arrives, and the subsequent timestamp thus comes relatively quickly (47.5ms)
 as the sampling frequency reestablishes itself.
 
-The changes in the sampling interval initiate a new burst. Because the late
-sample's intervals differ from those on both sides of it, it can't be grouped
-with either neighbour and is returned on its own.
-
-Since this perturbation is quite small and the 20 Hz sampling frequency
+The changes in the sampling interval on either side of this late sample would
+both initiate a new burst, leaving the late sample in a "burst" of its own.
+But since this perturbation is quite small and the 20 Hz sampling frequency
 starts again immediately afterward, it seems more likely that this individual
 timestamp was simply recorded late rather than representing a new collection
 frequency.
 
 We can smooth over these kinds of issues with the `interval_tol` argument to
-`as_acc()`. `interval_tol` allows you to specify how much noise to allow in the
-recorded timestamps without initating burst splits, in seconds. Two consecutive
+`as_acc()`. `interval_tol` allows you to specify how much noise (in seconds) to
+allow in the recorded timestamps without initating burst splits. Two consecutive
 intervals are treated as belonging to the same burst if they differ by at most
 `interval_tol`.
 
 By default, `interval_tol = 0.001`, which accommodates timestamps recorded to
 the nearest millisecond. But in our example, the largest change from one
 interval to the next is 5 ms (52.5 ms versus 47.5 ms). An `interval_tol`
-slightly larger than 0.005 seconds should allow this discrepancy to be absorbed
+of at least 0.005 seconds should allow this discrepancy to be absorbed
 into the surrounding burst:
 
 ```{r}
@@ -238,10 +236,7 @@ freqs(a)
 n_samples(a)
 ```
 
-Note that the second burst, recorded at 1 Hz, does not get subsumed into the
-first, as the 28 second gap between them is far larger than `interval_tol`.
-
-In some cases, though, it is possible for a large `interval_tol` to blend
+Note that it is possible for a large `interval_tol` to blend
 signals recorded at different frequencies. For instance, a 50 Hz signal produces
 20 ms timestamp intervals, while a 40 Hz signal produces 25 ms timestamp
 intervals. An `interval_tol` of 5 ms would therefore combine these two into
@@ -283,7 +278,7 @@ n_samples(a)
 ```
 
 Note that individual samples will always have an `NA` frequency, which will
-prevent them from merging back together (e.g. with `merge_imu()`), so this tool
+prevent them from merging back together (i.e., with `merge_imu()`), so this tool
 is primarily useful for analyses that are coarse enough that individual
 samples are sufficient or to more easily remove these isolated samples from
 your data.
