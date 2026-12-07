@@ -161,7 +161,7 @@ duplicated:</p>
 <span><span class="co">#&gt; &lt;acceleration[5]&gt;</span></span>
 <span><span class="co">#&gt; [1] (7 226 1905.5)          (-144 472 1972)         (-235 484 2101)        </span></span>
 <span><span class="co">#&gt; [4] (-80.14 282.86 1910.29) (-1 332 1675)          </span></span>
-<span><span class="co">#&gt; # frequency:  1 [Hz] - 20 [Hz]</span></span></code></pre></div>
+<span><span class="co">#&gt; # frequency:  1 [Hz] - 20 [Hz] (2 NA)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="addressing-parsing-issues-in-expanded-format-data">Addressing parsing issues in expanded-format data<a class="anchor" aria-label="anchor" href="#addressing-parsing-issues-in-expanded-format-data"></a>
@@ -186,7 +186,7 @@ expect given the tag settings.</p>
 <span><span class="co">#&gt; from 1970-01-01 to 1970-01-01 00:01:00 UTC </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Axes: XYZ (5) </span></span>
-<span><span class="co">#&gt; Frequencies: 1 -- 20 [Hz] </span></span>
+<span><span class="co">#&gt; Frequencies: 1 -- 20 [Hz] (2 NA) </span></span>
 <span><span class="co">#&gt; Samples per burst: 1 -- 7 </span></span>
 <span><span class="co">#&gt; Durations: 0.25 -- 7 [s] </span></span>
 <span><span class="co">#&gt; Intervals: [ 0 / 12 / 24 / 26.2 / 28.4 ] [s]  (min/Q1/med/Q3/max) </span></span>
@@ -194,9 +194,9 @@ expect given the tag settings.</p>
 <span><span class="co">#&gt; Values:  [ -288 / -2.5 / 308 / 1878.25 / 2150 ]  (min/Q1/med/Q3/max) </span></span>
 <span><span class="co">#&gt; Units:   NULL</span></span></code></pre></div>
 <p>As we can see, we have bursts that span from a 1 Hz to a 20 Hz
-sampling frequency, and some bursts only have 1 sample. Further, the
-durations of the bursts span from 0.25 seconds at a minimum to a maximum
-of 7 seconds.</p>
+sampling frequency, and some bursts only have 1 sample (with
+<code>NA</code> frequency). Further, the durations of the bursts span
+from 0.25 seconds at a minimum to a maximum of 7 seconds.</p>
 <p>To explore in more depth, we can look at the frequency and sample
 numbers themselves:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -283,7 +283,7 @@ allow this discrepancy to be absorbed into the surrounding burst:</p>
 <span><span class="va">a</span></span>
 <span><span class="co">#&gt; &lt;acceleration[3]&gt;</span></span>
 <span><span class="co">#&gt; [1] (-106.42 354 1992.5)    (-80.14 282.86 1910.29) (-1 332 1675)          </span></span>
-<span><span class="co">#&gt; # frequency:  1 [Hz] - 20 [Hz]</span></span></code></pre></div>
+<span><span class="co">#&gt; # frequency:  1 [Hz] - 20 [Hz] (1 NA)</span></span></code></pre></div>
 <p>This has collapsed what was previously five bursts into three
 distinct bursts, with only one burst at each sampling frequency:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">

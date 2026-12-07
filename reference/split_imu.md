@@ -58,10 +58,12 @@ x
 #> <acceleration[3]>
 #> [1] (10.5 10.5) (30.5 30.5) (50.5 50.5)
 #> # frequency: 20 [Hz]
+#> 
 #> [[2]]
 #> <acceleration[1]>
 #> [1] (120.5)
 #> # frequency: 40 [Hz]
+#> 
 
 # By default, `split_imu()` returns a list of the same length as `x`, which
 # is useful when data are stored in a data.frame (see below). To instead get

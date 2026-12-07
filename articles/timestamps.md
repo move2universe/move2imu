@@ -109,7 +109,7 @@ a
 #> <acceleration[5]>
 #> [1] (7 226 1905.5)          (-144 472 1972)         (-235 484 2101)        
 #> [4] (-80.14 282.86 1910.29) (-1 332 1675)          
-#> # frequency:  1 [Hz] - 20 [Hz]
+#> # frequency:  1 [Hz] - 20 [Hz] (2 NA)
 ```
 
 ## Addressing parsing issues in expanded-format data
@@ -140,7 +140,7 @@ summary(a)
 #> from 1970-01-01 to 1970-01-01 00:01:00 UTC 
 #> 
 #> Axes: XYZ (5) 
-#> Frequencies: 1 -- 20 [Hz] 
+#> Frequencies: 1 -- 20 [Hz] (2 NA) 
 #> Samples per burst: 1 -- 7 
 #> Durations: 0.25 -- 7 [s] 
 #> Intervals: [ 0 / 12 / 24 / 26.2 / 28.4 ] [s]  (min/Q1/med/Q3/max) 
@@ -150,9 +150,9 @@ summary(a)
 ```
 
 As we can see, we have bursts that span from a 1 Hz to a 20 Hz sampling
-frequency, and some bursts only have 1 sample. Further, the durations of
-the bursts span from 0.25 seconds at a minimum to a maximum of 7
-seconds.
+frequency, and some bursts only have 1 sample (with `NA` frequency).
+Further, the durations of the bursts span from 0.25 seconds at a minimum
+to a maximum of 7 seconds.
 
 To explore in more depth, we can look at the frequency and sample
 numbers themselves:
@@ -259,7 +259,7 @@ a <- as_acc(gul, interval_tol = units::set_units(5, "ms"), drop = TRUE)
 a
 #> <acceleration[3]>
 #> [1] (-106.42 354 1992.5)    (-80.14 282.86 1910.29) (-1 332 1675)          
-#> # frequency:  1 [Hz] - 20 [Hz]
+#> # frequency:  1 [Hz] - 20 [Hz] (1 NA)
 ```
 
 This has collapsed what was previously five bursts into three distinct
