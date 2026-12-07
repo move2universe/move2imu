@@ -31,7 +31,7 @@ Suggests:
     knitr,
     leaflet,
     lubridate,
-    move2,
+    move2 (>= 0.6.0),
     rmarkdown,
     sf,
     slider,
