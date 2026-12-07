@@ -48,7 +48,7 @@ test_that("summary shows ranges and quantiles", {
   expect_length(s$values_q, 5)
 })
 
-test_that("summary excludes NA frequencies from the frequency range", {
+test_that("summary excludes NA frequencies from the range and counts them", {
   a <- acc(
     list(
       cbind(X = 1, Y = 2, Z = 3),
@@ -63,8 +63,7 @@ test_that("summary excludes NA frequencies from the frequency range", {
 
   out <- capture.output(print(s))
   freq_line <- out[grepl("^Frequencies:", out)]
-  expect_match(freq_line, "10 -- 20 [Hz]", fixed = TRUE)
-  expect_false(grepl("NA", freq_line))
+  expect_match(freq_line, "10 -- 20 [Hz] (1 NA)", fixed = TRUE)
 })
 
 test_that("summary shows NA when every frequency is NA", {

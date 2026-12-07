@@ -76,10 +76,12 @@ test_that("footer shows a range when frequencies differ", {
   expect_match(freq_footer(footer_acc(c(10, 20))), "# frequency: 10 [Hz] - 20 [Hz]", fixed = TRUE)
 })
 
-test_that("footer excludes NA frequencies from the range", {
-  line <- freq_footer(footer_acc(c(10, NA, 20)))
-  expect_match(line, "# frequency: 10 [Hz] - 20 [Hz]", fixed = TRUE)
-  expect_false(grepl("NA", line))
+test_that("footer excludes NA frequencies from the range and counts them", {
+  line <- freq_footer(footer_acc(c(10, NA, 20, NA)))
+  expect_match(line, "# frequency: 10 [Hz] - 20 [Hz] (2 NA)", fixed = TRUE)
+
+  line <- freq_footer(footer_acc(c(20, NA)))
+  expect_match(line, "# frequency: 20 [Hz] (1 NA)", fixed = TRUE)
 })
 
 test_that("footer shows NA when every frequency is NA", {
