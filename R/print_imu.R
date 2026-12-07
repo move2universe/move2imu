@@ -105,5 +105,5 @@ obj_print_footer.imu <- function(x, ...) {
       r <- paste0(r, " (", n_na, " NA)")
     }
   }
-  cat("# frequency:", r)
+  cat("# frequency: ", r, "\n", sep = "")
 }
