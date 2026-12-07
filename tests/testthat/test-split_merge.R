@@ -116,7 +116,12 @@ test_that("drop = FALSE places merged bursts at correct indices", {
 
 test_that("Non-mergeable bursts ignore merge arg regardless of drop arg", {
   g1 <- as_acc_df(gulls_df(), drop = FALSE, colset = acc_colset_raw_xyz())
-  g2 <- as_acc_df(gulls_df(), merge_continuous = FALSE, drop = FALSE, colset = acc_colset_raw_xyz())
+  g2 <- as_acc_df(
+    gulls_df(),
+    merge_continuous = FALSE,
+    drop = FALSE,
+    colset = acc_colset_raw_xyz()
+  )
   expect_identical(g1, g2)
 })
 
@@ -137,8 +142,14 @@ test_that("Partial merge with drop = FALSE respects ID boundaries", {
 
   expect_length(merged, 4)
   expect_identical(which(!is.na(merged)), c(1L, 3L))
-  expect_equal(n_samples(merged[1]), as.integer(nrow(bursts(a)[[1]]) + nrow(bursts(a)[[2]])))
-  expect_equal(n_samples(merged[3]), as.integer(nrow(bursts(a)[[3]]) + nrow(bursts(a)[[4]])))
+  expect_equal(
+    n_samples(merged[1]),
+    as.integer(nrow(bursts(a)[[1]]) + nrow(bursts(a)[[2]]))
+  )
+  expect_equal(
+    n_samples(merged[3]),
+    as.integer(nrow(bursts(a)[[3]]) + nrow(bursts(a)[[4]]))
+  )
 })
 
 test_that("Do not combine bursts with different axes", {
@@ -224,7 +235,10 @@ test_that("Do not combine bursts with different units", {
   expect_equal(n_samples(merged), as.integer(c(60, 30, 30)))
   expect_identical(units::deparse_unit(bursts(merged)[[1]]), "m s-2")
   expect_false(inherits(bursts(merged)[[2]], "units"))
-  expect_identical(units::deparse_unit(bursts(merged)[[3]]), "standard_free_fall")
+  expect_identical(
+    units::deparse_unit(bursts(merged)[[3]]),
+    "standard_free_fall"
+  )
 
   # Bursts with the same units should still merge among themselves
   a_same <- set_imu_units(a, "m/s^2")
@@ -261,8 +275,12 @@ test_that("split_imu() on empty acc returns correct output", {
 
 test_that("split_imu(flatten = TRUE) matches concatenating the list output", {
   a <- acc(
-    c(acc_burst_example(1:60, 1:60), new_burst_list(list(NULL), "acc"), acc_burst_example(101:140)),
-    frequency = c(units::set_units(20, "Hz"), units::set_units(NA, "Hz"), units::set_units(40, "Hz")),
+    c(
+      acc_burst_example(1:60, 1:60),
+      new_burst_list(list(NULL), "acc"),
+      acc_burst_example(101:140)
+    ),
+    frequency = units::set_units(c(20, NA, 40), "Hz"),
     start = .as.POSIXct(c(0, 10, 10), tz = "America/New_York")
   )
 
@@ -358,16 +376,26 @@ test_that("Correctly split when burst length not divisible by interval", {
   expect_equal(
     units::drop_units(burst_dur(flat)),
     c(
-      c(rep(interval, dur[1] %/% interval), dur[1] - (interval * dur[1] %/% interval)),
-      c(rep(interval, dur[2] %/% interval), dur[2] - (interval * dur[2] %/% interval))
+      c(
+        rep(interval, dur[1] %/% interval),
+        dur[1] - (interval * dur[1] %/% interval)
+      ),
+      c(
+        rep(interval, dur[2] %/% interval),
+        dur[2] - (interval * dur[2] %/% interval)
+      )
     )
   )
 })
 
 test_that("split_imu() retains NA", {
   a <- acc(
-    c(acc_burst_example(1:60, 1:60), new_burst_list(list(NULL), "acc"), acc_burst_example(101:140)),
-    frequency = c(units::set_units(20, "Hz"), units::set_units(NA, "Hz"), units::set_units(40, "Hz")),
+    c(
+      acc_burst_example(1:60, 1:60),
+      new_burst_list(list(NULL), "acc"),
+      acc_burst_example(101:140)
+    ),
+    frequency = units::set_units(c(20, NA, 40), "Hz"),
     start = .as.POSIXct(c(0, 10, 10))
   )
 
@@ -398,8 +426,12 @@ test_that("Can recover split continuous data by merging", {
 
 test_that("Can recover split continuous data by merging with NA", {
   a <- acc(
-    c(acc_burst_example(1:60, 1:60), new_burst_list(list(NULL), "acc"), acc_burst_example(101:140)),
-    frequency = c(units::set_units(20, "Hz"), units::set_units(NA, "Hz"), units::set_units(40, "Hz")),
+    c(
+      acc_burst_example(1:60, 1:60),
+      new_burst_list(list(NULL), "acc"),
+      acc_burst_example(101:140)
+    ),
+    frequency = units::set_units(c(20, NA, 40), "Hz"),
     start = .as.POSIXct(c(0, 10, 10))
   )
 
@@ -473,7 +505,11 @@ test_that("split_imu() errors on invalid interval", {
 
 test_that("merge_imu validates ids length", {
   a <- acc(
-    c(acc_burst_example(1:30), acc_burst_example(31:60), acc_burst_example(61:90)),
+    c(
+      acc_burst_example(1:30),
+      acc_burst_example(31:60),
+      acc_burst_example(61:90)
+    ),
     frequency = units::set_units(10, "Hz"),
     start = .as.POSIXct(c(0, 3, 6))
   )
@@ -541,11 +577,7 @@ test_that("split_imu() round-trip in dataframe workflow", {
       acc_burst_example(42, 43),
       acc_burst_example(101:140)
     ),
-    frequency = c(
-      units::set_units(20, "Hz"), units::set_units(20, "Hz"),
-      units::set_units(NA, "Hz"),
-      units::set_units(10, "Hz"), units::set_units(40, "Hz")
-    ),
+    frequency = units::set_units(c(20, 20, NA, 10, 40), "Hz"),
     start = .as.POSIXct(c(0, 3, 10, 20, 30))
   )
 
@@ -575,7 +607,10 @@ test_that("merge_imu() errors on an invalid `interval_tol`", {
     start = .as.POSIXct(c(0, 3))
   )
 
-  expect_error(merge_imu(a, interval_tol = -1), "`interval_tol` must be greater than")
+  expect_error(
+    merge_imu(a, interval_tol = -1),
+    "`interval_tol` must be greater than"
+  )
 })
 
 test_that("interval_tol bridges a small boundary glitch", {
@@ -597,7 +632,10 @@ test_that("interval_tol bridges a small boundary glitch", {
   merged <- merge_imu(a, interval_tol = 0.01, drop = TRUE)
   expect_length(merged, 1)
   expect_equal(n_samples(merged), 60L)
-  expect_identical(starts(merged), as.POSIXct(0, tz = "UTC", origin = "1970-01-01"))
+  expect_identical(
+    starts(merged),
+    as.POSIXct(0, tz = "UTC", origin = "1970-01-01")
+  )
 })
 
 test_that("A gap of exactly `interval_tol` always counts as adjacent", {
@@ -656,7 +694,10 @@ test_that("Bursts with estimated frequencies are not merged", {
   expect_equal(n_samples(a), c(7, 5))
 
   # `merge_imu()` keeps the pieces apart, and `as_acc()` and `merge_imu()` agree
-  expect_equal(n_samples(merge_imu(a, interval_tol = 0.003, drop = TRUE)), c(7, 5))
+  expect_equal(
+    n_samples(merge_imu(a, interval_tol = 0.003, drop = TRUE)),
+    c(7, 5)
+  )
   expect_identical(
     merge_imu(a, interval_tol = 0.003, drop = TRUE),
     as_acc_df(m, interval_tol = 0.003, drop = TRUE)

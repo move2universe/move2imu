@@ -30,7 +30,7 @@ test_that("properties are correctly calculated", {
   x <- c(xa, NA)
   expect_true(is_acc(x))
   expect_length(x, 3)
-  expect_identical(is.na(x), c(F, F, T))
+  expect_identical(is.na(x), c(FALSE, FALSE, TRUE))
   expect_identical(n_axis(x), c(3L, 2L, NA))
   expect_identical(n_samples(x), c(30L, 20L, NA))
   expect_false(is_uniform(x))
@@ -39,7 +39,7 @@ test_that("properties are correctly calculated", {
   x2 <- vec_c(NA, xa)
   expect_true(is_acc(x2))
   expect_length(x2, 3)
-  expect_identical(is.na(x2), c(T, F, F))
+  expect_identical(is.na(x2), c(TRUE, FALSE, FALSE))
   expect_identical(n_axis(x2), c(NA, 3L, 2L))
   expect_identical(n_samples(x2), c(NA, 30L, 20L))
   expect_false(is_uniform(x2))
@@ -335,7 +335,15 @@ test_that("burst_intervals is NA where a neighbouring start is missing", {
   a <- acc(
     rep(b, 4),
     frequency = units::as_units(20, "Hz"),
-    start = as.POSIXct(c("2020-01-01 00:00:00", NA, "2020-01-01 00:02:00", "2020-01-01 00:03:00"), tz = "UTC")
+    start = as.POSIXct(
+      c(
+        "2020-01-01 00:00:00",
+        NA,
+        "2020-01-01 00:02:00",
+        "2020-01-01 00:03:00"
+      ),
+      tz = "UTC"
+    )
   )
 
   expect_equal(
@@ -433,7 +441,12 @@ test_that("burst_intervals does not skip bursts with missing metadata", {
     list(m, m, m, m),
     frequency = units::as_units(20, "Hz"),
     start = as.POSIXct(
-      c("2020-01-01 00:00:00", NA, "2020-01-01 00:02:00", "2020-01-01 00:03:00"),
+      c(
+        "2020-01-01 00:00:00",
+        NA,
+        "2020-01-01 00:02:00",
+        "2020-01-01 00:03:00"
+      ),
       tz = "UTC"
     )
   )
@@ -488,7 +501,10 @@ test_that("`start` accepts anything that denotes an instant", {
   f <- units::set_units(10, "Hz")
 
   # POSIXct keeps its own zone
-  expect_identical(starts(acc(b, f, start = .as.POSIXct(0, "CET"))), .as.POSIXct(0, "CET"))
+  expect_identical(
+    starts(acc(b, f, start = .as.POSIXct(0, "CET"))),
+    .as.POSIXct(0, "CET")
+  )
 
   # POSIXlt records the same instant and zone, and is stored as POSIXct
   lt <- as.POSIXlt(.as.POSIXct(0, "CET"))
@@ -510,8 +526,10 @@ test_that("`start` accepts anything that denotes an instant", {
 
   # The same rule holds for the other sensors
   expect_identical(starts(mag(b, f, start = 0)), .as.POSIXct(0))
-  expect_identical(starts(gyro(b, f, start = as.Date("2020-01-01"))),
-                   as.POSIXct("2020-01-01", tz = "UTC"))
+  expect_identical(
+    starts(gyro(b, f, start = as.Date("2020-01-01"))),
+    as.POSIXct("2020-01-01", tz = "UTC")
+  )
 })
 
 test_that("`start` rejects anything that would have to be guessed at", {
@@ -523,8 +541,14 @@ test_that("`start` rejects anything that would have to be guessed at", {
   expect_error(acc(b, f, start = "2020-01-01"), "must be a timestamp")
 
   # Durations are not instants, and their bare numeric drops the unit
-  expect_error(acc(b, f, start = as.difftime(1, units = "hours")), "must be a timestamp")
-  expect_error(acc(b, f, start = units::set_units(1, "h")), "must be a timestamp")
+  expect_error(
+    acc(b, f, start = as.difftime(1, units = "hours")),
+    "must be a timestamp"
+  )
+  expect_error(
+    acc(b, f, start = units::set_units(1, "h")),
+    "must be a timestamp"
+  )
 
   # The error names the user's argument
   expect_error(acc(b, f, start = "2020-01-01"), "`start`")
@@ -537,7 +561,10 @@ test_that("`starts<-` accepts the same set as the constructors", {
   expect_identical(starts(a), .as.POSIXct(c(0, 10)))
 
   starts(a) <- as.Date(c("2020-01-01", "2020-01-02"))
-  expect_identical(starts(a), as.POSIXct(c("2020-01-01", "2020-01-02"), tz = "UTC"))
+  expect_identical(
+    starts(a),
+    as.POSIXct(c("2020-01-01", "2020-01-02"), tz = "UTC")
+  )
 
   starts(a) <- .as.POSIXct(c(5, 15), "CET")
   expect_identical(starts(a), .as.POSIXct(c(5, 15), "CET"))

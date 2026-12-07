@@ -1,9 +1,11 @@
 #' @rdname imu_constructors
 #' @order 2
 #' @export
-mag <- function(bursts = list(),
-                frequency = units::set_units(double(), "Hz"),
-                start = NULL) {
+mag <- function(
+  bursts = list(),
+  frequency = units::set_units(double(), "Hz"),
+  start = NULL
+) {
   imu("mag", bursts = bursts, frequency = frequency, start = start)
 }
 

@@ -56,7 +56,10 @@ test_that("active_mag_colsets() errors when no mag colset is present", {
   m$magnetic_field_y <- NULL
   m$magnetic_field_z <- NULL
 
-  expect_error(active_mag_colsets(m), class = "move2imu_error_colset_not_detected")
+  expect_error(
+    active_mag_colsets(m),
+    class = "move2imu_error_colset_not_detected"
+  )
 })
 
 test_that("duplicated_mag_rows() detects overlap across colsets", {

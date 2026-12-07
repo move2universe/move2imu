@@ -49,14 +49,20 @@
 #' @examplesIf rlang::is_installed("move2")
 #' # Use a colset to extract IMU data from those columns in a move2 object
 #' as_acc(gulls(), colset = imu_colset(x = "acceleration_raw_x"))
-imu_colset <- function(x = NULL,
-                       y = NULL,
-                       z = NULL,
-                       bursts = NULL,
-                       axes = NULL,
-                       frequency = NULL) {
+imu_colset <- function(
+  x = NULL,
+  y = NULL,
+  z = NULL,
+  bursts = NULL,
+  axes = NULL,
+  frequency = NULL
+) {
   expanded_args <- purrr::compact(list(X = x, Y = y, Z = z))
-  compact_args <- purrr::compact(list(bursts = bursts, axes = axes, frequency = frequency))
+  compact_args <- purrr::compact(list(
+    bursts = bursts,
+    axes = axes,
+    frequency = frequency
+  ))
 
   has_expanded <- length(expanded_args) > 0
   has_compact <- length(compact_args) > 0
@@ -297,7 +303,8 @@ active_gyro_colsets <- function(x) {
 active_colsets_ <- function(x, sensor, call = rlang::caller_env()) {
   force(x)
 
-  config <- switch(sensor,
+  config <- switch(
+    sensor,
     acc = movebank_acc_colsets(),
     mag = movebank_mag_colsets(),
     gyro = movebank_gyro_colsets()

@@ -90,13 +90,15 @@ as_mag.default <- function(x, ...) {
 
 #' @rdname as_mag
 #' @export
-as_mag.move2 <- function(x,
-                         colset = NULL,
-                         min_freq = 0.5,
-                         interval_tol = 1e-3,
-                         merge_continuous = TRUE,
-                         drop = FALSE,
-                         ...) {
+as_mag.move2 <- function(
+  x,
+  colset = NULL,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  ...
+) {
   check_move2_dots(...)
   rlang::check_dots_empty()
 
@@ -114,15 +116,17 @@ as_mag.move2 <- function(x,
 }
 #' @rdname as_mag
 #' @export
-as_mag.data.frame <- function(x,
-                              timestamp,
-                              track_id,
-                              colset = NULL,
-                              min_freq = 0.5,
-                              interval_tol = 1e-3,
-                              merge_continuous = TRUE,
-                              drop = FALSE,
-                              ...) {
+as_mag.data.frame <- function(
+  x,
+  timestamp,
+  track_id,
+  colset = NULL,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  ...
+) {
   rlang::check_dots_empty()
 
   as_imu(

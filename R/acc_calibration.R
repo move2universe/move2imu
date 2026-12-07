@@ -112,22 +112,24 @@
 #' cal <- as_acc_calibration(
 #'   data.frame(manufacturer = "eobs", tag_id = c(1000, 4000))
 #' )
-acc_calibration <- function(manufacturer = NULL,
-                            tag_id = NULL,
-                            sensitivity = NULL,
-                            offset = NULL,
-                            offset_x = offset,
-                            offset_y = offset,
-                            offset_z = offset,
-                            slope = NULL,
-                            slope_x = slope,
-                            slope_y = slope,
-                            slope_z = slope,
-                            orientation = NULL,
-                            orientation_x = orientation,
-                            orientation_y = orientation,
-                            orientation_z = orientation,
-                            units = "m/s^2") {
+acc_calibration <- function(
+  manufacturer = NULL,
+  tag_id = NULL,
+  sensitivity = NULL,
+  offset = NULL,
+  offset_x = offset,
+  offset_y = offset,
+  offset_z = offset,
+  slope = NULL,
+  slope_x = slope,
+  slope_y = slope,
+  slope_z = slope,
+  orientation = NULL,
+  orientation_x = orientation,
+  orientation_y = orientation,
+  orientation_z = orientation,
+  units = "m/s^2"
+) {
   specs <- list(
     tag_id = tag_id,
     manufacturer = manufacturer,
@@ -170,7 +172,9 @@ as_acc_calibration <- function(df) {
   # Convert factor columns to character for consistent behavior. Factor `units`
   # fail validation, and numeric columns stored as factors would otherwise be
   # read as their internal codes.
-  df[] <- lapply(df, function(col) if (is.factor(col)) as.character(col) else col)
+  df[] <- lapply(df, function(col) {
+    if (is.factor(col)) as.character(col) else col
+  })
 
   args <- list(
     tag_id = df[["tag_id"]],
@@ -234,19 +238,21 @@ build_calibrations <- function(args) {
   cals
 }
 
-acc_calibration_ <- function(manufacturer = NULL,
-                             tag_id = NULL,
-                             sensitivity = NULL,
-                             offset_x = NULL,
-                             offset_y = NULL,
-                             offset_z = NULL,
-                             slope_x = NULL,
-                             slope_y = NULL,
-                             slope_z = NULL,
-                             orientation_x = NULL,
-                             orientation_y = NULL,
-                             orientation_z = NULL,
-                             units = "m/s^2") {
+acc_calibration_ <- function(
+  manufacturer = NULL,
+  tag_id = NULL,
+  sensitivity = NULL,
+  offset_x = NULL,
+  offset_y = NULL,
+  offset_z = NULL,
+  slope_x = NULL,
+  slope_y = NULL,
+  slope_z = NULL,
+  orientation_x = NULL,
+  orientation_y = NULL,
+  orientation_z = NULL,
+  units = "m/s^2"
+) {
   # Errors here use `stop_move2imu()` rather than cli to improve processing time
   # as these are run per calibration and are caught by `build_calibrations()`
   # anyway
@@ -256,7 +262,8 @@ acc_calibration_ <- function(manufacturer = NULL,
     stop_move2imu(
       paste0(
         "`units` must be \"m/s^2\" or \"standard_free_fall\", not ",
-        encodeString(as.character(units[1]), quote = "\""), "."
+        encodeString(as.character(units[1]), quote = "\""),
+        "."
       ),
       class = c("calibration_spec_invalid", "calibration")
     )
@@ -278,7 +285,8 @@ acc_calibration_ <- function(manufacturer = NULL,
     } else {
       stop_move2imu(
         paste0(
-          "Unrecognized manufacturer: \"", manufacturer,
+          "Unrecognized manufacturer: \"",
+          manufacturer,
           "\". Must be \"eobs\" or \"ornitela\"."
         ),
         class = c("calibration_spec_invalid", "calibration")
@@ -341,16 +349,18 @@ acc_calibration_ <- function(manufacturer = NULL,
 
 # `acc_calibration` constructor. Stores calibration specifications as
 # fields in a vctrs record.
-new_acc_calibration <- function(offset_x = double(),
-                                offset_y = double(),
-                                offset_z = double(),
-                                slope_x = double(),
-                                slope_y = double(),
-                                slope_z = double(),
-                                orientation_x = double(),
-                                orientation_y = double(),
-                                orientation_z = double(),
-                                units = character()) {
+new_acc_calibration <- function(
+  offset_x = double(),
+  offset_y = double(),
+  offset_z = double(),
+  slope_x = double(),
+  slope_y = double(),
+  slope_z = double(),
+  orientation_x = double(),
+  orientation_y = double(),
+  orientation_z = double(),
+  units = character()
+) {
   vctrs::new_rcrd(
     list(
       offset_x = as.double(offset_x),
@@ -422,7 +432,8 @@ eobs_specs <- function(tag_id, sensitivity = "low") {
     stop_move2imu(
       paste0(
         "`sensitivity` must be \"low\" or \"high\", not ",
-        encodeString(as.character(bad_sensitivity[1]), quote = "\""), "."
+        encodeString(as.character(bad_sensitivity[1]), quote = "\""),
+        "."
       ),
       class = c("calibration_spec_invalid", "calibration")
     )
@@ -458,7 +469,9 @@ eobs_specs <- function(tag_id, sensitivity = "low") {
     # for the requested sensitivity, so the message points at the real problem.
     in_range <- vapply(
       bad,
-      function(k) any(tag_id[k] >= config$min_tag_id & tag_id[k] <= config$max_tag_id),
+      function(k) {
+        any(tag_id[k] >= config$min_tag_id & tag_id[k] <= config$max_tag_id)
+      },
       logical(1)
     )
 
@@ -466,7 +479,8 @@ eobs_specs <- function(tag_id, sensitivity = "low") {
       in_range,
       sprintf(
         "No \"%s\" sensitivity configuration for e-obs tag ID %s. See `eobs_default_specs()` for valid configurations.",
-        sensitivity[bad], tag_id[bad]
+        sensitivity[bad],
+        tag_id[bad]
       ),
       sprintf(
         "Could not find an e-obs tag matching ID \"%s\". See `eobs_default_specs()` for valid e-obs tag IDs.",
@@ -530,7 +544,11 @@ format.acc_calibration <- function(x, ...) {
 
   body <- ifelse(
     flipped,
-    paste0(body, " orientation=", axis_fmt(d$orientation_x, d$orientation_y, d$orientation_z)),
+    paste0(
+      body,
+      " orientation=",
+      axis_fmt(d$orientation_x, d$orientation_y, d$orientation_z)
+    ),
     body
   )
 
@@ -541,7 +559,9 @@ format.acc_calibration <- function(x, ...) {
 
 # If axes have same values, print only 1. Otherwise print all 3.
 axis_fmt <- function(a, b, c) {
-  same <- function(p, q) (is.na(p) & is.na(q)) | (!is.na(p) & !is.na(q) & p == q)
+  same <- function(p, q) {
+    (is.na(p) & is.na(q)) | (!is.na(p) & !is.na(q) & p == q)
+  }
   fmt <- function(v) format(v, digits = 3, trim = TRUE)
 
   ifelse(
@@ -574,13 +594,22 @@ warn_unresolved_calibrations <- function(reasons) {
   n_na <- length(reasons)
 
   # Glue-escape so a stray `{`/`}` in a reason can't break cli interpolation.
-  bullets <- gsub("}", "}}", gsub("{", "{{", unique(reasons), fixed = TRUE), fixed = TRUE)
+  bullets <- gsub(
+    "}",
+    "}}",
+    gsub("{", "{{", unique(reasons), fixed = TRUE),
+    fixed = TRUE
+  )
 
   overflow <- length(bullets) - max_calibration_reasons
   if (overflow > 0L) {
     bullets <- c(
       bullets[seq_len(max_calibration_reasons)],
-      sprintf("... and %d more reason%s", overflow, if (overflow == 1L) "" else "s")
+      sprintf(
+        "... and %d more reason%s",
+        overflow,
+        if (overflow == 1L) "" else "s"
+      )
     )
   }
 

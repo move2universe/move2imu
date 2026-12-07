@@ -69,11 +69,19 @@ freq_footer <- function(x) {
 }
 
 test_that("footer shows a single frequency when all bursts agree", {
-  expect_match(freq_footer(footer_acc(c(20, 20))), "# frequency: 20 [Hz]", fixed = TRUE)
+  expect_match(
+    freq_footer(footer_acc(c(20, 20))),
+    "# frequency: 20 [Hz]",
+    fixed = TRUE
+  )
 })
 
 test_that("footer shows a range when frequencies differ", {
-  expect_match(freq_footer(footer_acc(c(10, 20))), "# frequency: 10 [Hz] - 20 [Hz]", fixed = TRUE)
+  expect_match(
+    freq_footer(footer_acc(c(10, 20))),
+    "# frequency: 10 [Hz] - 20 [Hz]",
+    fixed = TRUE
+  )
 })
 
 test_that("footer excludes NA frequencies from the range and counts them", {

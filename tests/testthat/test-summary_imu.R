@@ -28,7 +28,8 @@ test_that("summary handles empty acc", {
 })
 
 test_that("summary shows units when present", {
-  out <- capture.output(print(summary(units::set_units(acc_example(), "m/s^2"))))
+  a <- units::set_units(acc_example(), "m/s^2")
+  out <- capture.output(print(summary(a)))
   expect_true(any(grepl("Units:.*m/s\\^2", out)))
 })
 

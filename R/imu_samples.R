@@ -118,7 +118,11 @@ imu_samples <- function(x) {
     function(axis) {
       # Extract all values for a given axis across bursts
       vals <- lapply(b, function(m) {
-        if (axis %in% colnames(m)) as.numeric(m[, axis]) else rep(NA_real_, nrow(m))
+        if (axis %in% colnames(m)) {
+          as.numeric(m[, axis])
+        } else {
+          rep(NA_real_, nrow(m))
+        }
       })
 
       # Combine axis vals

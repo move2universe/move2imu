@@ -127,14 +127,26 @@ print.imu_summary <- function(x, ...) {
       tz_label <- ""
     }
 
-    cat(paste0("from ", format(x$start_range[1]), " to ", format(x$start_range[2]), tz_label), "\n")
+    cat(
+      paste0(
+        "from ",
+        format(x$start_range[1]),
+        " to ",
+        format(x$start_range[2]),
+        tz_label
+      ),
+      "\n"
+    )
   }
 
   cat("\n")
 
   # Axes
   axis_parts <- paste0(
-    names(x$axes), " (", format_count(as.integer(x$axes)), ")"
+    names(x$axes),
+    " (",
+    format_count(as.integer(x$axes)),
+    ")"
   )
   cat("Axes:", paste(axis_parts, collapse = ", "), "\n")
 
@@ -158,9 +170,15 @@ print.imu_summary <- function(x, ...) {
   cat("\n")
   cat("Values: ", format_quantiles(x$values_q), "\n")
   labels <- character(0)
-  if (length(x$imu_units) > 0) labels <- paste0("[", x$imu_units, "]")
-  if (isTRUE(x$has_unitless)) labels <- c(labels, "NULL")
-  if (length(labels) == 0) labels <- "NULL"
+  if (length(x$imu_units) > 0) {
+    labels <- paste0("[", x$imu_units, "]")
+  }
+  if (isTRUE(x$has_unitless)) {
+    labels <- c(labels, "NULL")
+  }
+  if (length(labels) == 0) {
+    labels <- "NULL"
+  }
   cat("Units:  ", paste(labels, collapse = ", "), "\n")
 
   invisible(x)

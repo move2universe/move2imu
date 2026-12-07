@@ -66,9 +66,11 @@ NULL
 #' @rdname imu_constructors
 #' @order 1
 #' @export
-acc <- function(bursts = list(),
-                frequency = units::set_units(double(), "Hz"),
-                start = NULL) {
+acc <- function(
+  bursts = list(),
+  frequency = units::set_units(double(), "Hz"),
+  start = NULL
+) {
   imu("acc", bursts = bursts, frequency = frequency, start = start)
 }
 

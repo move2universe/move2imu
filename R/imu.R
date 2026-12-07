@@ -1,9 +1,11 @@
 # Parent class `imu` defines the shared (bursts, frequency, start)
 # record shape for various IMU types that vary by subclass (e.g. `acc`)
-imu <- function(sensor,
-                bursts = list(),
-                frequency = units::set_units(double(), "Hz"),
-                start = NULL) {
+imu <- function(
+  sensor,
+  bursts = list(),
+  frequency = units::set_units(double(), "Hz"),
+  start = NULL
+) {
   if (!rlang::is_string(sensor, IMU_SENSORS)) {
     abort_move2imu(
       "{.arg sensor} must be one of {.or {.val {IMU_SENSORS}}}.",
@@ -44,10 +46,12 @@ imu <- function(sensor,
   )
 }
 
-new_imu <- function(sensor,
-                    bursts = new_burst_list(list(), sensor),
-                    frequency = units::set_units(double(), "Hz"),
-                    start = as.POSIXct(double(), origin = "1970-01-01", tz = "UTC")) {
+new_imu <- function(
+  sensor,
+  bursts = new_burst_list(list(), sensor),
+  frequency = units::set_units(double(), "Hz"),
+  start = as.POSIXct(double(), origin = "1970-01-01", tz = "UTC")
+) {
   new_rcrd(
     list(bursts = bursts, frequency = frequency, start = start),
     class = c(sensor, "imu")
@@ -67,8 +71,10 @@ burst_list <- function(x, sensor) {
         return(FALSE)
       }
       nms <- colnames(b)
-      !is.null(nms) && length(nms) > 0 &&
-        !anyDuplicated(nms) && all(nms %in% valid_axes)
+      !is.null(nms) &&
+        length(nms) > 0 &&
+        !anyDuplicated(nms) &&
+        all(nms %in% valid_axes)
     }
   )
 
@@ -101,9 +107,11 @@ is_imu <- function(x) {
 #
 # Use this to select a single sensor to use when reconstructing `imu` objects
 # (e.g., with `merge_imu()`, etc.).
-imu_sensor <- function(x,
-                       arg = rlang::caller_arg(x),
-                       call = rlang::caller_env()) {
+imu_sensor <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   assert_imu(x, arg = arg, call = call)
 
   sensor <- intersect(class(x), IMU_SENSORS)
@@ -124,10 +132,12 @@ imu_sensor <- function(x,
 
 # Assert that x is an IMU vector or, if `sensor` is given, an IMU vector for
 # that sensor (e.g. "acc").
-assert_imu <- function(x,
-                       sensor = NULL,
-                       arg = rlang::caller_arg(x),
-                       call = rlang::caller_env()) {
+assert_imu <- function(
+  x,
+  sensor = NULL,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   x_is_imu <- is_imu(x)
 
   if (x_is_imu && (is.null(sensor) || inherits(x, sensor))) {

@@ -140,11 +140,13 @@
 #'
 #' # Modify label names by naming the input vectors
 #' plot_sampling_effort(acceleration = acc, ids = tracks)
-plot_sampling_effort <- function(...,
-                                 ids = NULL,
-                                 bin_width = NULL,
-                                 from = NULL,
-                                 to = NULL) {
+plot_sampling_effort <- function(
+  ...,
+  ids = NULL,
+  bin_width = NULL,
+  from = NULL,
+  to = NULL
+) {
   rlang::check_installed("ggplot2", "to plot sampling effort")
 
   bins <- bin_samples_(
@@ -217,13 +219,14 @@ plot_sampling_effort <- function(...,
   # Ensure plot limits are consistent with `from`/`to`, even if they span
   # beyond the range of the data themselves.
   if (!is.null(from) || !is.null(to)) {
-    p <- p + ggplot2::expand_limits(
-      x = as.POSIXct(
-        c(from, to),
-        tz = attr(bins$time, "tzone"),
-        origin = "1970-01-01"
+    p <- p +
+      ggplot2::expand_limits(
+        x = as.POSIXct(
+          c(from, to),
+          tz = attr(bins$time, "tzone"),
+          origin = "1970-01-01"
+        )
       )
-    )
   }
 
   p
@@ -292,22 +295,26 @@ plot_sampling_effort <- function(...,
 #' alb <- albatrosses()
 #'
 #' bin_samples(acc = as_acc(alb), ids = move2::mt_track_id(alb))
-bin_samples <- function(...,
-                        ids = NULL,
-                        bin_width = NULL,
-                        from = NULL,
-                        to = NULL) {
+bin_samples <- function(
+  ...,
+  ids = NULL,
+  bin_width = NULL,
+  from = NULL,
+  to = NULL
+) {
   bin_samples_(..., ids = ids, bin_width = bin_width, from = from, to = to)
 }
 
 # Count samples for a set of IMU or timestamp vectors within time bins.
 # This drives `bin_samples()` and `plot_sampling_effort()`. Kept as a separate
 # internal implementation to improve error tracebacks.
-bin_samples_ <- function(...,
-                         ids = NULL,
-                         bin_width = NULL,
-                         from = NULL,
-                         to = NULL) {
+bin_samples_ <- function(
+  ...,
+  ids = NULL,
+  bin_width = NULL,
+  from = NULL,
+  to = NULL
+) {
   error_call <- rlang::caller_env()
   rlang::local_error_call(error_call)
 
@@ -379,7 +386,9 @@ bin_samples_ <- function(...,
   )
 
   if (length(burst_bounds) == 0L) {
-    abort_move2imu("None of the data inputs have any timestamp information recorded.")
+    abort_move2imu(
+      "None of the data inputs have any timestamp information recorded."
+    )
   }
 
   # Get default time window. If user provided `from`/`to`, they are used,
@@ -502,15 +511,17 @@ bin_samples_ <- function(...,
 # as the provided `from` and `to` arguments may split bursts. We need to be
 # able then to count only samples within the covered part of these clipped
 # bursts.
-count_in_bins <- function(start,
-                          samp_period,
-                          n_samp,
-                          ids,
-                          bin_width,
-                          grid_origin,
-                          from = -Inf,
-                          to = Inf,
-                          call = rlang::caller_env()) {
+count_in_bins <- function(
+  start,
+  samp_period,
+  n_samp,
+  ids,
+  bin_width,
+  grid_origin,
+  from = -Inf,
+  to = Inf,
+  call = rlang::caller_env()
+) {
   if (length(start) == 0L) {
     return(data.frame(id = ids[0], bin_i = numeric(0), n = integer(0)))
   }
@@ -589,10 +600,16 @@ count_in_bins <- function(start,
   counted_end <- pmin(bin_start + bin_width, to)
 
   n_samp_before_end <- samples_before(
-    counted_end, burst_start, burst_period, burst_n_samp
+    counted_end,
+    burst_start,
+    burst_period,
+    burst_n_samp
   )
   n_samp_before_start <- samples_before(
-    counted_start, burst_start, burst_period, burst_n_samp
+    counted_start,
+    burst_start,
+    burst_period,
+    burst_n_samp
   )
 
   # Each row represents a burst/bin intersection and contains that burst's
@@ -699,9 +716,11 @@ burst_timing <- function(x) {
 }
 
 # Normalize a bin width to seconds
-bin_to_sec <- function(bin_width,
-                       arg = rlang::caller_arg(bin_width),
-                       call = rlang::caller_env()) {
+bin_to_sec <- function(
+  bin_width,
+  arg = rlang::caller_arg(bin_width),
+  call = rlang::caller_env()
+) {
   if (is.null(bin_width)) {
     return(NULL)
   }
@@ -740,9 +759,11 @@ bin_to_sec <- function(bin_width,
 }
 
 # Validate timestamps passed to `from`/`to` arguments and convert to seconds
-timestamp_to_sec <- function(x,
-                             arg = rlang::caller_arg(x),
-                             call = rlang::caller_env()) {
+timestamp_to_sec <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   if (is.null(x)) {
     return(NULL)
   }

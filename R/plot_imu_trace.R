@@ -73,7 +73,6 @@ plot_imu_trace <- function(x, ...) {
     )
   }
 
-
   dt <- mapply(
     # Convert to seconds before stripping units — otherwise non-Hz
     # frequencies (e.g. stored as "1/min") would yield offsets in minutes

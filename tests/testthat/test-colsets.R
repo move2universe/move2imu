@@ -15,8 +15,14 @@ gul_alt <- function() {
 }
 
 test_that("Can find active colsets in a tabular object", {
-  expect_identical(active_acc_colsets(albatrosses_df()), list(eobs = acc_colset_eobs()))
-  expect_identical(active_acc_colsets(gulls_df()), list(raw_xyz = acc_colset_raw_xyz()))
+  expect_identical(
+    active_acc_colsets(albatrosses_df()),
+    list(eobs = acc_colset_eobs())
+  )
+  expect_identical(
+    active_acc_colsets(gulls_df()),
+    list(raw_xyz = acc_colset_raw_xyz())
+  )
 })
 
 test_that("Correctly subset active colsets for expanded-format acc cols", {
@@ -24,10 +30,12 @@ test_that("Correctly subset active colsets for expanded-format acc cols", {
   gulls_sub <- gulls_data[, setdiff(colnames(gulls_data), "acceleration_raw_y")]
   expect_identical(
     active_acc_colsets(gulls_sub),
-    list(raw_xyz = new_imu_colset(
-      c(X = "acceleration_raw_x", Z = "acceleration_raw_z"),
-      type = "expanded"
-    ))
+    list(
+      raw_xyz = new_imu_colset(
+        c(X = "acceleration_raw_x", Z = "acceleration_raw_z"),
+        type = "expanded"
+      )
+    )
   )
 })
 
@@ -74,7 +82,10 @@ test_that("Use data values to determine active colset if multiple present", {
   m[["eobs_acceleration_sampling_frequency_per_axis"]] <- NA
   m[["eobs_accelerations_raw"]] <- NA
 
-  expect_error(active_acc_colsets(m), class = "move2imu_error_colset_not_detected")
+  expect_error(
+    active_acc_colsets(m),
+    class = "move2imu_error_colset_not_detected"
+  )
 
   # A compact colset's data are its burst values, so filled axes alone don't
   # make it active
@@ -99,7 +110,10 @@ test_that("A compact-format colset with burst values but no axes is active but u
 
   # A compact colset with a column absent is not detected
   alb$eobs_acceleration_axes <- NULL
-  expect_error(active_acc_colsets(alb), class = "move2imu_error_colset_not_detected")
+  expect_error(
+    active_acc_colsets(alb),
+    class = "move2imu_error_colset_not_detected"
+  )
 })
 
 test_that("Currently supported colsets", {
@@ -165,7 +179,7 @@ test_that("API column names convert to the expected alternate spellings", {
     use.names = FALSE
   )
 
-  # The expected alternate (manual-download) spellings. Based on 
+  # The expected alternate (manual-download) spellings. Based on
   # `move2:::to_download_names()`, which is not used because it is internal
   # to move2.
   expected <- c(
@@ -220,7 +234,7 @@ test_that("Only genuinely distinct alternate spellings are added as alt colsets"
 test_that("Active colsets match alternate column names", {
   # Compact-format (eobs): recognized as the hidden `eobs_alt` colset
   cs <- active_acc_colsets(alb_alt())
-  
+
   expect_named(cs, "eobs_alt")
   expect_identical(
     cs[[1]],
@@ -266,25 +280,25 @@ test_that("Alternate names are detected and parsed for mag", {
 
 test_that("API and alternate spellings are detected as separate colsets", {
   g <- gulls_df()
-  
+
   cols <- c("acceleration_raw_x", "acceleration_raw_y", "acceleration_raw_z")
-  
+
   for (col in cols) {
     g[[to_alt_names(col)]] <- g[[col]]
   }
-  
+
   expect_named(active_acc_colsets(g), c("raw_xyz", "raw_xyz_alt"))
 })
 
 test_that("Overlapping data in API and alt col names reported as duplicated rows", {
   g <- gulls_df()
-  
+
   cols <- c("acceleration_raw_x", "acceleration_raw_y", "acceleration_raw_z")
-  
+
   for (col in cols) {
     g[[to_alt_names(col)]] <- g[[col]]
   }
-  
+
   expect_true(any(duplicated_acc_rows(g)))
   expect_error(
     suppressWarnings(as_acc_df(g)),
@@ -294,24 +308,24 @@ test_that("Overlapping data in API and alt col names reported as duplicated rows
 
 test_that("Explicit colsets bypass detection, in either spelling", {
   g <- gulls_df()
-  
+
   cols <- c("acceleration_raw_x", "acceleration_raw_y", "acceleration_raw_z")
-  
+
   for (col in cols) {
     g[[to_alt_names(col)]] <- g[[col]]
   }
-  
+
   # Auto-detection would be an overlapping conflict, but naming the columns
   # explicitly works with no detection and no ambiguity, in either spelling.
   alt_acc <- as_acc_df(
-    g, 
+    g,
     colset = imu_colset(
       x = "acceleration-raw-x",
       y = "acceleration-raw-y",
       z = "acceleration-raw-z"
     )
   )
-  
+
   expect_identical(alt_acc, as_acc_df(gulls_df()))
 })
 

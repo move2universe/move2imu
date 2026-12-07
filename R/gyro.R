@@ -5,9 +5,11 @@
 #' @rdname imu_constructors
 #' @order 3
 #' @export
-gyro <- function(bursts = list(),
-                 frequency = units::set_units(double(), "Hz"),
-                 start = NULL) {
+gyro <- function(
+  bursts = list(),
+  frequency = units::set_units(double(), "Hz"),
+  start = NULL
+) {
   imu("gyro", bursts = bursts, frequency = frequency, start = start)
 }
 

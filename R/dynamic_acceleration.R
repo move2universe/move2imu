@@ -286,10 +286,12 @@ dba_ <- function(x, smoothing_window, .norm, call = rlang::caller_env()) {
 # into its static and dynamic components and returns the requested one as an
 # `acc` vector. Bursts too short for the window are filled with NA, so that
 # the output keeps the same bursts, start times and sample counts as `x`.
-decompose_acc <- function(x,
-                          smoothing_window,
-                          component = c("static", "dynamic"),
-                          call = rlang::caller_env()) {
+decompose_acc <- function(
+  x,
+  smoothing_window,
+  component = c("static", "dynamic"),
+  call = rlang::caller_env()
+) {
   component <- rlang::arg_match(component)
 
   assert_imu(x, sensor = "acc", call = call)

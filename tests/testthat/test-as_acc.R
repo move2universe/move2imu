@@ -104,7 +104,10 @@ test_that("Can manually specify a subset of expanded-format cols", {
   a <- as_acc_df(g, colset = col)
   i <- which_imu_vals(g, colset = col)
 
-  expect_equal(unlist(lapply(bursts(a), function(b) b[, 1])), g[[as.character(col)]][i])
+  expect_equal(
+    unlist(lapply(bursts(a), function(b) b[, 1])),
+    g[[as.character(col)]][i]
+  )
 })
 
 test_that("Can manually specify acc columns in mixed acc type data", {
@@ -122,11 +125,19 @@ test_that("Can manually specify acc columns in mixed acc type data", {
   )
   expect_identical(
     suppressWarnings(as_acc_df(d, drop = TRUE)),
-    as_acc_df(d, colset = list(acc_colset_eobs(), acc_colset_raw_xyz()), drop = TRUE)
+    as_acc_df(
+      d,
+      colset = list(acc_colset_eobs(), acc_colset_raw_xyz()),
+      drop = TRUE
+    )
   )
   expect_identical(
     suppressWarnings(as_acc_df(d, drop = TRUE)),
-    as_acc_df(d, colset = list(acc_colset_raw_xyz(), acc_colset_eobs()), drop = TRUE)
+    as_acc_df(
+      d,
+      colset = list(acc_colset_raw_xyz(), acc_colset_eobs()),
+      drop = TRUE
+    )
   )
 })
 
@@ -232,7 +243,13 @@ test_that("Error on a user-supplied colset whose columns are present but empty",
 
 test_that("Can split expanded-format data into bursts by inferred frequency", {
   m1 <- acc_example_expanded(
-    c(seq(1, 3, by = 0.5), 4, 5.5, seq(6, 10, by = 0.5), seq(10.5, 50, by = 0.75))
+    c(
+      seq(1, 3, by = 0.5),
+      4,
+      5.5,
+      seq(6, 10, by = 0.5),
+      seq(10.5, 50, by = 0.75)
+    )
   )
 
   a <- as_acc_df(m1, drop = TRUE)
@@ -244,7 +261,13 @@ test_that("Can split expanded-format data into bursts by inferred frequency", {
 
 test_that("Can use `min_freq` to avoid building bursts below freq thresh", {
   m1 <- acc_example_expanded(
-    c(seq(1, 3, by = 0.5), 4, 5.5, seq(6, 10, by = 0.5), seq(10.5, 50, by = 0.75))
+    c(
+      seq(1, 3, by = 0.5),
+      4,
+      5.5,
+      seq(6, 10, by = 0.5),
+      seq(10.5, 50, by = 0.75)
+    )
   )
 
   a1 <- as_acc_df(m1, min_freq = 1, drop = TRUE)
@@ -261,7 +284,10 @@ test_that("Can use `min_freq` to avoid building bursts below freq thresh", {
   expect_identical(a1, as_acc_df(m1, min_freq = 0, drop = TRUE))
 
   # A units-valued `min_freq` is accepted and matches the bare-numeric (Hz) form
-  expect_identical(as_acc_df(m1, min_freq = units::set_units(2, "Hz"), drop = TRUE), a2)
+  expect_identical(
+    as_acc_df(m1, min_freq = units::set_units(2, "Hz"), drop = TRUE),
+    a2
+  )
 
   # If `drop = FALSE`, partitioned bursts should fill indices that were
   # previously empty, and overall vector length should stay the same.
@@ -278,7 +304,10 @@ test_that("Can drop missing acc values", {
 
   acc <- as_acc_df(gulls_data, colset = cols, drop = FALSE)
 
-  expect_identical(as_acc_df(gulls_data, colset = cols, drop = TRUE), acc[!is.na(acc)])
+  expect_identical(
+    as_acc_df(gulls_data, colset = cols, drop = TRUE),
+    acc[!is.na(acc)]
+  )
   expect_length(acc, nrow(gulls_data))
 
   # Each burst is attached at its first row index; every other row is NA.
@@ -317,7 +346,7 @@ test_that("Preserve time zone", {
 
   expect_equal(attr(starts(as_acc_df(a)), "tzone"), "UTC")
 
-  a$timestamp <- 1:nrow(a)
+  a$timestamp <- seq_len(nrow(a))
   expect_equal(attr(starts(as_acc_df(a)), "tzone"), "UTC")
 
   a$timestamp <- .as.POSIXct(a$timestamp, "CET")
@@ -476,7 +505,9 @@ test_that("Custom compact-format colset works end-to-end", {
   a <- as_acc_df(alb, colset = acc_colset_eobs())
 
   colnames(alb)[colnames(alb) == "eobs_acceleration_axes"] <- "my_axes"
-  colnames(alb)[colnames(alb) == "eobs_acceleration_sampling_frequency_per_axis"] <- "my_freq"
+  colnames(alb)[
+    colnames(alb) == "eobs_acceleration_sampling_frequency_per_axis"
+  ] <- "my_freq"
   colnames(alb)[colnames(alb) == "eobs_accelerations_raw"] <- "my_bursts"
 
   # Use the eobs columns via a custom colset (equivalent to acc_colset_eobs())
@@ -515,7 +546,10 @@ test_that("interval_tol and min_freq control burst parsing", {
   expect_equal(n_samples(as_acc_df(m, drop = TRUE)), c(27, 1, 3))
 
   # A burst whose frequency equals `min_freq` exactly is kept whole
-  expect_length(as_acc_df(m, interval_tol = 0.004, min_freq = 1, drop = TRUE), 1)
+  expect_length(
+    as_acc_df(m, interval_tol = 0.004, min_freq = 1, drop = TRUE),
+    1
+  )
 
   # Genuinely slow data (0.5 Hz) fall below the floor and are exploded into
   # individual (length-1) bursts; with no floor they stay a single burst.
@@ -527,7 +561,10 @@ test_that("interval_tol and min_freq control burst parsing", {
   # needing a merge
   two <- acc_example_expanded(c(0:9, 10.5 + 0:9))
   expect_length(as_acc_df(two, drop = TRUE), 2)
-  expect_length(as_acc_df(two, interval_tol = 0.5, merge_continuous = FALSE, drop = TRUE), 1)
+  expect_length(
+    as_acc_df(two, interval_tol = 0.5, merge_continuous = FALSE, drop = TRUE),
+    1
+  )
 })
 
 test_that("`min_freq` of 0.5 Hz applies by default", {
@@ -538,7 +575,10 @@ test_that("`min_freq` of 0.5 Hz applies by default", {
   m <- acc_example_expanded(ts)
 
   expect_equal(n_samples(as_acc_df(m, drop = TRUE)), rep(1, length(ts)))
-  expect_equal(n_samples(as_acc_df(m, min_freq = 0, drop = TRUE)), c(2, 2, 2, 2, 1))
+  expect_equal(
+    n_samples(as_acc_df(m, min_freq = 0, drop = TRUE)),
+    c(2, 2, 2, 2, 1)
+  )
 })
 
 test_that("Rounded millisecond timestamps parse into one burst by default", {
@@ -553,14 +593,20 @@ test_that("Rounded millisecond timestamps parse into one burst by default", {
 
 test_that("Changes in sampling period are split only when larger than `interval_tol`", {
   # A change of tag setting from 20 Hz to 25 Hz (50 ms to 40 ms) is split
-  ts <- c(seq(0, by = 0.05, length.out = 50), 2.45 + seq(0.04, by = 0.04, length.out = 50))
+  ts <- c(
+    seq(0, by = 0.05, length.out = 50),
+    2.45 + seq(0.04, by = 0.04, length.out = 50)
+  )
   a <- as_acc_df(acc_example_expanded(ts), drop = TRUE)
   expect_equal(as.numeric(freqs(a)), c(20, 25))
 
   # 100 Hz to about 90.9 Hz changes the period by exactly 1 ms (10 ms to
   # 11 ms), which the default `interval_tol` treats as timestamp noise. The
   # samples form one burst at an averaged frequency.
-  ts <- c(seq(0, by = 0.01, length.out = 50), 0.49 + seq(0.011, by = 0.011, length.out = 50))
+  ts <- c(
+    seq(0, by = 0.01, length.out = 50),
+    0.49 + seq(0.011, by = 0.011, length.out = 50)
+  )
   m <- acc_example_expanded(ts)
 
   expect_length(as_acc_df(m, drop = TRUE), 1)
@@ -612,7 +658,12 @@ test_that("as_acc() validates tolerances", {
 
   # An input with no rows to parse is checked the same way
   expect_error(
-    as_acc(compact[0, ], timestamp = compact$ts[0], track_id = NULL, interval_tol = -1),
+    as_acc(
+      compact[0, ],
+      timestamp = compact$ts[0],
+      track_id = NULL,
+      interval_tol = -1
+    ),
     "`interval_tol` must be greater than or equal to 0"
   )
 })
@@ -658,8 +709,13 @@ test_that("NA timestamps on IMU records are rejected", {
     acceleration_x = c(1, 2, NA, 3),
     acceleration_y = c(1, 2, NA, 3),
     acceleration_z = c(1, 2, NA, 3),
-    timestamp = as.POSIXct(c(0, 0.05, NA, 0.10), tz = "UTC", origin = "2020-01-01"),
-    x = 1, y = 1
+    timestamp = as.POSIXct(
+      c(0, 0.05, NA, 0.10),
+      tz = "UTC",
+      origin = "2020-01-01"
+    ),
+    x = 1,
+    y = 1
   )
   expect_no_error(as_acc_df(d, drop = TRUE))
 })
@@ -672,9 +728,11 @@ test_that("Only IMU records are considered when checking data ordering", {
     acceleration_raw_z = c(7, NA, 8, NA, 9),
     timestamp = as.POSIXct(
       c(0, 0.05, 0.05, 0.02, 0.10),
-      tz = "UTC", origin = "2020-01-01"
+      tz = "UTC",
+      origin = "2020-01-01"
     ),
-    x = 1, y = 1
+    x = 1,
+    y = 1
   )
 
   # Across all records the timestamps are neither ordered nor unique
@@ -722,7 +780,10 @@ test_that("compact rows without burst values become missing bursts", {
 
   # A bursts column with only empty strings has no data
   d$eobs_accelerations_raw <- ""
-  expect_error(active_acc_colsets(d), class = "move2imu_error_colset_not_detected")
+  expect_error(
+    active_acc_colsets(d),
+    class = "move2imu_error_colset_not_detected"
+  )
 })
 
 test_that("compact rows missing only a frequency keep their samples", {
@@ -784,7 +845,10 @@ test_that("tracks that are not grouped together are rejected", {
 test_that("as_acc() treats NULL track_id as a single track", {
   # Two tracks that are contiguous in time, so the only thing keeping their
   # samples in separate bursts is the track ID.
-  d <- acc_example_expanded(seq(0, 0.5, by = 0.1), id = rep(c("a", "b"), each = 3))
+  d <- acc_example_expanded(
+    seq(0, 0.5, by = 0.1),
+    id = rep(c("a", "b"), each = 3)
+  )
 
   per_track <- as_acc_df(d, drop = TRUE)
   one_track <- as_acc(d, timestamp = d$timestamp, track_id = NULL, drop = TRUE)
@@ -798,7 +862,12 @@ test_that("as_acc() treats NULL track_id as a single track", {
 
   # A single supplied track ID is equivalent to NULL
   expect_identical(
-    as_acc(d, timestamp = d$timestamp, track_id = rep("a", nrow(d)), drop = TRUE),
+    as_acc(
+      d,
+      timestamp = d$timestamp,
+      track_id = rep("a", nrow(d)),
+      drop = TRUE
+    ),
     one_track
   )
 })
@@ -829,7 +898,10 @@ test_that("track IDs are compared by observed value, not declared levels", {
 
   expect_identical(
     as_acc_df(d, drop = TRUE),
-    as_acc_df(acc_example_expanded(c(1, 2, 3, 4), id = c("a", "a", "b", "b")), drop = TRUE)
+    as_acc_df(
+      acc_example_expanded(c(1, 2, 3, 4), id = c("a", "a", "b", "b")),
+      drop = TRUE
+    )
   )
 })
 
@@ -867,7 +939,11 @@ test_that("as_acc() validates timestamp and track_id for data.frame input", {
     "track_id = NULL",
     class = "move2imu_error_track_unspecified"
   )
-  expect_no_error(as_acc(d, timestamp = as.numeric(d$timestamp), track_id = NULL))
+  expect_no_error(as_acc(
+    d,
+    timestamp = as.numeric(d$timestamp),
+    track_id = NULL
+  ))
   # Rejected by the shared `timestamp_to_POSIXct()`, so the wording matches the
   # one used by `acc()`/`starts<-` rather than being specific to this entry point
   expect_error(
@@ -878,7 +954,11 @@ test_that("as_acc() validates timestamp and track_id for data.frame input", {
   # `units` vectors are numeric, but their unit would be silently ignored, so we
   # don't accept them
   expect_error(
-    as_acc(d, timestamp = units::set_units(as.numeric(d$timestamp), "s"), track_id = NULL),
+    as_acc(
+      d,
+      timestamp = units::set_units(as.numeric(d$timestamp), "s"),
+      track_id = NULL
+    ),
     "must be a timestamp, not <units>"
   )
   expect_error(
@@ -903,7 +983,10 @@ test_that("as_acc() rejects unused arguments for either burst format", {
     ts = .as.POSIXct(1:4)
   )
 
-  expect_error(as_acc_df(albatrosses_df(), typo = 1), "`\\.\\.\\.` must be empty")
+  expect_error(
+    as_acc_df(albatrosses_df(), typo = 1),
+    "`\\.\\.\\.` must be empty"
+  )
   expect_error(as_acc_df(gulls_df(), typo = 1), "`\\.\\.\\.` must be empty")
   expect_error(
     as_acc(df, timestamp = df$ts, track_id = NULL, typo = 1),
@@ -915,7 +998,10 @@ test_that("Timestamps that are not POSIXct are normalized", {
   # move2 permits a `numeric`, `Date`, or `POSIXt` time column, so the tabular
   # method accepts the same range through its `timestamp` argument.
   d <- as_acc_df(acc_example_compact(as.Date(c("2020-01-01", "2020-01-02"))))
-  expect_identical(starts(d), as.POSIXct(c("2020-01-01", "2020-01-02"), tz = "UTC"))
+  expect_identical(
+    starts(d),
+    as.POSIXct(c("2020-01-01", "2020-01-02"), tz = "UTC")
+  )
 
   # Numeric timestamps are seconds since the epoch
   n <- as_acc_df(acc_example_compact(c(0, 10)))
@@ -925,11 +1011,21 @@ test_that("Timestamps that are not POSIXct are normalized", {
   a <- as_acc_df(e, drop = TRUE)
 
   expect_identical(
-    as_acc(e, timestamp = as.POSIXlt(e$timestamp), track_id = e$id, drop = TRUE),
+    as_acc(
+      e,
+      timestamp = as.POSIXlt(e$timestamp),
+      track_id = e$id,
+      drop = TRUE
+    ),
     a
   )
   expect_identical(
-    as_acc(e, timestamp = as.numeric(e$timestamp), track_id = e$id, drop = TRUE),
+    as_acc(
+      e,
+      timestamp = as.numeric(e$timestamp),
+      track_id = e$id,
+      drop = TRUE
+    ),
     a
   )
 

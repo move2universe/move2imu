@@ -8,15 +8,17 @@ as_imu.default <- function(x, sensor, ...) {
 }
 
 #' @export
-as_imu.move2 <- function(x,
-                         sensor,
-                         colset = NULL,
-                         min_freq = 0.5,
-                         interval_tol = 1e-3,
-                         merge_continuous = TRUE,
-                         drop = FALSE,
-                         ...,
-                         call = rlang::caller_env()) {
+as_imu.move2 <- function(
+  x,
+  sensor,
+  colset = NULL,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  ...,
+  call = rlang::caller_env()
+) {
   check_move2_dots(..., call = call)
 
   as_imu_table(
@@ -35,17 +37,19 @@ as_imu.move2 <- function(x,
 }
 
 #' @export
-as_imu.data.frame <- function(x,
-                              sensor,
-                              timestamp,
-                              track_id,
-                              colset = NULL,
-                              min_freq = 0.5,
-                              interval_tol = 1e-3,
-                              merge_continuous = TRUE,
-                              drop = FALSE,
-                              ...,
-                              call = rlang::caller_env()) {
+as_imu.data.frame <- function(
+  x,
+  sensor,
+  timestamp,
+  track_id,
+  colset = NULL,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  ...,
+  call = rlang::caller_env()
+) {
   # Check lengths and NA track IDs for consistency with move2 inputs
   if (length(timestamp) != nrow(x)) {
     abort_move2imu(
@@ -103,16 +107,18 @@ as_imu.data.frame <- function(x,
 
 # Implementation behind both `as_imu()` methods. Only difference is that .move2
 # methods populate `timestamp` and `track_id` from the move2 metadata
-as_imu_table <- function(x,
-                         sensor,
-                         timestamp,
-                         track_id,
-                         colset = NULL,
-                         min_freq = 0.5,
-                         interval_tol = 1e-3,
-                         merge_continuous = TRUE,
-                         drop = FALSE,
-                         call = rlang::caller_env()) {
+as_imu_table <- function(
+  x,
+  sensor,
+  timestamp,
+  track_id,
+  colset = NULL,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  call = rlang::caller_env()
+) {
   timestamp <- timestamp_to_POSIXct(timestamp, arg = "timestamp", call = call)
 
   # Check input arg validity, including units matching and positive values
@@ -181,16 +187,18 @@ as_imu_table <- function(x,
   out
 }
 
-as_imu_ <- function(x,
-                    sensor,
-                    colset,
-                    timestamp,
-                    track_id,
-                    min_freq = 0.5,
-                    interval_tol = 1e-3,
-                    merge_continuous = TRUE,
-                    drop = FALSE,
-                    call = rlang::caller_env()) {
+as_imu_ <- function(
+  x,
+  sensor,
+  colset,
+  timestamp,
+  track_id,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  call = rlang::caller_env()
+) {
   check_colset(x, colset, call = call)
 
   imu_rows <- imu_sample_rows(x, sensor = sensor, colset = colset)
@@ -257,11 +265,13 @@ as_imu_ <- function(x,
   out
 }
 
-as_imu_compact <- function(x,
-                           colset,
-                           sensor,
-                           timestamp,
-                           call = rlang::caller_env()) {
+as_imu_compact <- function(
+  x,
+  colset,
+  sensor,
+  timestamp,
+  call = rlang::caller_env()
+) {
   i <- which_imu_vals(x, colset = colset)
 
   axes <- as.character(x[[colset[["axes"]]]][i])
@@ -280,7 +290,9 @@ as_imu_compact <- function(x,
   # Error on malformed bursts: those with no axes, any non-numeric value, or a
   # value count not divisible by the number of axes.
   n_vals <- lengths(vals)
-  bad <- is.na(axes) | n_axis == 0 | n_vals %% n_axis != 0 |
+  bad <- is.na(axes) |
+    n_axis == 0 |
+    n_vals %% n_axis != 0 |
     purrr::map_lgl(vals, anyNA)
 
   if (any(bad)) {
@@ -313,13 +325,15 @@ as_imu_compact <- function(x,
   out
 }
 
-as_imu_expanded <- function(x,
-                            colset,
-                            sensor,
-                            timestamp,
-                            track_id,
-                            min_freq = 0.5,
-                            interval_tol = 1e-3) {
+as_imu_expanded <- function(
+  x,
+  colset,
+  sensor,
+  timestamp,
+  track_id,
+  min_freq = 0.5,
+  interval_tol = 1e-3
+) {
   col_names <- as.character(colset)
   m <- as.matrix(as.data.frame(x)[, col_names])
 
@@ -357,7 +371,12 @@ as_imu_expanded <- function(x,
   freq <- snap_freq(parsed$freq)
 
   if (length(i) > 0) {
-    out[i] <- imu(sensor, bursts = burst_lst, frequency = units::as_units(freq, "Hz"), start = timestamp[i])
+    out[i] <- imu(
+      sensor,
+      bursts = burst_lst,
+      frequency = units::as_units(freq, "Hz"),
+      start = timestamp[i]
+    )
   }
 
   out
@@ -383,15 +402,19 @@ empty_imu <- function(sensor, n, tz = NULL) {
 
 # Resolve user-supplied `colset` into a list of validated IMU colsets.
 # Falls back to colsets detected in `x` when `colset` is NULL.
-parse_colsets <- function(x,
-                          colset,
-                          sensor,
-                          quiet = FALSE,
-                          call = rlang::caller_env()) {
+parse_colsets <- function(
+  x,
+  colset,
+  sensor,
+  quiet = FALSE,
+  call = rlang::caller_env()
+) {
   if (!rlang::is_null(colset)) {
     if (is_imu_colset(colset)) {
       colsets <- colset
-    } else if (rlang::is_list(colset) && all(purrr::map_lgl(colset, is_imu_colset))) {
+    } else if (
+      rlang::is_list(colset) && all(purrr::map_lgl(colset, is_imu_colset))
+    ) {
       colsets <- colset
     } else {
       abort_move2imu(
@@ -476,12 +499,14 @@ which_imu_vals <- function(x, colset) {
 #'   The latter is the derived sampling frequency of each burst. Elements of
 #'   each match by index.
 #' @noRd
-parse_bursts <- function(x,
-                         colset,
-                         timestamp,
-                         track_id,
-                         min_freq = 0.5,
-                         interval_tol = 1e-3) {
+parse_bursts <- function(
+  x,
+  colset,
+  timestamp,
+  track_id,
+  min_freq = 0.5,
+  interval_tol = 1e-3
+) {
   # Coerce to Hz at the boundary so `1 / min_freq` below is in seconds,
   # matching the second-based sample intervals, regardless of the unit supplied.
   min_freq <- as_hz(min_freq)
@@ -505,7 +530,7 @@ parse_bursts <- function(x,
 
       # Identify runs of consistent sample intervals, within the timestamp
       # noise tolerance
-      is_run_start <- freq_changes(diff(samp_times), interval_tol = interval_tol)
+      is_run_start <- freq_changes(diff(samp_times), interval_tol)
       run_id <- cumsum(is_run_start)
 
       # Explode any run collected slower than `min_freq` by calculating
@@ -538,7 +563,11 @@ parse_bursts <- function(x,
   )
 
   list(
-    bursts = unlist(purrr::map(grps, "bursts"), use.names = FALSE, recursive = FALSE),
+    bursts = unlist(
+      purrr::map(grps, "bursts"),
+      use.names = FALSE,
+      recursive = FALSE
+    ),
     freq = unlist(purrr::map(grps, "freq"), use.names = FALSE)
   )
 }
@@ -583,7 +612,7 @@ freq_changes <- function(x, interval_tol = 1e-3) {
 
   # Generate logical vector with TRUE values marking transition states to
   # new frequency regimes
-  for (i in seq_len(length(r$lengths))[-1]) {
+  for (i in seq_along(r$lengths)[-1]) {
     runs[i] <- list(
       new_freq_regime(
         r$lengths[i],
@@ -659,10 +688,12 @@ time_steps <- function(timestamp, id) {
 
 # Error if tracks are not grouped by ID, if timestamps are out of order, or
 # if timestamps are duplicated. All prevent correct burst parsing.
-check_time_order <- function(timestamp,
-                             track_id,
-                             hint_move2 = FALSE,
-                             call = rlang::caller_env()) {
+check_time_order <- function(
+  timestamp,
+  track_id,
+  hint_move2 = FALSE,
+  call = rlang::caller_env()
+) {
   if (!ids_cleaved(track_id)) {
     abort_move2imu(
       c(

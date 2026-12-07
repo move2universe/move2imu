@@ -11,8 +11,16 @@ test_that("acc_calibration() returns an acc_calibration object", {
   expect_named(
     vctrs::vec_data(cal),
     c(
-      "offset_x", "offset_y", "offset_z", "slope_x", "slope_y", "slope_z",
-      "orientation_x", "orientation_y", "orientation_z", "units"
+      "offset_x",
+      "offset_y",
+      "offset_z",
+      "slope_x",
+      "slope_y",
+      "slope_z",
+      "orientation_x",
+      "orientation_y",
+      "orientation_z",
+      "units"
     )
   )
 })
@@ -29,7 +37,12 @@ test_that("format() collapses uniform axes and hides default orientation", {
 })
 
 test_that("format() expands differing axes and shows a flipped orientation", {
-  cal <- acc_calibration(offset_x = 2048, offset_y = 2046, slope = 1 / 512, orientation_y = -1)
+  cal <- acc_calibration(
+    offset_x = 2048,
+    offset_y = 2046,
+    slope = 1 / 512,
+    orientation_y = -1
+  )
   out <- format(cal)
   expect_match(out, "offset=[2048, 2046, NA]", fixed = TRUE)
   expect_match(out, "slope=[0.00195]", fixed = TRUE)
@@ -38,7 +51,11 @@ test_that("format() expands differing axes and shows a flipped orientation", {
 
 test_that("format() renders a missing calibration as NA", {
   cal <- suppressWarnings(as_acc_calibration(
-    data.frame(manufacturer = c("ornitela", "foobar"), offset = c(NA, 1), slope = c(NA, 1))
+    data.frame(
+      manufacturer = c("ornitela", "foobar"),
+      offset = c(NA, 1),
+      slope = c(NA, 1)
+    )
   ))
   expect_false(is.na(format(cal)[1]))
   expect_identical(format(cal)[2], NA_character_)
@@ -47,7 +64,11 @@ test_that("format() renders a missing calibration as NA", {
 test_that("acc_calibration abbreviates and renders compactly in columns", {
   skip_if_not_installed("pillar")
   cal <- suppressWarnings(as_acc_calibration(
-    data.frame(manufacturer = c("ornitela", "foobar"), offset = c(NA, 1), slope = c(NA, 1))
+    data.frame(
+      manufacturer = c("ornitela", "foobar"),
+      offset = c(NA, 1),
+      slope = c(NA, 1)
+    )
   ))
   expect_equal(vctrs::vec_ptype_abbr(cal), "acc_cal")
 
@@ -86,7 +107,11 @@ test_that("acc_calibration() applies offset and slope correctly (m/s^2)", {
 })
 
 test_that("acc_calibration() applies offset and slope correctly (gravity)", {
-  cal <- acc_calibration(offset = 2048, slope = 0.001, units = "standard_free_fall")
+  cal <- acc_calibration(
+    offset = 2048,
+    slope = 0.001,
+    units = "standard_free_fall"
+  )
   result <- transform_burst(b, cal[1])
   manual <- units::set_units(((b - 2048) * 0.001), "standard_free_fall")
   expect_identical(result, manual)
@@ -96,7 +121,10 @@ test_that("acc_calibration() applies different calibrations when vectorized", {
   cal <- acc_calibration(offset = c(2048, 0), slope = c(0.001, 1))
   r1 <- transform_burst(b, cal[1])
   r2 <- transform_burst(b, cal[2])
-  expect_identical(r1, units::set_units(((b - 2048) * 0.001) * GRAV_CONST, "m/s^2"))
+  expect_identical(
+    r1,
+    units::set_units(((b - 2048) * 0.001) * GRAV_CONST, "m/s^2")
+  )
   expect_identical(r2, units::set_units(((b - 0) * 1) * GRAV_CONST, "m/s^2"))
 })
 
@@ -122,8 +150,12 @@ test_that("acc_calibration() applies per-axis orientation", {
 
 test_that("acc_calibration() applies per-axis offset and slope", {
   cal <- acc_calibration(
-    offset_x = 0, offset_y = 2048, offset_z = 2000,
-    slope_x = 1, slope_y = 0.001, slope_z = 0.001
+    offset_x = 0,
+    offset_y = 2048,
+    offset_z = 2000,
+    slope_x = 1,
+    slope_y = 0.001,
+    slope_z = 0.001
   )
   result <- transform_burst(b, cal[1])
 
@@ -223,7 +255,10 @@ test_that("acc_calibration() with eobs uses correct defaults per generation", {
 })
 
 test_that("eobs_specs() resolves a factor tag_id by label, not integer code", {
-  expect_identical(eobs_specs(factor(c("1000", "5000"))), eobs_specs(c(1000, 5000)))
+  expect_identical(
+    eobs_specs(factor(c("1000", "5000"))),
+    eobs_specs(c(1000, 5000))
+  )
 
   fac <- suppressWarnings(as_acc_calibration(
     data.frame(manufacturer = "eobs", tag_id = factor(c("1000", "5000")))
@@ -255,29 +290,49 @@ test_that("user-provided offset overrides manufacturer default", {
   )
   expect_identical(
     r[, "Y"],
-    units::set_units((b[, "Y"] - sp$offset) * sp$slope * sp$orientation_y * GRAV_CONST, "m/s^2")
+    units::set_units(
+      (b[, "Y"] - sp$offset) * sp$slope * sp$orientation_y * GRAV_CONST,
+      "m/s^2"
+    )
   )
 })
 
 test_that("user-provided orientation overrides manufacturer default", {
   # eobs gen 2 default orientation_y = 1; override to -1
-  cal <- acc_calibration(manufacturer = "eobs", tag_id = 3000, orientation_y = -1)
+  cal <- acc_calibration(
+    manufacturer = "eobs",
+    tag_id = 3000,
+    orientation_y = -1
+  )
   sp <- eobs_specs(3000)
   r <- transform_burst(b, cal[1])
   # Y should use orientation -1 (not the gen 2 default of 1)
   expect_identical(
     r[, "Y"],
-    units::set_units((b[, "Y"] - sp$offset) * sp$slope * -1 * GRAV_CONST, "m/s^2")
+    units::set_units(
+      (b[, "Y"] - sp$offset) * sp$slope * -1 * GRAV_CONST,
+      "m/s^2"
+    )
   )
   # Confirm this differs from the default (orientation_y = 1)
-  r_default <- transform_burst(b, acc_calibration(manufacturer = "eobs", tag_id = 3000)[1])
+  r_default <- transform_burst(
+    b,
+    acc_calibration(manufacturer = "eobs", tag_id = 3000)[1]
+  )
   expect_identical(r[, "Y"], r_default[, "Y"] * -1)
 })
 
 test_that("NA values fall through to manufacturer default", {
-  cal <- acc_calibration(manufacturer = "eobs", tag_id = 3000, orientation_y = NA)
+  cal <- acc_calibration(
+    manufacturer = "eobs",
+    tag_id = 3000,
+    orientation_y = NA
+  )
   cal_default <- acc_calibration(manufacturer = "eobs", tag_id = 3000)
-  expect_identical(transform_burst(b, cal[1]), transform_burst(b, cal_default[1]))
+  expect_identical(
+    transform_burst(b, cal[1]),
+    transform_burst(b, cal_default[1])
+  )
 })
 
 # --- output axes (dimension-preserving) ---------------------------------------
@@ -306,14 +361,19 @@ test_that("transform NA-fills burst axes with no calibration params", {
 
 test_that("per-axis params with omitted axes calibrate correctly", {
   cal <- acc_calibration(
-    offset_x = 1000, offset_y = 900,
-    slope_x = 0.001, slope_y = 0.002
+    offset_x = 1000,
+    offset_y = 900,
+    slope_x = 0.001,
+    slope_y = 0.002
   )
 
   result <- suppressWarnings(transform_burst(b, cal[1]))
 
   # X and Y are calibrated
-  expect_equal(as.numeric(result[, "X"]), (b[, "X"] - 1000) * 0.001 * GRAV_CONST)
+  expect_equal(
+    as.numeric(result[, "X"]),
+    (b[, "X"] - 1000) * 0.001 * GRAV_CONST
+  )
   expect_equal(as.numeric(result[, "Y"]), (b[, "Y"] - 900) * 0.002 * GRAV_CONST)
 
   # Z has no params, so produces NAs
@@ -341,7 +401,9 @@ test_that("units vectorizes independently of scalar specs", {
 })
 
 test_that("units alone (no specs) returns a length-0 vector", {
-  expect_silent(cal <- acc_calibration(units = c("m/s^2", "standard_free_fall")))
+  expect_silent(
+    cal <- acc_calibration(units = c("m/s^2", "standard_free_fall"))
+  )
   expect_length(cal, 0)
 })
 
@@ -366,7 +428,12 @@ test_that("as_acc_calibration() creates a calibration from a data.frame", {
 })
 
 test_that("as_acc_calibration() scalar col fills missing axis cols", {
-  df <- data.frame(tag_id = 1, offset = 2048, offset_x = NA_real_, slope = 0.001)
+  df <- data.frame(
+    tag_id = 1,
+    offset = 2048,
+    offset_x = NA_real_,
+    slope = 0.001
+  )
   cal <- as_acc_calibration(df)
   cal_ref <- acc_calibration(offset = 2048, slope = 0.001)
   expect_identical(transform_burst(b, cal[1]), transform_burst(b, cal_ref[1]))
@@ -388,10 +455,17 @@ test_that("as_acc_calibration() axis-specific col overrides scalar", {
 })
 
 test_that("as_acc_calibration() NA orientation falls back to manufacturer default", {
-  df <- data.frame(tag_id = 3000, manufacturer = "eobs", orientation_y = NA_real_)
+  df <- data.frame(
+    tag_id = 3000,
+    manufacturer = "eobs",
+    orientation_y = NA_real_
+  )
   cal <- as_acc_calibration(df)
   cal_default <- acc_calibration(manufacturer = "eobs", tag_id = 3000)
-  expect_identical(transform_burst(b, cal[1]), transform_burst(b, cal_default[1]))
+  expect_identical(
+    transform_burst(b, cal[1]),
+    transform_burst(b, cal_default[1])
+  )
 })
 
 test_that("as_acc_calibration() treats factor columns as character", {
@@ -427,7 +501,8 @@ test_that("as_acc_calibration() warns and returns NA for rows it cannot build", 
     cal <- as_acc_calibration(
       data.frame(
         manufacturer = c("ornitela", "foobar", NA),
-        offset = c(NA, 1, NA), slope = c(NA, 1, NA)
+        offset = c(NA, 1, NA),
+        slope = c(NA, 1, NA)
       )
     ),
     "for 2 calibrations"
@@ -472,7 +547,8 @@ test_that("unresolved warning lists each distinct reason as a bullet", {
   w <- tryCatch(
     as_acc_calibration(data.frame(
       manufacturer = c("ornitela", "foobar", NA),
-      offset = c(NA, 1, NA), slope = c(NA, 1, NA)
+      offset = c(NA, 1, NA),
+      slope = c(NA, 1, NA)
     )),
     warning = function(w) w
   )
@@ -482,7 +558,12 @@ test_that("unresolved warning lists each distinct reason as a bullet", {
 })
 
 test_that("unresolved warning collapses identical reasons", {
-  w <- tryCatch(acc_calibration(slope = rep(0.001, 50)), warning = function(w) w)
+  w <- tryCatch(
+    acc_calibration(slope = rep(0.001, 50)),
+    warning = function(w) {
+      w
+    }
+  )
   msg <- cli::ansi_strip(conditionMessage(w))
   expect_equal(lengths(regmatches(msg, gregexpr("offset.*slope", msg)))[1], 1L)
 })
@@ -490,7 +571,9 @@ test_that("unresolved warning collapses identical reasons", {
 test_that("unresolved warning caps the reason list with an overflow line", {
   w <- tryCatch(
     as_acc_calibration(data.frame(
-      manufacturer = letters[1:7], offset = 1, slope = 1
+      manufacturer = letters[1:7],
+      offset = 1,
+      slope = 1
     )),
     warning = function(w) w
   )
@@ -529,29 +612,57 @@ test_that("as_acc_calibration() handles mixed manufacturer and custom rows", {
 
   # Row 1: eobs gen 1 defaults, orientation_y = -1
   sp1 <- eobs_specs(1000)
-  expect_identical(r[[1]][, "Y"], units::set_units((b[, "Y"] - sp1$offset) * sp1$slope * sp1$orientation_y * GRAV_CONST, "m/s^2"))
+  expect_identical(
+    r[[1]][, "Y"],
+    units::set_units(
+      (b[, "Y"] - sp1$offset) * sp1$slope * sp1$orientation_y * GRAV_CONST,
+      "m/s^2"
+    )
+  )
 
   # Row 2: eobs gen 2, orientation_y overridden to -1 (default is 1)
   sp2 <- eobs_specs(3000)
-  expect_identical(r[[2]][, "Y"], units::set_units((b[, "Y"] - sp2$offset) * sp2$slope * -1 * GRAV_CONST, "m/s^2"))
+  expect_identical(
+    r[[2]][, "Y"],
+    units::set_units(
+      (b[, "Y"] - sp2$offset) * sp2$slope * -1 * GRAV_CONST,
+      "m/s^2"
+    )
+  )
 
   # Row 3: ornitela defaults
   sp3 <- ornitela_specs()
-  expect_identical(r[[3]], units::set_units((b - sp3$offset) * sp3$slope * GRAV_CONST, "m/s^2"))
+  expect_identical(
+    r[[3]],
+    units::set_units((b - sp3$offset) * sp3$slope * GRAV_CONST, "m/s^2")
+  )
 
   # Row 4: custom with orientation_y = -1
-  expect_identical(r[[4]][, "Y"], units::set_units((b[, "Y"] - 100) * 0.5 * -1 * GRAV_CONST, "m/s^2"))
+  expect_identical(
+    r[[4]][, "Y"],
+    units::set_units((b[, "Y"] - 100) * 0.5 * -1 * GRAV_CONST, "m/s^2")
+  )
 })
 
 test_that("as_acc_calibration() works with no manufacturer column", {
-  df <- data.frame(tag_id = c(1, 2), offset = c(2048, 100), slope = c(0.001, 0.5))
+  df <- data.frame(
+    tag_id = c(1, 2),
+    offset = c(2048, 100),
+    slope = c(0.001, 0.5)
+  )
   cal <- as_acc_calibration(df)
   expect_length(cal, 2)
 
   r1 <- transform_burst(b, cal[1])
   r2 <- transform_burst(b, cal[2])
-  expect_identical(r1, units::set_units(((b - 2048) * 0.001) * GRAV_CONST, "m/s^2"))
-  expect_identical(r2, units::set_units(((b - 100) * 0.5) * GRAV_CONST, "m/s^2"))
+  expect_identical(
+    r1,
+    units::set_units(((b - 2048) * 0.001) * GRAV_CONST, "m/s^2")
+  )
+  expect_identical(
+    r2,
+    units::set_units(((b - 100) * 0.5) * GRAV_CONST, "m/s^2")
+  )
 })
 
 test_that("as_acc_calibration() does 1:1 row-to-calibration conversion", {
@@ -567,18 +678,28 @@ test_that("as_acc_calibration() does 1:1 row-to-calibration conversion", {
   expect_length(cal, 2)
   expect_identical(
     transform_burst(b, cal[1]),
-    transform_burst(b, acc_calibration("eobs", tag_id = 1000, offset = 2048, slope = 0.001)[1])
+    transform_burst(
+      b,
+      acc_calibration("eobs", tag_id = 1000, offset = 2048, slope = 0.001)[1]
+    )
   )
   expect_identical(
     transform_burst(b, cal[2]),
-    transform_burst(b, acc_calibration("eobs", tag_id = 1000, offset = 2100, slope = 0.001)[1])
+    transform_burst(
+      b,
+      acc_calibration("eobs", tag_id = 1000, offset = 2100, slope = 0.001)[1]
+    )
   )
 })
 
 test_that("as_acc_calibration() treats NA units as the default", {
   # A stray NA in a units column (e.g. after a join) must not invalidate an
   # otherwise complete calibration spec.
-  cal_u <- as_acc_calibration(data.frame(offset = 2048, slope = 0.001, units = NA))
+  cal_u <- as_acc_calibration(data.frame(
+    offset = 2048,
+    slope = 0.001,
+    units = NA
+  ))
   expect_false(is.na(cal_u)[1])
   expect_identical(
     transform_burst(b, cal_u[1]),

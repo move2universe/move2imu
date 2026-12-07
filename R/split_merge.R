@@ -64,16 +64,17 @@
 #'
 #' @examples
 #' a <- acc(
-#'   list(cbind(X = 1:60, Y = 1:60), cbind(X = 61:100, Y = 61:100), cbind(X = 101:140)),
+#'   list(
+#'     cbind(X = 1:60, Y = 1:60),
+#'     cbind(X = 61:100, Y = 61:100),
+#'     cbind(X = 101:140)
+#'   ),
 #'   frequency = units::set_units(20, "Hz"),
 #'   start = as.POSIXct(c(0, 3, 5), origin = "1970-01-01", tz = "UTC")
 #' )
 #'
 #' merge_imu(a)
-merge_imu <- function(x,
-                      ids = NULL,
-                      interval_tol = 1e-3,
-                      drop = FALSE) {
+merge_imu <- function(x, ids = NULL, interval_tol = 1e-3, drop = FALSE) {
   assert_imu(x)
 
   n <- vec_size(x)
@@ -124,7 +125,8 @@ merge_imu <- function(x,
   # within the absolute `interval_tol`, accounting for floating point
   # deviations.
   end_s <- sv_s + ns / fq
-  is_adjacent_burst <- abs(sv_s[-1] - end_s[-nv]) <= interval_tol + fp_time_floor
+  is_adjacent_burst <- abs(sv_s[-1] - end_s[-nv]) <=
+    interval_tol + fp_time_floor
 
   # If no adjacent bursts, no need to proceed
   if (!any(is_adjacent_burst, na.rm = TRUE)) {
@@ -152,7 +154,9 @@ merge_imu <- function(x,
   # Collapsible bursts must have identical units (or both be unitless)
   burst_units <- purrr::map_chr(
     bv,
-    function(b) if (inherits(b, "units")) units::deparse_unit(b) else NA_character_
+    function(b) {
+      if (inherits(b, "units")) units::deparse_unit(b) else NA_character_
+    }
   )
   is_same_units <- (burst_units[-1] == burst_units[-nv]) |
     (is.na(burst_units[-1]) & is.na(burst_units[-nv]))
@@ -163,10 +167,18 @@ merge_imu <- function(x,
   } else {
     # Don't collapse bursts across different sources, if IDs provided
     ids_v <- ids[valid]
-    is_same_id <- (ids_v[-1] == ids_v[-nv]) | (is.na(ids_v[-1]) & is.na(ids_v[-nv]))
+    is_same_id <- (ids_v[-1] == ids_v[-nv]) |
+      (is.na(ids_v[-1]) & is.na(ids_v[-nv]))
   }
 
-  to_bind <- c(FALSE, is_adjacent_burst & is_same_freq & is_same_n_axis & is_same_units & is_same_id)
+  to_bind <- c(
+    FALSE,
+    is_adjacent_burst &
+      is_same_freq &
+      is_same_n_axis &
+      is_same_units &
+      is_same_id
+  )
   to_bind[is.na(to_bind)] <- FALSE
 
   # Split entries in the vector into groups that should be collapsed and

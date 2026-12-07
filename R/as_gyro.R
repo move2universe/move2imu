@@ -94,13 +94,15 @@ as_gyro.default <- function(x, ...) {
 
 #' @rdname as_gyro
 #' @export
-as_gyro.move2 <- function(x,
-                          colset = NULL,
-                          min_freq = 0.5,
-                          interval_tol = 1e-3,
-                          merge_continuous = TRUE,
-                          drop = FALSE,
-                          ...) {
+as_gyro.move2 <- function(
+  x,
+  colset = NULL,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  ...
+) {
   check_move2_dots(...)
   rlang::check_dots_empty()
 
@@ -118,15 +120,17 @@ as_gyro.move2 <- function(x,
 }
 #' @rdname as_gyro
 #' @export
-as_gyro.data.frame <- function(x,
-                               timestamp,
-                               track_id,
-                               colset = NULL,
-                               min_freq = 0.5,
-                               interval_tol = 1e-3,
-                               merge_continuous = TRUE,
-                               drop = FALSE,
-                               ...) {
+as_gyro.data.frame <- function(
+  x,
+  timestamp,
+  track_id,
+  colset = NULL,
+  min_freq = 0.5,
+  interval_tol = 1e-3,
+  merge_continuous = TRUE,
+  drop = FALSE,
+  ...
+) {
   rlang::check_dots_empty()
 
   as_imu(

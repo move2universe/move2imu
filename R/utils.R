@@ -44,9 +44,11 @@ is_timestamp <- function(x) {
     (is.numeric(x) && !inherits(x, c("difftime", "units")))
 }
 
-timestamp_to_POSIXct <- function(x,
-                                 arg = rlang::caller_arg(x),
-                                 call = rlang::caller_env()) {
+timestamp_to_POSIXct <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   if (inherits(x, "POSIXct")) {
     return(x)
   }
@@ -127,7 +129,11 @@ as_hz <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_env()) {
 
 # Error if any frequency is zero, negative or infinite. Missing frequencies are
 # allowed, as a burst's frequency may be unknown (e.g. for a single-sample burst)
-check_freq_values <- function(x, arg = rlang::caller_arg(x), call = rlang::caller_env()) {
+check_freq_values <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   vals <- as.numeric(x)
   bad <- !is.na(vals) & !(is.finite(vals) & vals > 0)
 

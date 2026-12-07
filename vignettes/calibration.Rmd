@@ -132,7 +132,12 @@ data, these tags are generation 1 (tag IDs up to 2241). For the purposes of
 demonstration, we'll suppose these were collected on low sensitivity:
 
 ```{r single}
-cal <- acc_calibration(manufacturer = "eobs", tag_id = 1000, sensitivity = "low")
+cal <- acc_calibration(
+  manufacturer = "eobs",
+  tag_id = 1000,
+  sensitivity = "low"
+)
+
 cal
 ```
 
@@ -261,7 +266,12 @@ acc_calibration(offset = 2048, slope = 0.001)
 If the calibration differs by axis, you can specify per-axis parameters:
 
 ```{r}
-acc_calibration(offset_x = 2048, offset_y = 2040, slope = 0.001, orientation_y = -1)
+acc_calibration(
+  offset_x = 2048,
+  offset_y = 2040,
+  slope = 0.001,
+  orientation_y = -1
+)
 ```
 
 You can also specify individual arguments to override a manufacturer 

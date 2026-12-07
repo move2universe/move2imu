@@ -243,10 +243,12 @@ mt_imu <- function(x, sensor, call = rlang::caller_env()) {
 
 # Check that the values of a designated IMU column (named `col`) are an IMU
 # vector for the expected sensor. Uses the same error classes as `assert_imu()`.
-assert_imu_column_class <- function(vals,
-                                    col,
-                                    sensor,
-                                    call = rlang::caller_env()) {
+assert_imu_column_class <- function(
+  vals,
+  col,
+  sensor,
+  call = rlang::caller_env()
+) {
   if (is_imu(vals) && inherits(vals, sensor)) {
     return(invisible(vals))
   }

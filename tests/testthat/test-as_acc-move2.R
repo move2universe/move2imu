@@ -33,7 +33,10 @@ test_that("as_acc() rejects timestamp and track_id for move2 input", {
     as_acc(alb, timestamp = move2::mt_time(alb)),
     "`timestamp` must not be supplied when"
   )
-  expect_error(as_acc(alb, track_id = 1), "`track_id` must not be supplied when")
+  expect_error(
+    as_acc(alb, track_id = 1),
+    "`track_id` must not be supplied when"
+  )
 })
 
 test_that("as_acc() dispatches on data.frame subclasses", {

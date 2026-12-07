@@ -66,7 +66,10 @@ test_that("transform_imu() errors when calibration class mismatches sensor", {
   a <- acc_example()
   # Construct a calibration tagged as a different sensor type to exercise the
   # sensor/calibration mismatch branch without depending on a mag constructor.
-  fake_mag_cal <- vctrs::new_rcrd(list(x = 1), class = c("mag_calibration", "imu_calibration"))
+  fake_mag_cal <- vctrs::new_rcrd(
+    list(x = 1),
+    class = c("mag_calibration", "imu_calibration")
+  )
   expect_error(
     transform_imu(a, fake_mag_cal),
     class = "move2imu_error_calibration_sensor_incompatible"
@@ -102,10 +105,16 @@ test_that("transform_imu() warns on already-calibrated data", {
 
 test_that("transform_imu() warns on axes missing calibration params", {
   b <- cbind(X = as.double(1:5), Y = as.double(1:5), Z = as.double(1:5))
-  a <- acc(bursts = rep(list(b), 5), frequency = units::set_units(rep(20, 5), "Hz"))
+  a <- acc(
+    bursts = rep(list(b), 5),
+    frequency = units::set_units(rep(20, 5), "Hz")
+  )
 
   expect_warning(
-    result <- transform_imu(a, acc_calibration(offset_x = 2048, slope_x = 0.001)),
+    result <- transform_imu(
+      a,
+      acc_calibration(offset_x = 2048, slope_x = 0.001)
+    ),
     class = "move2imu_warning_calibration_introduced_na"
   )
 })
@@ -119,7 +128,10 @@ test_that("transform_imu() warns on missing params even when input has NAs", {
   a <- acc(bursts = list(b), frequency = units::set_units(20, "Hz"))
 
   expect_warning(
-    result <- transform_imu(a, acc_calibration(offset_x = 2048, slope_x = 0.001)),
+    result <- transform_imu(
+      a,
+      acc_calibration(offset_x = 2048, slope_x = 0.001)
+    ),
     class = "move2imu_warning_calibration_introduced_na"
   )
   expect_true(all(is.na(bursts(result)[[1]][, c("Y", "Z")])))
@@ -141,7 +153,10 @@ test_that("transform_imu() handles bursts with differing axes under one calibrat
   bxyz <- cbind(X = as.double(1:5), Y = as.double(1:5), Z = as.double(1:5))
   bxy <- cbind(X = as.double(1:5), Y = as.double(1:5))
 
-  a <- acc(bursts = list(bxyz, bxy, bxyz), frequency = units::set_units(rep(20, 3), "Hz"))
+  a <- acc(
+    bursts = list(bxyz, bxy, bxyz),
+    frequency = units::set_units(rep(20, 3), "Hz")
+  )
   cal <- acc_calibration(offset = 2048, slope = 0.001)
   result <- transform_imu(a, cal)
 
@@ -152,7 +167,10 @@ test_that("transform_imu() handles bursts with differing axes under one calibrat
 
 test_that("transform_imu() maps grouped calibrations back to the right elements", {
   b <- cbind(X = as.double(1:5), Y = as.double(1:5), Z = as.double(1:5))
-  a <- acc(bursts = rep(list(b), 3), frequency = units::set_units(rep(20, 3), "Hz"))
+  a <- acc(
+    bursts = rep(list(b), 3),
+    frequency = units::set_units(rep(20, 3), "Hz")
+  )
 
   # Elements 1 and 3 share a calibration; element 2 differs
   cal <- c(
@@ -169,8 +187,14 @@ test_that("transform_imu() maps grouped calibrations back to the right elements"
 
 test_that("transform_imu() units argument passes through", {
   a <- acc_example()
-  result_g <- transform_imu(a, acc_calibration(offset = 100, slope = 0.5, units = "standard_free_fall"))
-  result_ms2 <- transform_imu(a, acc_calibration(offset = 100, slope = 0.5, units = "m/s^2"))
+  result_g <- transform_imu(
+    a,
+    acc_calibration(offset = 100, slope = 0.5, units = "standard_free_fall")
+  )
+  result_ms2 <- transform_imu(
+    a,
+    acc_calibration(offset = 100, slope = 0.5, units = "m/s^2")
+  )
 
   expect_equal(
     as.numeric(bursts(result_ms2)[[1]]),

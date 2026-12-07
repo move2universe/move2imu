@@ -17,7 +17,11 @@ test_that("Each sample gets a row with its burst, time and frequency", {
 })
 
 test_that("Missing bursts are skipped but burst positions refer to x", {
-  a <- c(acc_example()[1], acc(list(NULL), units::set_units(NA, "Hz")), acc_example()[2])
+  a <- c(
+    acc_example()[1],
+    acc(list(NULL), units::set_units(NA, "Hz")),
+    acc_example()[2]
+  )
 
   s <- imu_samples(a)
 

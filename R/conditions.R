@@ -35,11 +35,13 @@
 
 # Signal a classed error. Wraps `cli::cli_abort()` with move2imu-specific
 # condition classes.
-abort_move2imu <- function(message,
-                           class = NULL,
-                           ...,
-                           call = rlang::caller_env(),
-                           .envir = parent.frame()) {
+abort_move2imu <- function(
+  message,
+  class = NULL,
+  ...,
+  call = rlang::caller_env(),
+  .envir = parent.frame()
+) {
   cli::cli_abort(
     message,
     class = move2imu_condition_class("error", class),
@@ -51,10 +53,7 @@ abort_move2imu <- function(message,
 
 # Signal a classed warning. Wraps `cli::cli_warn()` with move2imu-specific
 # condition classes.
-warn_move2imu <- function(message,
-                          class = NULL,
-                          ...,
-                          .envir = parent.frame()) {
+warn_move2imu <- function(message, class = NULL, ..., .envir = parent.frame()) {
   cli::cli_warn(
     message,
     class = move2imu_condition_class("warning", class),

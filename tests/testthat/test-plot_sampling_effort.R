@@ -48,7 +48,8 @@ test_that("lanes stack in argument order and are colored in the same order", {
 
   expect_equal(levels(p$data$lane), c("acc", "gps"))
   expect_equal(
-    p$scales$get_scales("y")$limits(levels(p$data$lane)), c("gps", "acc")
+    p$scales$get_scales("y")$limits(levels(p$data$lane)),
+    c("gps", "acc")
   )
 
   built <- ggplot2::ggplot_build(
@@ -79,10 +80,19 @@ test_that("a lane with no data keeps its place on the axis", {
   # Discrete scales drop unused levels by default, but we want to keep
   # all requested lanes, whether they are empty because of a time range
   # restriction (`from`/`to`) or because they don't contain data.
-  p <- plot_sampling_effort(acc = a, gps = g, bin_width = 10, to = .as.POSIXct(100))
+  p <- plot_sampling_effort(
+    acc = a,
+    gps = g,
+    bin_width = 10,
+    to = .as.POSIXct(100)
+  )
   expect_setequal(lanes(p), c("acc", "gps"))
 
-  p <- plot_sampling_effort(acc = a, gps = g[rep(NA_integer_, 4)], bin_width = 10)
+  p <- plot_sampling_effort(
+    acc = a,
+    gps = g[rep(NA_integer_, 4)],
+    bin_width = 10
+  )
   expect_setequal(lanes(p), c("acc", "gps"))
 })
 
@@ -292,7 +302,11 @@ test_that("Only drop NA panels when both ID and data are NA", {
 
   # When ID is present, but there aren't data for the record, treat it as a
   # legitimate ID level
-  b3 <- bin_samples(acc = a[c(1L, NA)], ids = factor(c("x", "y")), bin_width = 1)
+  b3 <- bin_samples(
+    acc = a[c(1L, NA)],
+    ids = factor(c("x", "y")),
+    bin_width = 1
+  )
   expect_equal(levels(b3$id), c("x", "y"))
 })
 
@@ -329,7 +343,10 @@ test_that("Carry through time zone correctly", {
   expect_identical(attr(bin_samples(utc, bin_width = 60)$time, "tzone"), "UTC")
 
   ny <- .as.POSIXct(c(0, 3600), "America/New_York")
-  expect_identical(attr(bin_samples(ny, bin_width = 60)$time, "tzone"), "America/New_York")
+  expect_identical(
+    attr(bin_samples(ny, bin_width = 60)$time, "tzone"),
+    "America/New_York"
+  )
 })
 
 test_that("disjoint sensors bin correctly from one aligned set of vectors", {
@@ -355,7 +372,10 @@ test_that("bin_samples validates lanes, types and lengths", {
   ts <- .as.POSIXct(c(0, 10, 20))
 
   expect_error(bin_samples(ids = 1), "No data provided")
-  expect_error(bin_samples(letters[1:3]), "must be an <imu> or timestamp vector")
+  expect_error(
+    bin_samples(letters[1:3]),
+    "must be an <imu> or timestamp vector"
+  )
   expect_error(bin_samples(a, bad = letters[1:2]), "Problems with `bad`")
   expect_error(
     bin_samples(x = letters[1:2], y = letters[1:2]),
@@ -441,7 +461,12 @@ test_that("Provided from/to window sets the bin grid and the span", {
   )
 
   # Bins start on `from` even if it is not a multiple of the bin width
-  b <- bin_samples(a, bin_width = 4, from = .as.POSIXct(3), to = .as.POSIXct(11))
+  b <- bin_samples(
+    a,
+    bin_width = 4,
+    from = .as.POSIXct(3),
+    to = .as.POSIXct(11)
+  )
   expect_equal(as.numeric(min(b$time)), 3)
   expect_equal(as.numeric(max(b$time)), 7)
 
@@ -647,7 +672,10 @@ test_that("timestamp_to_sec normalizes a window edge to seconds", {
 
   expect_equal(timestamp_to_sec(60), 60)
   expect_error(timestamp_to_sec("1970-01-01"), "must be a timestamp")
-  expect_error(timestamp_to_sec(as.difftime(1, units = "hours")), "must be a timestamp")
+  expect_error(
+    timestamp_to_sec(as.difftime(1, units = "hours")),
+    "must be a timestamp"
+  )
   expect_error(timestamp_to_sec(.as.POSIXct(c(0, 60))), "length 1")
   expect_error(timestamp_to_sec(as.POSIXct(NA)), "finite")
   expect_error(timestamp_to_sec(as.Date(NA)), "finite")
@@ -693,7 +721,12 @@ test_that("Lanes and window edges accept every timestamp form", {
 
   # `from`/`to` bound an instant, so every spelling of the same instant agrees
   by_num <- bin_samples(a, from = 0, to = 1, bin_width = 1)
-  by_ct <- bin_samples(a, from = .as.POSIXct(0), to = .as.POSIXct(1), bin_width = 1)
+  by_ct <- bin_samples(
+    a,
+    from = .as.POSIXct(0),
+    to = .as.POSIXct(1),
+    bin_width = 1
+  )
   expect_equal(by_num$n, by_ct$n)
 
   expect_equal(timestamp_to_sec(as.Date("1970-01-02")), 86400)

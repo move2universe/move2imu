@@ -1,7 +1,11 @@
 test_that("move2imu_condition_class() adds subclasses and root class", {
   expect_identical(
     move2imu_condition_class("error", c("colset_not_detected", "colset")),
-    c("move2imu_error_colset_not_detected", "move2imu_error_colset", "move2imu_error")
+    c(
+      "move2imu_error_colset_not_detected",
+      "move2imu_error_colset",
+      "move2imu_error"
+    )
   )
   expect_identical(
     move2imu_condition_class("warning", "bursts_omitted"),
