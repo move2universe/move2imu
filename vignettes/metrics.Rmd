@@ -422,8 +422,7 @@ alb_v <- alb |>
   filter(!is.na(vedba)) |>
   sf::st_drop_geometry() |>
   as_tibble() |>
-  select(individual_local_identifier, timestamp, vedba) |>
-  rename(vedba_time = timestamp)
+  select(individual_local_identifier, timestamp, vedba)
 
 head(alb_v)
 ```
@@ -438,50 +437,31 @@ alb_gps <- alb |>
 ```
 
 We can then join our VeDBA values to our GPS fix locations by each animal's
-ID and recording timestamp. However, if we
-require timestamps to match exactly, only 2 of the 9 fixes would have a match:
+ID and recording timestamp. However, the timestamps associated with the VeDBA
+values aren't always the same as the timestamps when our GPS fixes were
+recorded:
 
 ```{r}
-left_join(
-  alb_gps,
-  alb_v,
-  by = join_by(individual_local_identifier, timestamp == vedba_time)
-) |>
-  pull(vedba)
+# GPS fix timestamps that also appear among the VeDBA timestamps
+mt_time(alb_gps) %in% alb_v$timestamp
 ```
 
-Instead, we can use a *rolling join* to match all records by a provided
-inequality. Here, `closest(timestamp >= vedba_time)` links records by matching
-each GPS fix timestamp to the most recent VeDBA record that started at or
-before it, within the same individual:
+move2 provides the `mt_join_time()` function to make it easier to match records
+based on nearby timestamps within track IDs. By default, each GPS fix is matched
+to its temporally closest VeDBA value, regardless of how far apart the
+timestamps are for each recording. We provide a `window` value to make sure that
+we only keep matches where the records are at most 1 second apart:
 
 ```{r}
-alb_joined <- left_join(
-  alb_gps,
-  alb_v,
-  by = join_by(individual_local_identifier, closest(timestamp >= vedba_time))
-)
-```
-
-A rolling join always takes the closest match, no matter how far away in time
-it is. Before using the result, you may want to discard matches where the records
-are far from each other in time. For instance, here we compute the time difference
-for each match and keep only cases where the difference is at most 2 seconds:
-
-```{r}
-alb_joined <- alb_joined |>
-  mutate(
-    gap = as.numeric(timestamp - vedba_time, units = "secs"),
-    vedba = if_else(gap <= 2, vedba, NA)
-  )
+alb_joined <- mt_join_time(alb_gps, alb_v, window = units::set_units(1, "s"))
 
 alb_joined |>
   as_tibble() |>
-  select(individual_local_identifier, timestamp, vedba_time, gap, vedba)
+  select(individual_local_identifier, timestamp, vedba)
 ```
 
 Here every fix is within a second of its burst, so all matches are kept.
-The check matters more when records are sparse.
+Providing a `window` is more important when records are sparse.
 
 ### Interpolating locations
 
