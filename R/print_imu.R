@@ -89,14 +89,21 @@ pillar_shaft.imu <- function(x, ...) {
 #' @export
 obj_print_footer.imu <- function(x, ...) {
   f <- freqs(x[!is.na(x)])
+  n_na <- sum(is.na(f))
   f <- f[!is.na(f)]
 
   if (length(f) == 0) {
     r <- "NA"
-  } else if (length(unique(f)) <= 1) {
-    r <- format(f[1])
   } else {
-    r <- paste(format(range(f)), collapse = " - ")
+    if (length(unique(f)) <= 1) {
+      r <- format(f[1])
+    } else {
+      r <- paste(format(range(f)), collapse = " - ")
+    }
+
+    if (n_na > 0) {
+      r <- paste0(r, " (", n_na, " NA)")
+    }
   }
   cat("# frequency:", r)
 }
