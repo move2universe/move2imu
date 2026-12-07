@@ -237,7 +237,7 @@ this case, we have:</p>
 For instance, a signal collected at 20 Hz would produce intervals of
 0.05 seconds. When all intervals in a sequence are essentially
 identical, the samples are grouped into a single burst with a frequency
-derived from that interval. Whenever the time interval between samples
+derived from those intervals. Whenever the time interval between samples
 changes, a new burst is initiated.</p>
 <p>The problem is that without an explicitly-recorded sampling
 frequency, it is impossible to distinguish a change in sampling
@@ -259,27 +259,26 @@ milliseconds (ms), or at 20 Hz. However, the 7th timestamp comes
 slightly late: 52.5ms elapse before it arrives, and the subsequent
 timestamp thus comes relatively quickly (47.5ms) as the sampling
 frequency reestablishes itself.</p>
-<p>This local sampling frequency change initiates a new burst starting
-with the 7th timestamp. However, since this perturbation is quite small
-and the 20 Hz sampling frequency starts again immediately afterward, it
-seems more likely that this individual timestamp was simply recorded
-late rather than representing a new collection frequency.</p>
+<p>The changes in the sampling interval on either side of this late
+sample would both initiate a new burst, leaving the late sample in a
+“burst” of its own. But since this perturbation is quite small and the
+20 Hz sampling frequency starts again immediately afterward, it seems
+more likely that this individual timestamp was simply recorded late
+rather than representing a new collection frequency.</p>
 <p>We can smooth over these kinds of issues with the
-<code>freq_tol</code> argument to <code><a href="../reference/as_acc.html">as_acc()</a></code>.
-<code>freq_tol</code> allows you to specify a tolerance around the
-sampling frequency, preventing slight deviations in the sampling
-frequency from triggering a new burst.</p>
-<p><code>freq_tol</code> is defined relative to the running frequency.
-That is, two frequencies will be considered to belong to the same burst
-when the faster is at most <code>(1 + freq_tol)</code> times the slower.
-In our case, the largest frequency gap occurs in the deviation between
-the 7th and 8th timestamp. Here, the difference in the sampling periods
-(0.005, or 5ms) is roughly 10.5% of the local sampling period
-(0.0475).</p>
-<p>Thus, setting <code>freq_tol = 0.11</code> should allow this
-discrepancy to be absorbed into the surrounding burst:</p>
+<code>interval_tol</code> argument to <code><a href="../reference/as_acc.html">as_acc()</a></code>.
+<code>interval_tol</code> allows you to specify how much noise (in
+seconds) to allow in the recorded timestamps without initating burst
+splits. Two consecutive intervals are treated as belonging to the same
+burst if they differ by at most <code>interval_tol</code>.</p>
+<p>By default, <code>interval_tol = 0.001</code>, which accommodates
+timestamps recorded to the nearest millisecond. But in our example, the
+largest change from one interval to the next is 5 ms (52.5 ms versus
+47.5 ms). An <code>interval_tol</code> of at least 0.005 seconds should
+allow this discrepancy to be absorbed into the surrounding burst:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">gul</span>, freq_tol <span class="op">=</span> <span class="fl">0.11</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="co"># `interval_tol` can be set as a numeric number of seconds or as explicit units:</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">gul</span>, interval_tol <span class="op">=</span> <span class="fu">units</span><span class="fu">::</span><span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">set_units</a></span><span class="op">(</span><span class="fl">5</span>, <span class="st">"ms"</span><span class="op">)</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">a</span></span>
 <span><span class="co">#&gt; &lt;acceleration[3]&gt;</span></span>
@@ -294,26 +293,18 @@ distinct bursts, with only one burst at each sampling frequency:</p>
 <span></span>
 <span><span class="fu"><a href="../reference/imu-properties.html">n_samples</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 12  7  1</span></span></code></pre></div>
-<p>Note that the second burst, recorded at 1 Hz, does not get subsumed
-into the first, as the sampling frequencies are much more than 11%
-different. However, at very extreme values of <code>freq_tol</code>, you
-<em>could</em> in theory force these signals to merge as well:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Don't do this!</span></span>
-<span><span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">gul</span>, freq_tol <span class="op">=</span> <span class="fl">600</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;acceleration[1]&gt;</span></span>
-<span><span class="co">#&gt; [1] (-91.95 328 1947.85)</span></span>
-<span><span class="co">#&gt; # frequency: 0.316667 [Hz]</span></span></code></pre></div>
-<p>As you can see, this produces a completely spurious burst sampling
-frequency of 0.317 Hz, as the tolerance blends signals from the two
-frequencies together, masking the gap between them. Essentially, we’ve
-spread out the time gap between the two bursts across all of the samples
-in this single burst, which drastically distorts the true sampling rate.
-Thus, you should strive to keep the <code>freq_tol</code> as low as
-possible while still accommodating small deviations in your data. If you
+<p>Note that it is possible for a large <code>interval_tol</code> to
+blend signals recorded at different frequencies. For instance, a 50 Hz
+signal produces 20 ms timestamp intervals, while a 40 Hz signal produces
+25 ms timestamp intervals. An <code>interval_tol</code> of 5 ms would
+therefore combine these two into a single burst with an averaged
+frequency (assuming that the frequency changed without a gap in
+recording).</p>
+<p>Thus, you should strive to keep <code>interval_tol</code> as low as
+possible while still accommodating the noise in your timestamps. If you
 have larger deviations, you may want to consider analyzing them as
 separate bursts, or manually updating timestamps to avoid unexpected
-behavior of <code>freq_tol</code> elsewhere in your data.</p>
+behavior of <code>interval_tol</code> elsewhere in your data.</p>
 </div>
 <div class="section level3">
 <h3 id="isolated-imu-samples">Isolated IMU samples<a class="anchor" aria-label="anchor" href="#isolated-imu-samples"></a>
@@ -324,30 +315,27 @@ that a sampling frequency can’t be derived from only one sample, as no
 sampling interval exists to imply a certain frequency.</p>
 <p>These single-sample bursts can emerge because of timestamp noise, in
 which case they may be able to be incorporated into adjacent bursts by
-adapting the <code>freq_tol</code>.</p>
+increasing <code>interval_tol</code>, as we saw above.</p>
 <p>Some tags also report single samples of IMU data alongside GPS
 recordings, which are typically reported at much slower frequencies. In
 these cases, you may not even want to treat the IMU data as belonging to
-the same burst. You can set a minimum allowable frequency when parsing
-expanded-format data using the <code>min_freq</code> argument. This
-prevents <code><a href="../reference/as_acc.html">as_acc()</a></code> from building bursts from samples
-collected below a given frequency, even if the sampling intervals are
-regular.</p>
-<p>This may be useful if you prefer to treat each sample in isolation
-alongside its corresponding GPS fix.</p>
+the same burst. The <code>min_freq</code> argument sets a minimum
+allowable frequency when parsing expanded-format data (0.5 Hz by
+default). This prevents <code><a href="../reference/as_acc.html">as_acc()</a></code> from building bursts from
+samples collected below a given frequency, even if the sampling
+intervals are regular.</p>
 <p>For instance, if we set <code>min_freq = 2</code>, we would explode
 the 1 Hz burst from above into individual samples:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">gul</span>, freq_tol <span class="op">=</span> <span class="fl">0.11</span>, min_freq <span class="op">=</span> <span class="fl">2</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; &lt;acceleration[9]&gt;</span></span>
-<span><span class="co">#&gt; [1] (-106.42 354 1992.5) (-215 331 2102)      (-78 228 1968)      </span></span>
-<span><span class="co">#&gt; [4] (-23 212 1876)       (-4 222 1812)        (-25 250 1795)      </span></span>
-<span><span class="co">#&gt; [7] (-72 325 1853)       (-144 412 1966)      (-1 332 1675)       </span></span>
-<span><span class="co">#&gt; # frequency: 20 [Hz]</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">gul</span>, interval_tol <span class="op">=</span> <span class="fl">0.005</span>, min_freq <span class="op">=</span> <span class="fl">2</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/imu-properties.html">n_samples</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 12  1  1  1  1  1  1  1  1</span></span></code></pre></div>
 <p>Note that individual samples will always have an <code>NA</code>
-frequency, which will prevent them from merging back together (e.g. with
-<code><a href="../reference/merge_imu.html">merge_imu()</a></code>), so this tool is primarily useful for analyses
-that are coarse enough that individual samples are sufficient.</p>
+frequency, which will prevent them from merging back together (i.e.,
+with <code><a href="../reference/merge_imu.html">merge_imu()</a></code>), so this tool is primarily useful for
+analyses that are coarse enough that individual samples are sufficient
+or to more easily remove these isolated samples from your data.</p>
 </div>
 </div>
 <div class="section level2">
@@ -361,7 +349,7 @@ some irregularities when building bursts from compact-format data.</p>
 <p>This time, we’ll load the albatross data from the package. Again,
 we’ll need to artificially modify the data to introduce some noise, as
 the data are otherwise quite clean.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">alb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/example_data.html">albatrosses</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Filter to just acc data for this demo</span></span>
@@ -374,11 +362,11 @@ the data are otherwise quite clean.</p>
 <span><span class="va">alb</span><span class="op">$</span><span class="va">timestamp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="va">ts</span> <span class="op">+</span> <span class="va">jitter</span>, origin <span class="op">=</span> <span class="st">"1970-01-01"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span></span></code></pre></div>
 <p>As before, we’ll make sure our data are sorted and deduplicated
 before proceeding:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">alb</span> <span class="op">&lt;-</span> <span class="va">alb</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_track_id.html" class="external-link">mt_track_id</a></span><span class="op">(</span><span class="va">alb</span><span class="op">)</span>, <span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_time.html" class="external-link">mt_time</a></span><span class="op">(</span><span class="va">alb</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="va">alb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_filter_unique.html" class="external-link">mt_filter_unique</a></span><span class="op">(</span><span class="va">alb</span>, criterion <span class="op">=</span> <span class="st">"first"</span><span class="op">)</span></span></code></pre></div>
 <p>Let’s go ahead and extract our acceleration data:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">alb</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">a</span></span>
@@ -397,7 +385,7 @@ before proceeding:</p>
 <span><span class="co">#&gt; [45] (1829.97 1932.28)</span></span>
 <span><span class="co">#&gt; # frequency: 5 [Hz]</span></span></code></pre></div>
 <p>In this case, we appear to have quite regular burst properties:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/imu-properties.html">is_uniform</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span></span>
@@ -419,7 +407,7 @@ some very small values hovering around 0.</p>
 that the bursts appear to be offset by roughly 12 seconds, with
 occasional larger gaps. (We’ve already ordered our data, so the large
 negative time gaps come at borders between individuals.)</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_time.html" class="external-link">mt_time</a></span><span class="op">(</span><span class="va">alb</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Time differences in secs</span></span>
 <span><span class="co">#&gt;  [1]   12.02   11.99  612.02   11.99 -648.02   12.02   11.99  612.02   11.99</span></span>
@@ -429,7 +417,7 @@ negative time gaps come at borders between individuals.)</p>
 <span><span class="co">#&gt; [37]   11.99  612.02   11.99 -648.02   12.02   11.99  612.02   11.99</span></span></code></pre></div>
 <p>If we look at the duration of our bursts, we notice that they’re all
 also 12 seconds long:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/imu-properties.html">burst_dur</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Units: [s]</span></span>
 <span><span class="co">#&gt;  [1] 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12</span></span>
@@ -449,16 +437,17 @@ adjacent to each other in time.</p>
 <div class="section level3">
 <h3 id="adding-tolerance-when-merging-bursts">Adding tolerance when merging bursts<a class="anchor" aria-label="anchor" href="#adding-tolerance-when-merging-bursts"></a>
 </h3>
-<p>To address this issue, you can set the <code>gap_tol</code> parameter
-to relax the requirement that an adjacent burst start immediately as the
-previous burst ends. For instance, a <code>gap_tol</code> of 0.03 would
-allow any two bursts separated by a gap of at most 0.03 seconds (and
-with the same sampling frequency) to be merged.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">alb</span>, gap_tol <span class="op">=</span> <span class="fl">0.03</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>To address this issue, you can set the <code>interval_tol</code>
+parameter to relax the requirement that an adjacent burst start
+immediately as the previous burst ends. For instance, an
+<code>interval_tol</code> of 0.03 would allow any two bursts separated
+by a gap of at most 0.03 seconds (and with the same sampling frequency)
+to be merged.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">alb</span>, interval_tol <span class="op">=</span> <span class="fl">0.03</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Now we can see that the remaining positive gaps are all around 600
 seconds long, and so clearly don’t belong to any adjacent bursts:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/imu-properties.html">burst_intervals</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Units: [s]</span></span>
 <span><span class="co">#&gt;  [1]        NA  600.0199 -660.0199  600.0199 -660.0199  600.0199 -660.0199</span></span>
@@ -471,7 +460,7 @@ seconds long, and so clearly don’t belong to any adjacent bursts:</p>
 <p>Notice that the frequencies of the output have shifted slightly, so
 that they no longer align with the 5 Hz frequency recorded in the input
 data source itself:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/imu-fields.html">freqs</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Units: [Hz]</span></span>
 <span><span class="co">#&gt;  [1] 4.9986 5.0021 4.9986 5.0021 4.9986 5.0021 4.9986 5.0021 4.9986 5.0021</span></span>
@@ -489,7 +478,7 @@ burst.</p>
 <p>If you instead want to treat the bursts as being recorded at the
 original sampling frequency, you must manually override the frequency
 values:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/imu-fields.html">freqs</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="../reference/imu-fields.html">freqs</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/imu-fields.html">freqs</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
@@ -510,12 +499,12 @@ instead work with continuous data in separate bursts, you can also set
 <p>Note as well that while we have now successfully parsed our data into
 the correct bursts as described in the data, this does not imply that
 the data are perfectly uniform:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/imu-properties.html">is_uniform</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <p>In this case, this stems from the fact that some of the merged bursts
 have more samples than others.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="../reference/imu-properties.html">n_samples</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 180 120</span></span></code></pre></div>
 <p>This is true to the input data, but may need to be resolved if your
