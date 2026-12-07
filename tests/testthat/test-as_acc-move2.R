@@ -6,7 +6,7 @@ skip_if_not_installed("move2")
 
 test_that("Can resolve IMU timestamp ordering issues with move2 helpers", {
   m <- df_to_move2(
-    acc_example_expanded(c(0, 0, 0, 1, 2, 1.5, 3), c(1, 2, 1, 1, 1, 2, 2))
+    acc_example_expanded(c(1, 0, 0, 0, 2, 1.5, 3), c(1, 2, 1, 1, 1, 2, 2))
   )
 
   expect_error(as_acc(m), class = "move2imu_error_track_ungrouped")
@@ -14,10 +14,12 @@ test_that("Can resolve IMU timestamp ordering issues with move2 helpers", {
     as_acc(m[order(move2::mt_track_id(m)), ]),
     class = "move2imu_error_timestamp_unordered"
   )
+  expect_error(as_acc(m[order(move2::mt_track_id(m)), ]), "mt_is_time_ordered")
 
   m <- m[order(move2::mt_track_id(m), move2::mt_time(m)), ]
 
-  expect_error(as_acc(m), class = "move2imu_error_timestamp_unordered")
+  expect_error(as_acc(m), class = "move2imu_error_timestamp_duplicated")
+  expect_error(as_acc(m), "mt_filter_unique")
 
   m <- move2::mt_filter_unique(m, "first")
 

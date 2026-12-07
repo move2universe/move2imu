@@ -602,19 +602,20 @@ ids_cleaved <- function(id) {
   sum(diff(i) != 0L) + 1L == length(unique(i))
 }
 
-# Implementation of `move2::mt_is_time_ordered(..., non_zero = TRUE)`
-# that dispatches on timestamp and track ID vectors, not `move2` object.
-times_ordered <- function(timestamp, id) {
+# Differences between consecutive timestamps, skipping the step from one
+# track to the next. Assumes tracks are grouped (see `ids_cleaved()`).
+time_steps <- function(timestamp, id) {
   if (length(timestamp) < 2L) {
-    return(TRUE)
+    return(numeric())
   }
 
-  new_track <- diff(as.integer(factor(id))) != 0L
+  same_track <- diff(as.integer(factor(id))) == 0L
 
-  isTRUE(all(as.numeric(diff(timestamp)) > 0 | new_track))
+  as.numeric(diff(timestamp))[same_track]
 }
 
-# Error if tracks are not cleaved by ID and in increasing time order.
+# Error if tracks are not grouped by ID, if timestamps are out of order, or
+# if timestamps are duplicated. All prevent correct burst parsing.
 check_time_order <- function(timestamp,
                              track_id,
                              hint_move2 = FALSE,
@@ -630,17 +631,35 @@ check_time_order <- function(timestamp,
     )
   }
 
-  if (!times_ordered(timestamp, track_id)) {
+  steps <- time_steps(timestamp, track_id)
+
+  if (any(steps < 0)) {
     abort_move2imu(
       c(
-        "Timestamps must be strictly increasing within each track.",
+        "Timestamps must be in increasing order within each track.",
         "i" = if (hint_move2) {
-          "Order data by track and time and remove duplicate timestamps. See `move2::mt_filter_unique()`."
+          "Order data by track and time before parsing. See `move2::mt_is_time_ordered()`."
         } else {
-          "Order data by track and time and remove duplicate timestamps."
+          "Order data by track and time before parsing."
         }
       ),
       class = c("timestamp_unordered", "timestamp"),
+      call = call
+    )
+  }
+
+  # Once grouped by track and sorted, all 0 steps are duplicates
+  if (any(steps == 0)) {
+    abort_move2imu(
+      c(
+        "Timestamps must be unique within tracks.",
+        "i" = if (hint_move2) {
+          "Remove duplicate timestamps before parsing. See `move2::mt_filter_unique()`."
+        } else {
+          "Remove duplicate timestamps before parsing."
+        }
+      ),
+      class = c("timestamp_duplicated", "timestamp"),
       call = call
     )
   }
