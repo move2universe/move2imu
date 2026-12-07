@@ -216,11 +216,14 @@ example_windows <- data.frame(
 example_points <- components |>
   filter(panel == "Static (posture)", near(t, example_t))
 
-# Legend text and color mappings
-legend_keys <- c(
-  "Simulated signal" = "grey75",
-  "True component" = "grey10",
-  "Smoothing window" = "#2a6fb0",
+# The legend has two rows, each centered: reference elements (mapped to
+# linetype) on top, and the estimates (mapped to colour) below
+reference_keys <- c(
+  "Simulated signal" = "solid",
+  "True component" = "22",
+  "Smoothing window" = "blank"
+)
+estimate_keys <- c(
   "Estimated static" = "#2a6fb0",
   "Estimated dynamic" = "#c4561d"
 )
@@ -233,22 +236,22 @@ ggplot(components, aes(x = t)) +
       xmax = xmax,
       ymin = -Inf,
       ymax = Inf,
-      colour = "Smoothing window"
+      linetype = "Smoothing window"
     ),
     inherit.aes = FALSE,
     fill = "#2a6fb0",
     alpha = 0.12,
-    linetype = 0,
     key_glyph = "rect"
   ) +
   geom_line(
-    aes(y = raw, colour = "Simulated signal"),
+    aes(y = raw, linetype = "Simulated signal"),
+    colour = "grey75",
     linewidth = 0.3,
     na.rm = TRUE
   ) +
   geom_line(
-    aes(y = simulated, colour = "True component"),
-    linetype = "22",
+    aes(y = simulated, linetype = "True component"),
+    colour = "grey10",
     linewidth = 0.4
   ) +
   geom_line(
@@ -279,23 +282,28 @@ ggplot(components, aes(x = t)) +
     size = 3.8,
     colour = "grey20"
   ) +
+  scale_linetype_manual(
+    name = NULL,
+    values = reference_keys,
+    limits = names(reference_keys)
+  ) +
   scale_colour_manual(
     name = NULL,
-    values = legend_keys,
-    limits = names(legend_keys),
-    breaks = names(legend_keys)
+    values = estimate_keys,
+    limits = names(estimate_keys)
   ) +
   guides(
-    colour = guide_legend(
-      nrow = 1,
+    linetype = guide_legend(
+      order = 1,
       override.aes = list(
-        # Lines: blank in the window entry. Window: only in its own entry.
-        linetype = c("solid", "22", "blank", "solid", "solid"),
-        linewidth = c(0.3, 0.4, 0, 0.7, 0.7),
-        fill = c(NA, NA, "#2a6fb0", NA, NA),
-        alpha = c(1, 1, 0.12, 1, 1)
+        # Lines: only in their own entries. Window: only in its own entry.
+        colour = c("grey75", "grey10", NA),
+        linewidth = c(0.3, 0.4, 0),
+        fill = c(NA, NA, "#2a6fb0"),
+        alpha = c(1, 1, 0.12)
       )
-    )
+    ),
+    colour = guide_legend(order = 2)
   ) +
   scale_y_continuous(breaks = c(-0.4, 0, 0.4), limits = c(-0.45, 0.75)) +
   facet_grid(window ~ panel) +
@@ -312,6 +320,9 @@ ggplot(components, aes(x = t)) +
     panel.spacing.y = unit(1, "lines"),
     strip.text = element_text(size = rel(1)),
     legend.position = "bottom",
+    legend.box = "vertical",
+    legend.box.just = "center",
+    legend.spacing.y = unit(0.2, "lines"),
     legend.key.width = unit(0.9, "lines"),
     legend.key.spacing.x = unit(0.9, "lines"),
     legend.text = element_text(size = rel(0.85), margin = margin(l = 3)),
