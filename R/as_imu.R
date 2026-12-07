@@ -15,8 +15,9 @@ as_imu.move2 <- function(x,
                          interval_tol = 1e-3,
                          merge_continuous = TRUE,
                          drop = FALSE,
-                         ...) {
-  check_move2_dots(...)
+                         ...,
+                         call = rlang::caller_env()) {
+  check_move2_dots(..., call = call)
 
   as_imu_table(
     x,
@@ -28,6 +29,7 @@ as_imu.move2 <- function(x,
     drop = drop,
     timestamp = move2::mt_time(x),
     track_id = move2::mt_track_id(x),
+    call = call,
     ...
   )
 }
@@ -42,12 +44,14 @@ as_imu.data.frame <- function(x,
                               interval_tol = 1e-3,
                               merge_continuous = TRUE,
                               drop = FALSE,
-                              ...) {
+                              ...,
+                              call = rlang::caller_env()) {
   # Check lengths and NA track IDs for consistency with move2 inputs
   if (length(timestamp) != nrow(x)) {
     abort_move2imu(
       "{.arg timestamp} must be the same length as {.arg x} ({nrow(x)}), not {length(timestamp)}.",
-      class = "size_incompatible"
+      class = "size_incompatible",
+      call = call
     )
   }
 
@@ -55,14 +59,16 @@ as_imu.data.frame <- function(x,
     if (length(track_id) != nrow(x)) {
       abort_move2imu(
         "{.arg track_id} must be the same length as {.arg x} ({nrow(x)}), not {length(track_id)}.",
-        class = "size_incompatible"
+        class = "size_incompatible",
+        call = call
       )
     }
 
     if (anyNA(track_id)) {
       abort_move2imu(
         "{.arg track_id} must not contain missing values.",
-        class = "track_missing"
+        class = "track_missing",
+        call = call
       )
     }
   }
@@ -77,6 +83,7 @@ as_imu.data.frame <- function(x,
     interval_tol = interval_tol,
     merge_continuous = merge_continuous,
     drop = drop,
+    call = call,
     ...
   )
 }
@@ -91,16 +98,23 @@ as_imu_table <- function(x,
                          min_freq = 0.5,
                          interval_tol = 1e-3,
                          merge_continuous = TRUE,
-                         drop = FALSE) {
-  timestamp <- timestamp_to_POSIXct(timestamp, arg = "timestamp")
+                         drop = FALSE,
+                         call = rlang::caller_env()) {
+  timestamp <- timestamp_to_POSIXct(timestamp, arg = "timestamp", call = call)
 
   # Check input arg validity, including units matching and positive values
-  if (as.numeric(as_hz(min_freq)) < 0) {
-    abort_move2imu("{.arg min_freq} must be greater than or equal to 0.")
+  if (as.numeric(as_hz(min_freq, call = call)) < 0) {
+    abort_move2imu(
+      "{.arg min_freq} must be greater than or equal to 0.",
+      call = call
+    )
   }
 
   if (as.numeric(units::set_units(interval_tol, "s")) < 0) {
-    abort_move2imu("{.arg interval_tol} must be greater than or equal to 0.")
+    abort_move2imu(
+      "{.arg interval_tol} must be greater than or equal to 0.",
+      call = call
+    )
   }
 
   if (nrow(x) == 0) {
@@ -110,7 +124,7 @@ as_imu_table <- function(x,
   # If NULL, treat track_id as a single track
   track_id <- as.character(track_id %||% rep(1L, nrow(x)))
 
-  colsets <- parse_colsets(x, colset, sensor)
+  colsets <- parse_colsets(x, colset, sensor, call = call)
   dup <- duplicated_imu_rows(x, colsets = colsets)
 
   if (any(dup)) {
@@ -120,7 +134,8 @@ as_imu_table <- function(x,
         "{.arg x} contains {sum(dup)} row{?s} with multiple sources of {sensor} data.",
         "i" = "Use {.help [{.fun {dup_fn}}](move2imu::{dup_fn})} to identify duplications."
       ),
-      class = c("colset_duplicated_rows", "colset")
+      class = c("colset_duplicated_rows", "colset"),
+      call = call
     )
   }
 
@@ -138,7 +153,8 @@ as_imu_table <- function(x,
         min_freq = min_freq,
         interval_tol = interval_tol,
         merge_continuous = merge_continuous,
-        drop = FALSE
+        drop = FALSE,
+        call = call
       )
     }
   )
@@ -160,15 +176,17 @@ as_imu_ <- function(x,
                     min_freq = 0.5,
                     interval_tol = 1e-3,
                     merge_continuous = TRUE,
-                    drop = FALSE) {
-  check_colset(x, colset)
+                    drop = FALSE,
+                    call = rlang::caller_env()) {
+  check_colset(x, colset, call = call)
 
   imu_rows <- imu_sample_rows(x, sensor = sensor, colset = colset)
 
   if (any(imu_rows) && any(is.na(timestamp[imu_rows]))) {
     abort_move2imu(
       "All timestamps associated with IMU data must be non-NA.",
-      class = c("timestamp_missing", "timestamp")
+      class = c("timestamp_missing", "timestamp"),
+      call = call
     )
   }
 
@@ -178,7 +196,8 @@ as_imu_ <- function(x,
     check_time_order(
       timestamp[imu_rows],
       track_id[imu_rows],
-      hint_move2 = inherits(x, "move2")
+      hint_move2 = inherits(x, "move2"),
+      call = call
     )
   }
 
@@ -202,10 +221,11 @@ as_imu_ <- function(x,
       x,
       colset = colset,
       sensor = sensor,
-      timestamp = timestamp
+      timestamp = timestamp,
+      call = call
     )
   } else {
-    abort_missing_colset(sensor)
+    abort_missing_colset(sensor, call = call)
   }
 
   if (merge_continuous) {
@@ -224,7 +244,11 @@ as_imu_ <- function(x,
   out
 }
 
-as_imu_compact <- function(x, colset, sensor, timestamp) {
+as_imu_compact <- function(x,
+                           colset,
+                           sensor,
+                           timestamp,
+                           call = rlang::caller_env()) {
   i <- which_imu_vals(x, colset = colset)
 
   axes <- as.character(x[[colset[["axes"]]]][i])
@@ -252,7 +276,8 @@ as_imu_compact <- function(x, colset, sensor, timestamp) {
         "{cli::qty(sum(bad))}Malformed burst{?s} in row{?s} {i[bad]}.",
         "i" = "Bursts must contain space-delimited numeric values, and the number of values must be divisible by the number of axes."
       ),
-      class = c("bursts_invalid", "bursts")
+      class = c("bursts_invalid", "bursts"),
+      call = call
     )
   }
 
@@ -345,7 +370,11 @@ empty_imu <- function(sensor, n, tz = NULL) {
 
 # Resolve user-supplied `colset` into a list of validated IMU colsets.
 # Falls back to colsets detected in `x` when `colset` is NULL.
-parse_colsets <- function(x, colset, sensor, quiet = FALSE) {
+parse_colsets <- function(x,
+                          colset,
+                          sensor,
+                          quiet = FALSE,
+                          call = rlang::caller_env()) {
   if (!rlang::is_null(colset)) {
     if (is_imu_colset(colset)) {
       colsets <- colset
@@ -357,11 +386,12 @@ parse_colsets <- function(x, colset, sensor, quiet = FALSE) {
           "{.arg colset} must be an {.cls imu_colset} object or a list of {.cls imu_colset} objects.",
           "i" = "Use {.help [{.fun imu_colset}](move2imu::imu_colset)} to create an {.cls imu_colset} object."
         ),
-        class = c("colset_invalid", "colset")
+        class = c("colset_invalid", "colset"),
+        call = call
       )
     }
   } else {
-    colsets <- active_colsets_(x, sensor = sensor)
+    colsets <- active_colsets_(x, sensor = sensor, call = call)
 
     if (!quiet && length(colsets) > 1) {
       warn_move2imu(
