@@ -222,7 +222,7 @@ into the surrounding burst:
 
 ```{r}
 # `interval_tol` can be set as a numeric number of seconds or as explicit units:
-a <- as_acc(gul, interval_tol = units::set_units(6, "ms"), drop = TRUE)
+a <- as_acc(gul, interval_tol = units::set_units(5, "ms"), drop = TRUE)
 
 a
 ```
@@ -272,7 +272,7 @@ For instance, if we set `min_freq = 2`, we would explode the 1 Hz burst from
 above into individual samples:
 
 ```{r}
-a <- as_acc(gul, interval_tol = 0.006, min_freq = 2, drop = TRUE)
+a <- as_acc(gul, interval_tol = 0.005, min_freq = 2, drop = TRUE)
 
 n_samples(a)
 ```
