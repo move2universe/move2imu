@@ -26,7 +26,7 @@ is_uniform(x)
 \item{x}{An IMU vector (\code{acc}, \code{mag}, or \code{gyro})}
 
 \item{ids}{For \code{burst_intervals()}, an optional sorted vector the same
-length as \code{x} giving the group (e.g. animal ID) of each burst. Intervals
+length as \code{x} giving the group (e.g., animal ID) of each burst. Intervals
 are not measured across changes in \code{ids}.}
 
 \item{from}{For \code{burst_intervals()}, where to measure each interval from:
@@ -36,25 +36,25 @@ consecutive burst starts.}
 }
 \value{
 \code{is_uniform()} returns a length-1 logical. All others return a
-vector of \code{length(x)}
+vector of length \code{length(x)}.
 }
 \description{
 These functions describe characteristics of the bursts in an IMU vector.
 \itemize{
-\item \code{n_axis()} — number of axes (columns) in each burst
-\item \code{n_samples()} — number of samples (rows) in each burst.
-\item \code{burst_dur()} — duration of each burst, in seconds.
-\item \code{burst_intervals()} — interval between each burst and its preceding burst,
+\item \code{n_axis()}: Number of axes (columns) in each burst.
+\item \code{n_samples()}: Number of samples (rows) in each burst.
+\item \code{burst_dur()}: Duration of each burst, in seconds.
+\item \code{burst_intervals()}: Interval between each burst and its preceding burst,
 in seconds.
-\item \code{imu_units()} — units for each burst's data values
-\item \code{is_uniform()} — logical indicating whether every burst in a vector shares
-a consistent structure (axes, frequency, sample count, and units)
+\item \code{imu_units()}: Units for each burst's data values.
+\item \code{is_uniform()}: Logical indicating whether every burst in a vector shares
+a consistent structure (axes, frequency, sample count, and units).
 }
 }
 \details{
 \code{burst_intervals()} measures intervals between consecutive bursts in vector
 order. Missing (\code{NA}) bursts are ignored when calculating intervals. Thus,
-element \code{i} is the interval in between the most recent preceding non-NA burst
+element \code{i} is the interval between the most recent preceding non-NA burst
 and burst \code{i}.
 
 Only bursts flagged with \code{is.na()} are considered missing. Bursts with
@@ -63,7 +63,7 @@ intervals. Bursts with data but lacking a frequency are also retained and
 will produce \code{NA} intervals when \code{from = "end"}, as the frequency is
 required to determine the burst end time.
 
-Pass \code{ids} to measure intervals within groups (e.g. per animal). Intervals
+Pass \code{ids} to measure intervals within groups (e.g., per animal). Intervals
 are not measured across group boundaries. Intervals
 are taken in vector order, so a vector mixing sources should be ordered by
 group.
@@ -78,13 +78,13 @@ x <- acc(
   start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC") + c(0, 60)
 )
 
-# Number of axes for which data was collected
+# Number of axes for which data were collected
 n_axis(x)
 
-# Number of samples in the burst
+# Number of samples in each burst
 n_samples(x)
 
-# Time duration of the burst
+# Time duration of each burst
 burst_dur(x)
 
 # Gap from the end of each burst to the start of the next

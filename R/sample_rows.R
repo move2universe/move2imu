@@ -9,11 +9,11 @@
 #' @details
 #' If `x` has data in more than one active IMU column set, `*_sample_rows()`
 #' will return `TRUE`. However, these rows cannot be parsed by [as_acc()],
-#' [as_mag()], etc. as they contain duplicated IMU data. To ensure that
-#' `*_sample_rows()` only considers certain column sets, use the `colset`
+#' [as_mag()], or [as_gyro()], as they contain duplicated IMU data. To ensure
+#' that `*_sample_rows()` only considers certain column sets, use the `colset`
 #' argument.
 #'
-#' If no active colset is detected (e.g. data with only GPS records),
+#' If no active colset is detected (e.g., data with only GPS records),
 #' `*_sample_rows()` returns `FALSE` for all rows.
 #'
 #' For expanded-format data (where multiple rows compose a single burst)
@@ -26,8 +26,8 @@
 #'   specifying the columns to check for IMU data. By default, all active
 #'   colsets detected in `x` are considered (see [active_acc_colsets()]).
 #'
-#' @returns A logical vector the same length as `nrow(x)`. `TRUE` values
-#'   indicate rows where IMU data is present under at least one active colset.
+#' @returns A logical vector of length `nrow(x)`. `TRUE` values indicate rows
+#'   where IMU data are present under at least one active colset.
 #'
 #' @seealso [as_acc()], [as_mag()], [as_gyro()] to extract IMU data from a
 #'   `move2` or `data.frame`.

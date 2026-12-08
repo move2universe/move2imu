@@ -55,7 +55,7 @@
 #'   burst coincides with the start of the second burst (within `interval_tol`)
 #'   and they have the same sampling frequency. This is useful for
 #'   processing continuous data that have been stored in chunks
-#'   split at regular intervals (i.e. in compact-format data). See
+#'   split at regular intervals (i.e., in compact-format data). See
 #'   [merge_imu()].
 #' @param drop Logical indicating whether empty bursts should
 #'   be dropped from the output. If `drop = FALSE`, then the length of the
@@ -67,7 +67,7 @@
 #' @details
 #' By default (`drop = FALSE`), the output vector will be the same length
 #' as the input. This facilitates the use of an IMU burst vector as a column
-#' in a data.frame. For expanded data formats, multiple rows of input data will
+#' in a data frame. For expanded data formats, multiple rows of input data will
 #' be represented in a single row in the output (corresponding to the start
 #' timestamp of the burst).
 #'
@@ -92,7 +92,7 @@
 #' - The values in a compact-format burst string are separated by something
 #'   other than single spaces.
 #' - A compact-format burst has no recorded axes or incorrectly recorded axes
-#'   (that is, not some combination of `"X"`, `"Y"` or `"Z"`).
+#'   (that is, not some combination of `"X"`, `"Y"`, or `"Z"`).
 #' - The number of values in a compact-format burst is not a multiple of the
 #'   number of axes recorded for that burst.
 #' - The compact-format frequency column contains invalid (e.g., negative)
@@ -130,14 +130,14 @@
 #' timestamps to correctly absorb artifacts that result from timestamp rounding.
 #' For instance, for data reported at the millisecond level, `interval_tol`
 #' should be set to `0.001`. If your data contain additional timestamp jitter
-#' (see below), then raise the `interval_tol` further to account for it.
+#' (see below), then raise `interval_tol` further to account for it.
 #'
 #' Sometimes individual timestamps come earlier or later than expected. This
 #' perturbs both the preceding and the subsequent timestamps. For
 #' instance, at 20 Hz (intervals of 50 ms), a sample recorded 2 ms late gives
 #' adjacent intervals of 52 ms and 48 ms. To avoid splitting a burst at this
 #' timestamp, the provided `interval_tol` must cover the difference between the
-#' two (i.e. `0.004`). Note that this is twice the actual error in the timestamp
+#' two (i.e., `0.004`). Note that this is twice the actual error in the timestamp
 #' itself. When `interval_tol` is too low, the burst is split at the late
 #' timestamp, often leaving that sample in a single-sample "burst" of its own.
 #'
@@ -169,7 +169,7 @@
 #'
 #' ### Single-sample bursts
 #'
-#' A sample that can't be grouped with a neighbouring sample is returned on its
+#' A sample that can't be grouped with a neighboring sample is returned on its
 #' own, with `NA` frequency. These samples cannot later be merged with
 #' [merge_imu()]. If they should belong to a burst, increase `interval_tol`.
 #' Samples in runs whose frequency falls below `min_freq` (0.5 Hz by default)
@@ -212,7 +212,7 @@
 #'
 #' head(as_acc(g))
 #'
-#' # Specify the columns to extract explicitly with a colset, e.g. to
+#' # Specify the columns to extract explicitly with a colset, e.g., to
 #' # pull a single axis from the gulls data:
 #' as_acc(g, colset = imu_colset(x = "acceleration_raw_x")) |>
 #'   head()
@@ -224,7 +224,7 @@
 #' # To instead drop missing bursts, set `drop = TRUE`:
 #' as_acc(g, drop = TRUE)
 #'
-#' # If extracting IMU data from a data.frame, you must separately provide
+#' # If extracting IMU data from a data frame, you must separately provide
 #' # each record's timestamp and track ID
 #' alb_df <- as.data.frame(alb)
 #'

@@ -23,7 +23,7 @@ split bursts into shorter intervals.}
 }
 \value{
 An \code{acc} vector with the same length and burst structure as \code{x}:
-each burst keeps its sample count, start time and units. Samples without
+each burst keeps its sample count, start time, and units. Samples without
 a static estimate (see details) are \code{NA}.
 }
 \description{
@@ -51,7 +51,7 @@ leaves the dynamic component for each sample.
 \subsection{Choosing a window}{
 
 The running mean separates the static from the dynamic component by
-averaging over complete movement cycles (e.g. wingbeats or strides): within
+averaging over complete movement cycles (e.g., wingbeats or strides): within
 a full cycle, the dynamic component averages to approximately zero, leaving
 the slowly varying static component. The window therefore defines what
 counts as "movement" (anything faster than the window) and what counts as
@@ -73,14 +73,14 @@ worked example.
 component, so the effective window is each burst's duration. This can be
 useful for short bursts, where a running mean would leave few or no
 samples, but is unlikely to be useful for long recordings of
-continuously-sampled data.
+continuously sampled data.
 
 Note that this means that bursts that differ in duration will have DBA
 calculated with different window sizes, impacting comparability. Further,
-bursts less than a second or two may be too
-short to reliably separate posture from movement. This method can also
-count posture changes as movement for long bursts, in which case a
-numeric window should be provided.
+bursts shorter than a second or two may not be long enough to reliably
+separate posture from movement. This method can also count posture changes
+as movement for long bursts, in which case a numeric window should be
+provided.
 }
 
 \subsection{Applying the smoothing window}{
@@ -118,7 +118,7 @@ a <- acc(
 
 a <- set_imu_units(a, "standard_free_fall")
 
-# The dynamic acc component with a 1 second smoothing window
+# The dynamic acc component with a 1-second smoothing window
 d_acc <- dynamic_acc(a, smoothing_window = 1)
 d_acc
 
@@ -134,7 +134,7 @@ if (rlang::is_installed("dygraphs")) {
   plot_imu_trace(s_acc)
 }
 
-# Split the dynamic component into 10 second intervals and calculate VeDBA
+# Split the dynamic component into 10-second intervals and calculate VeDBA
 # for each one. (vedba() would decompose the signal again, so we apply the
 # VeDBA formula directly.)
 d_split <- split_imu(d_acc, units::set_units(10, "s"), flatten = TRUE)

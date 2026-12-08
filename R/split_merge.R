@@ -29,16 +29,16 @@
 #' you will need to manually adjust the frequency of the
 #' output burst (see [freqs()]) or correct timestamps in the input data.
 #'
-#' Bursts with missing frequencies (e.g. a burst with only one sample) have no
+#' Bursts with missing frequencies (e.g., a burst with only one sample) have no
 #' frequency and are not merged. Similarly, adjacent bursts with slightly
 #' different frequencies will also fail to merge. To merge such bursts, you
 #' must assign them a common sampling frequency (see [freqs()]).
 #'
-#' Note that because the burst duration incorporates the elapsed time of the
-#' period after the last recorded sample, timestamp noise can make a
-#' subsequent burst appear to start slightly "before" the previous burst
-#' ends (a small negative time gap). This jitter will also be incorporated into
-#' `interval_tol`.
+#' Note that because the burst duration includes the sampling interval that
+#' follows the last recorded sample, timestamp noise can make a subsequent
+#' burst appear to start slightly "before" the previous burst ends (a small
+#' negative time gap). To ignore this jitter when building bursts,
+#' `interval_tol` must also cover this gap.
 #'
 #' @inheritParams n_axis
 #' @param ids Vector indicating groups to which the elements in `x` belong.
@@ -277,7 +277,7 @@ merge_imu <- function(x, ids = NULL, interval_tol = 1e-3, drop = FALSE) {
 #' x
 #'
 #' # By default, `split_imu()` returns a list of the same length as `x`, which
-#' # is useful when data are stored in a data.frame (see below). To instead get
+#' # is useful when data are stored in a data frame (see below). To instead get
 #' # a single vector of all the split pieces, use `flatten = TRUE`:
 #' flat <- split_imu(a, units::set_units(1, "s"), flatten = TRUE)
 #' flat

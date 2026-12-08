@@ -21,9 +21,9 @@ Movebank has several standard ways to store data for each IMU sensor. These
 functions show the recognized columns for each sensor that can be extracted
 from a \code{move2} or \code{data.frame} by default.
 \itemize{
-\item \code{movebank_acc_colsets()} — standard column sets for \code{\link[=as_acc]{as_acc()}}.
-\item \code{movebank_mag_colsets()} — standard column sets for \code{\link[=as_mag]{as_mag()}}.
-\item \code{movebank_gyro_colsets()} — standard column sets for \code{\link[=as_gyro]{as_gyro()}}.
+\item \code{movebank_acc_colsets()}: Standard column sets for \code{\link[=as_acc]{as_acc()}}.
+\item \code{movebank_mag_colsets()}: Standard column sets for \code{\link[=as_mag]{as_mag()}}.
+\item \code{movebank_gyro_colsets()}: Standard column sets for \code{\link[=as_gyro]{as_gyro()}}.
 }
 
 To extract IMU data from columns whose names don't correspond to
@@ -44,15 +44,15 @@ of these columns must be present to form a valid compact-format column set.
 \subsection{Alternate column name separators}{
 
 Some column names may differ depending on how the data were downloaded.
-The Movebank API (e.g. \code{move2::movebank_download_study()}) provides columns
-with \verb{_} separators, while manually downloaded data uses \code{:} and \code{-}
+The Movebank API (e.g., \code{move2::movebank_download_study()}) provides columns
+with \verb{_} separators, while manually downloaded data use \code{:} and \code{-}
 separators and occasionally includes additional prefixes. For full
 compatibility, the \verb{active_*_colsets()} functions recognize these alternate
 spellings as additional column sets even though \verb{movebank_*_colsets()} lists
 only the standard API names.
 
 For future compatibility, consider converting data with
-the manually-downloaded column names to use \verb{_} separators. To use
+the manually downloaded column names to use \verb{_} separators. To use
 a custom column set, provide the names explicitly with
 \code{\link[=imu_colset]{imu_colset()}}.
 }

@@ -29,7 +29,7 @@
 #'
 #' @examples
 #' # Example magnetometer data, with each burst stored as a single string
-#' m <- data.frame(
+#' d <- data.frame(
 #'   magnetic_field_axes = "XYZ",
 #'   magnetic_field_sampling_frequency_per_axis = 10,
 #'   magnetic_fields_raw = c(
@@ -40,18 +40,18 @@
 #'   id = "tag_1"
 #' )
 #'
-#' mag <- as_mag(m, timestamp = m$timestamp, track_id = m$id)
+#' m <- as_mag(d, timestamp = d$timestamp, track_id = d$id)
 #'
-#' mag
+#' m
 #'
 #' # Each burst holds a column of samples per recorded axis
-#' bursts(mag)[[1]]
+#' bursts(m)[[1]]
 #'
 #' # Output is index-matched to the input so the result can be easily attached:
-#' m$mag <- mag
+#' d$mag <- m
 #'
 #' # Data can also be provided with one sample per row:
-#' m_expanded <- data.frame(
+#' d_expanded <- data.frame(
 #'   mag_x = c(1, 2, 3, 4),
 #'   mag_y = c(5, 6, 7, 8),
 #'   mag_z = c(9, 10, 11, 12),
@@ -62,17 +62,17 @@
 #' # If column names are not identified automatically, specify your
 #' # own column set:
 #' as_mag(
-#'   m_expanded,
+#'   d_expanded,
 #'   colset = imu_colset(x = "mag_x", y = "mag_y", z = "mag_z"),
-#'   timestamp = m_expanded$timestamp,
-#'   track_id = m_expanded$id
+#'   timestamp = d_expanded$timestamp,
+#'   track_id = d_expanded$id
 #' )
 #'
 #' @examplesIf rlang::is_installed(c("move2", "sf"))
 #' # For a `move2`, timestamps and track IDs come from the object's metadata.
 #' # Build a sample move2 with empty geometries:
 #' m2 <- move2::mt_as_move2(
-#'   sf::st_sf(m, geometry = sf::st_sfc(rep(list(sf::st_point()), nrow(m)))),
+#'   sf::st_sf(d, geometry = sf::st_sfc(rep(list(sf::st_point()), nrow(d)))),
 #'   time_column = "timestamp",
 #'   track_id_column = "id"
 #' )

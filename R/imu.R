@@ -1,5 +1,5 @@
 # Parent class `imu` defines the shared (bursts, frequency, start)
-# record shape for various IMU types that vary by subclass (e.g. `acc`)
+# record shape for various IMU types that vary by subclass (e.g., `acc`)
 imu <- function(
   sensor,
   bursts = list(),
@@ -131,7 +131,7 @@ imu_sensor <- function(
 }
 
 # Assert that x is an IMU vector or, if `sensor` is given, an IMU vector for
-# that sensor (e.g. "acc").
+# that sensor (e.g., "acc").
 assert_imu <- function(
   x,
   sensor = NULL,
@@ -144,7 +144,7 @@ assert_imu <- function(
     return(invisible(x))
   }
 
-  # Expected class for the message, e.g. "an <imu>" or "a <mag>"
+  # Expected class for the message, e.g., "an <imu>" or "a <mag>"
   type <- sensor %||% "imu"
   article <- if (grepl("^[aeiou]", type)) "an" else "a"
 

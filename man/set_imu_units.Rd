@@ -29,9 +29,9 @@ vectors.
 compatible units. The target unit must be dimensionally compatible with
 the IMU class:
 \itemize{
-\item \code{acc}: acceleration units (e.g., \code{"m/s^2"}, \code{"standard_free_fall"})
-\item \code{mag}: magnetic flux density units (e.g., \code{"tesla"}, \code{"uT"}, \code{"gauss"})
-\item \code{gyro}: angular velocity units (e.g., \code{"rad/s"}, \code{"degree/s"})
+\item \code{acc}: Acceleration units (e.g., \code{"m/s^2"}, \code{"standard_free_fall"}).
+\item \code{mag}: Magnetic flux density units (e.g., \code{"tesla"}, \code{"uT"}, \code{"gauss"}).
+\item \code{gyro}: Angular velocity units (e.g., \code{"rad/s"}, \code{"degree/s"}).
 }
 
 \code{drop_imu_units()} strips units from each burst, leaving the underlying

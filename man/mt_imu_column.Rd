@@ -28,10 +28,10 @@ by \code{\link[=as_acc]{as_acc()}}, \code{\link[=as_mag]{as_mag()}}, or \code{\l
 
 \item{value}{A string giving the name of the column in \code{x} that contains
 the extracted IMU data. The column must contain a vector of the
-corresponding sensor type (e.g. \code{acc}).}
+corresponding sensor type (e.g., \code{acc}).}
 }
 \value{
-\verb{mt_*_column()} returns a length-one character vector naming the designated
+\verb{mt_*_column()} returns a length-1 character vector naming the designated
 column.
 
 \verb{mt_set_*_column()} returns \code{x} with the corresponding attribute set to
@@ -50,11 +50,11 @@ sensor.
 }
 }
 \details{
-These functions behave similarly to move2's native helpers (e.g.
+These functions behave similarly to move2's native helpers (e.g.,
 \code{\link[move2:mt_time_column]{move2::mt_time_column()}}). They work by storing a character attribute
 in the input \code{move2} object naming the relevant column of IMU data.
 
-Save your data to RDS (e.g. with \code{saveRDS()}) so the attributes are kept
+Save your data to RDS (e.g., with \code{saveRDS()}) so the attributes are kept
 when data are loaded again.
 }
 \section{Current limitations}{
@@ -68,7 +68,7 @@ attributes, like \code{\link[dplyr:distinct]{dplyr::distinct()}}, \code{\link[dp
 behavior depends on how lower-level packages like sf and move2 handle these
 attributes, so many of these discrepancies may be resolved in the future.
 
-Further, renaming the column (e.g. with \code{\link[dplyr:rename]{dplyr::rename()}}) does not update
+Further, renaming the column (e.g., with \code{\link[dplyr:rename]{dplyr::rename()}}) does not update
 the attribute simultaneously, which can create a mismatch between the stored
 column name and the name of the column in the data themselves. Use
 \verb{mt_set_*_column()} to update the column name accordingly.

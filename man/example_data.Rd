@@ -37,7 +37,7 @@ format from e-obs tags.
 \subsection{Lesser black-backed gulls}{
 
 GPS and acceleration data for lesser black-backed gulls
-(Larus fuscus, Laridae) breeding at the southern North Sea coast
+(\emph{Larus fuscus}, Laridae) breeding at the southern North Sea coast
 in Belgium and the Netherlands. Published by
 the Research Institute for Nature and Forest (INBO). Data collected by the
 \href{https://lifewatch.be/birds}{LifeWatch} GPS

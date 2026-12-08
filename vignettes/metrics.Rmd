@@ -36,7 +36,7 @@ if (all(pkgs_available)) {
           size = ggplot2::rel(1.4),
           face = "bold"
         ),
-        plot.subtitle = ggplot2::element_text(colour = "grey35"),
+        plot.subtitle = ggplot2::element_text(color = "gray35"),
         plot.title.position = "plot"
       )
   )
@@ -107,7 +107,7 @@ alb$acceleration <- transform_imu(
 
 To separate the two acceleration components for a burst of data, we compute a
 running mean over all the samples within a given window of time. This helps
-to separate cyclical patterns (e.g. wingbeats) from stable acceleration signals.
+to separate cyclical patterns (e.g., wingbeats) from stable acceleration signals.
 
 In general, the window length should span several cycles of the primary
 movement of interest, but remain short enough to avoid misclassifying
@@ -117,7 +117,7 @@ The figure below shows how the window length affects the decomposition of
 static and dynamic acceleration. We've generated some example 25 Hz data showing
 an acceleration pattern for a hypothetical bird, and plotted the values from
 one of its axes. The bird shows a cyclical flapping pattern, glides, and then
-adjusts its posture (e.g. to start a descent), producing an overall change in
+adjusts its posture (e.g., to start a descent), producing an overall change in
 the share of gravity on this axis. In this case the
 wingbeats are the dynamic movement of interest that we want to estimate, meaning
 a good decomposition is one that isolates the cyclical pattern from the posture
@@ -217,7 +217,7 @@ example_points <- components |>
   filter(panel == "Static (posture)", near(t, example_t))
 
 # The legend has two rows, each centered: reference elements (mapped to
-# linetype) on top, and the estimates (mapped to colour) below
+# linetype) on top, and the estimates (mapped to color) below
 reference_keys <- c(
   "Simulated signal" = "solid",
   "True component" = "22",
@@ -245,19 +245,19 @@ ggplot(components, aes(x = t)) +
   ) +
   geom_line(
     aes(y = raw, linetype = "Simulated signal"),
-    colour = "grey75",
+    color = "gray75",
     linewidth = 0.3,
     na.rm = TRUE
   ) +
   geom_line(
     aes(y = simulated, linetype = "True component"),
-    colour = "grey10",
+    color = "gray10",
     linewidth = 0.4
   ) +
   geom_line(
     aes(
       y = estimate,
-      colour = if_else(
+      color = if_else(
         panel == "Static (posture)", "Estimated static", "Estimated dynamic"
       )
     ),
@@ -267,7 +267,7 @@ ggplot(components, aes(x = t)) +
   geom_point(
     data = example_points,
     aes(y = estimate),
-    colour = "#2a6fb0",
+    color = "#2a6fb0",
     size = 2.5
   ) +
   geom_text(
@@ -280,14 +280,14 @@ ggplot(components, aes(x = t)) +
     hjust = 1,
     vjust = 1.3,
     size = 3.8,
-    colour = "grey20"
+    color = "gray20"
   ) +
   scale_linetype_manual(
     name = NULL,
     values = reference_keys,
     limits = names(reference_keys)
   ) +
-  scale_colour_manual(
+  scale_color_manual(
     name = NULL,
     values = estimate_keys,
     limits = names(estimate_keys)
@@ -297,13 +297,13 @@ ggplot(components, aes(x = t)) +
       order = 1,
       override.aes = list(
         # Lines: only in their own entries. Window: only in its own entry.
-        colour = c("grey75", "grey10", NA),
+        color = c("gray75", "gray10", NA),
         linewidth = c(0.3, 0.4, 0),
         fill = c(NA, NA, "#2a6fb0"),
         alpha = c(1, 1, 0.12)
       )
     ),
-    colour = guide_legend(order = 2)
+    color = guide_legend(order = 2)
   ) +
   scale_y_continuous(breaks = c(-0.4, 0, 0.4), limits = c(-0.45, 0.75)) +
   facet_grid(window ~ panel) +
@@ -345,7 +345,7 @@ producing an overestimate of the dynamic acceleration in this case.
 
 The estimates we use for activity metrics, like VeDBA, thus
 depend on an appropriate selection of the decomposition window, which
-depends both on the behavior(s) of interest as well as the sampling methodology.
+depends both on the behavior(s) of interest and the sampling methodology.
 
 For species whose stroke cycles are shorter than 3 seconds,
 Shepard et al. (2008) suggest at least a 3-second window.
@@ -384,8 +384,8 @@ v <- purrr::map_dbl(
 d <- data.frame(window = windows, vedba = v)
 
 ggplot(d, aes(x = window, y = vedba)) +
-  geom_line(colour = "#c4561d", linewidth = 0.7) +
-  geom_point(colour = "#c4561d", size = 2.5) +
+  geom_line(color = "#c4561d", linewidth = 0.7) +
+  geom_point(color = "#c4561d", size = 2.5) +
   labs(
     x = "Window (s)",
     y = "Median VeDBA (g)",
@@ -584,12 +584,12 @@ head(cont_vedba)
 ```
 
 As we would expect, VeDBA is higher in the intervals where the simulated data
-contains more movement:
+contain more movement:
 
 ```{r cont-vedba, fig.height = 3.5}
 ggplot(cont_vedba, aes(x = start, y = vedba)) +
-  geom_line(colour = "#c4561d", linewidth = 0.7) +
-  geom_point(colour = "#c4561d", size = 1.5) +
+  geom_line(color = "#c4561d", linewidth = 0.7) +
+  geom_point(color = "#c4561d", size = 1.5) +
   labs(
     x = NULL,
     y = "VeDBA (g)",
@@ -660,7 +660,7 @@ dyn_rolling <- dyn_samples |>
   ungroup()
 
 ggplot(dyn_rolling, aes(x = time, y = vedba)) +
-  geom_line(colour = "#c4561d", linewidth = 0.7) +
+  geom_line(color = "#c4561d", linewidth = 0.7) +
   labs(x = NULL, y = "VeDBA (g)", title = "VeDBA in a moving 2-second window")
 ```
 

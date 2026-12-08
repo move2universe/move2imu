@@ -38,7 +38,7 @@ or timestamp vectors. Use this to identify changes in sampling regimes over
 the course of data collection.
 
 Sample collection times are grouped into bins spanning a given time range.
-Each bin is shaded relative to the number of samples that falls within that
+Each bin is shaded relative to the number of samples that fall within that
 bin for each input vector. Bins are grouped by input vector and optionally
 by a user-provided grouping factor (often identifying individual tracks).
 }
@@ -126,11 +126,11 @@ plot_sampling_effort(
 # When plotting multiple sources of data, they must be the same length
 # and aligned with `ids`, if provided.
 #
-# For instance, to extract GPS coordinates from a move2, mask out the non-GPS
-# observations, but leave them as `NA`:
+# For instance, to extract GPS fix timestamps from a move2, mask out the
+# non-GPS observations, but leave them as `NA`:
 gps <- replace(move2::mt_time(alb), sf::st_is_empty(alb), NA)
 
-# This ensures GPS coordinates will be correctly grouped by `ids`:
+# This ensures GPS fixes will be correctly grouped by `ids`:
 plot_sampling_effort(
   acc,
   gps,

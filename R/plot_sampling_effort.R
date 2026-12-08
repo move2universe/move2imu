@@ -6,7 +6,7 @@
 #' the course of data collection.
 #'
 #' Sample collection times are grouped into bins spanning a given time range.
-#' Each bin is shaded relative to the number of samples that falls within that
+#' Each bin is shaded relative to the number of samples that fall within that
 #' bin for each input vector. Bins are grouped by input vector and optionally
 #' by a user-provided grouping factor (often identifying individual tracks).
 #'
@@ -104,11 +104,11 @@
 #' # When plotting multiple sources of data, they must be the same length
 #' # and aligned with `ids`, if provided.
 #' #
-#' # For instance, to extract GPS coordinates from a move2, mask out the non-GPS
-#' # observations, but leave them as `NA`:
+#' # For instance, to extract GPS fix timestamps from a move2, mask out the
+#' # non-GPS observations, but leave them as `NA`:
 #' gps <- replace(move2::mt_time(alb), sf::st_is_empty(alb), NA)
 #'
-#' # This ensures GPS coordinates will be correctly grouped by `ids`:
+#' # This ensures GPS fixes will be correctly grouped by `ids`:
 #' plot_sampling_effort(
 #'   acc,
 #'   gps,
@@ -236,7 +236,7 @@ plot_sampling_effort <- function(
 #'
 #' @description
 #' Summarize sensor sampling regimes for a set of `imu` or timestamp vectors by
-#' counting samples within fixed time bins. This produces the data that is
+#' counting samples within fixed time bins. This produces the data that are
 #' used by [plot_sampling_effort()], exposed for custom plots.
 #'
 #' @details
@@ -249,9 +249,9 @@ plot_sampling_effort <- function(
 #'    for every track.
 #' 3. dividing each count by the bin width, giving an effective sampling rate
 #'    in Hz.
-#' 4. normalizing those rates within each lane, so that each lane's sampling
-#'    effort values are relative to the maximum sampling effort in that lane,
-#'    across all values of `ids`.
+#' 4. normalizing those rates within each input vector, so that each sensor's
+#'    sampling effort values are relative to the maximum sampling effort
+#'    recorded in that vector, across all groups in `ids`.
 #'
 #' @param ... Any number of `imu` or timestamp vectors. All vectors must be the
 #'   same length. Timestamps can be in `POSIXct`, `POSIXlt`, `Date`, or a
@@ -278,7 +278,7 @@ plot_sampling_effort <- function(
 #'     argument's name or expression. Each lane is drawn as one
 #'     row by [plot_sampling_effort()].
 #'   - `id`: Grouping identifier, as a factor. Absent when `ids` is `NULL`.
-#'   - `time`: Bin start, in the timezone of the first lane.
+#'   - `time`: Bin start, in the time zone of the first input vector.
 #'   - `n`: Samples recorded in the bin.
 #'   - `rate`: Effective sampling rate, `n / bin_width`, in Hz.
 #'   - `effort`: `rate` as a fraction of the highest rate in the same lane,
@@ -486,8 +486,8 @@ bin_samples_ <- function(
   }
 
   # Normalize sampling effort within each lane. This prevents low-frequency
-  # lanes (e.g. GPS) from getting very low alpha if paired with a high-frequency
-  # sensor
+  # lanes (e.g., GPS) from getting very low alpha if paired with a
+  # high-frequency sensor
   out$effort <- stats::ave(out$rate, out$lane, FUN = function(r) r / max(r))
 
   attr(out, "bin_width") <- bin_width

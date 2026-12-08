@@ -61,16 +61,16 @@ a consistent burst frequency. If you instead prefer to preserve frequency,
 you will need to manually adjust the frequency of the
 output burst (see \code{\link[=freqs]{freqs()}}) or correct timestamps in the input data.
 
-Bursts with missing frequencies (e.g. a burst with only one sample) have no
+Bursts with missing frequencies (e.g., a burst with only one sample) have no
 frequency and are not merged. Similarly, adjacent bursts with slightly
 different frequencies will also fail to merge. To merge such bursts, you
 must assign them a common sampling frequency (see \code{\link[=freqs]{freqs()}}).
 
-Note that because the burst duration incorporates the elapsed time of the
-period after the last recorded sample, timestamp noise can make a
-subsequent burst appear to start slightly "before" the previous burst
-ends (a small negative time gap). This jitter will also be incorporated into
-\code{interval_tol}.
+Note that because the burst duration includes the sampling interval that
+follows the last recorded sample, timestamp noise can make a subsequent
+burst appear to start slightly "before" the previous burst ends (a small
+negative time gap). To ignore this jitter when building bursts,
+\code{interval_tol} must also cover this gap.
 }
 \examples{
 a <- acc(
