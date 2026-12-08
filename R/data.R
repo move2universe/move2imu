@@ -42,6 +42,11 @@
 #'
 #' @name example_data
 #' @returns `move2` object with GPS and acceleration data columns
+#'
+#' @examples
+#' albatrosses()
+#'
+#' gulls()
 NULL
 
 #' @rdname example_data
