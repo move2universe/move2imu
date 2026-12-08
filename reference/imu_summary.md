@@ -25,14 +25,14 @@ summary(object, ...)
 
 ## Value
 
-An `imu_summary` object
+An `imu_summary` object.
 
 ## Details
 
 The intervals shown are the gaps between consecutive bursts (end of one
 to the start of the next), computed in vector order (see
 [`burst_intervals()`](https://move2universe.github.io/move2imu/reference/imu-properties.md)).
-If bursts come from different sources (e.g. different tags), there may
+If bursts come from different sources (e.g., different tags), there may
 be noticeable interval artifacts between some bursts where sources
 change.
 

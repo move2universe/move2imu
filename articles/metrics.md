@@ -85,7 +85,7 @@ alb$acceleration <- transform_imu(
 
 To separate the two acceleration components for a burst of data, we
 compute a running mean over all the samples within a given window of
-time. This helps to separate cyclical patterns (e.g. wingbeats) from
+time. This helps to separate cyclical patterns (e.g., wingbeats) from
 stable acceleration signals.
 
 In general, the window length should span several cycles of the primary
@@ -96,7 +96,7 @@ The figure below shows how the window length affects the decomposition
 of static and dynamic acceleration. We’ve generated some example 25 Hz
 data showing an acceleration pattern for a hypothetical bird, and
 plotted the values from one of its axes. The bird shows a cyclical
-flapping pattern, glides, and then adjusts its posture (e.g. to start a
+flapping pattern, glides, and then adjusts its posture (e.g., to start a
 descent), producing an overall change in the share of gravity on this
 axis. In this case the wingbeats are the dynamic movement of interest
 that we want to estimate, meaning a good decomposition is one that
@@ -126,7 +126,7 @@ overestimate of the dynamic acceleration in this case.
 
 The estimates we use for activity metrics, like VeDBA, thus depend on an
 appropriate selection of the decomposition window, which depends both on
-the behavior(s) of interest as well as the sampling methodology.
+the behavior(s) of interest and the sampling methodology.
 
 For species whose stroke cycles are shorter than 3 seconds, Shepard et
 al. (2008) suggest at least a 3-second window. Albatrosses mostly soar
@@ -178,8 +178,8 @@ v <- purrr::map_dbl(
 d <- data.frame(window = windows, vedba = v)
 
 ggplot(d, aes(x = window, y = vedba)) +
-  geom_line(colour = "#c4561d", linewidth = 0.7) +
-  geom_point(colour = "#c4561d", size = 2.5) +
+  geom_line(color = "#c4561d", linewidth = 0.7) +
+  geom_point(color = "#c4561d", size = 2.5) +
   labs(
     x = "Window (s)",
     y = "Median VeDBA (g)",
@@ -447,13 +447,13 @@ head(cont_vedba)
 ```
 
 As we would expect, VeDBA is higher in the intervals where the simulated
-data contains more movement:
+data contain more movement:
 
 ``` r
 
 ggplot(cont_vedba, aes(x = start, y = vedba)) +
-  geom_line(colour = "#c4561d", linewidth = 0.7) +
-  geom_point(colour = "#c4561d", size = 1.5) +
+  geom_line(color = "#c4561d", linewidth = 0.7) +
+  geom_point(color = "#c4561d", size = 1.5) +
   labs(
     x = NULL,
     y = "VeDBA (g)",
@@ -540,7 +540,7 @@ dyn_rolling <- dyn_samples |>
   ungroup()
 
 ggplot(dyn_rolling, aes(x = time, y = vedba)) +
-  geom_line(colour = "#c4561d", linewidth = 0.7) +
+  geom_line(color = "#c4561d", linewidth = 0.7) +
   labs(x = NULL, y = "VeDBA (g)", title = "VeDBA in a moving 2-second window")
 ```
 

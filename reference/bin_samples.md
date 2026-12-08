@@ -2,7 +2,7 @@
 
 Summarize sensor sampling regimes for a set of `imu` or timestamp
 vectors by counting samples within fixed time bins. This produces the
-data that is used by
+data that are used by
 [`plot_sampling_effort()`](https://move2universe.github.io/move2imu/reference/plot_sampling_effort.md),
 exposed for custom plots.
 
@@ -55,7 +55,7 @@ the following columns:
 
 - `id`: Grouping identifier, as a factor. Absent when `ids` is `NULL`.
 
-- `time`: Bin start, in the timezone of the first lane.
+- `time`: Bin start, in the time zone of the first input vector.
 
 - `n`: Samples recorded in the bin.
 
@@ -80,9 +80,9 @@ Sampling effort is calculated by
 3.  dividing each count by the bin width, giving an effective sampling
     rate in Hz.
 
-4.  normalizing those rates within each lane, so that each lane's
-    sampling effort values are relative to the maximum sampling effort
-    in that lane, across all values of `ids`.
+4.  normalizing those rates within each input vector, so that each
+    sensor's sampling effort values are relative to the maximum sampling
+    effort recorded in that vector, across all groups in `ids`.
 
 ## See also
 

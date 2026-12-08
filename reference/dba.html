@@ -137,7 +137,7 @@ leaves the dynamic component for each sample.</p>
 
 
 <p>The running mean separates the static from the dynamic component by
-averaging over complete movement cycles (e.g. wingbeats or strides): within
+averaging over complete movement cycles (e.g., wingbeats or strides): within
 a full cycle, the dynamic component averages to approximately zero, leaving
 the slowly varying static component. The window therefore defines what
 counts as "movement" (anything faster than the window) and what counts as
@@ -154,13 +154,13 @@ worked example.</p>
 component, so the effective window is each burst's duration. This can be
 useful for short bursts, where a running mean would leave few or no
 samples, but is unlikely to be useful for long recordings of
-continuously-sampled data.</p>
+continuously sampled data.</p>
 <p>Note that this means that bursts that differ in duration will have DBA
 calculated with different window sizes, impacting comparability. Further,
-bursts less than a second or two may be too
-short to reliably separate posture from movement. This method can also
-count posture changes as movement for long bursts, in which case a
-numeric window should be provided.</p>
+bursts shorter than a second or two may not be long enough to reliably
+separate posture from movement. This method can also count posture changes
+as movement for long bursts, in which case a numeric window should be
+provided.</p>
 </div>
 
 <div class="section">
@@ -202,7 +202,7 @@ reappraisal. <em>Journal of Animal Ecology</em>, 89, 161–172.
 <span class="r-in"><span>  <span class="fu"><a href="acc_calibration.html">acc_calibration</a></span><span class="op">(</span><span class="st">"eobs"</span>, <span class="fl">1000</span>, units <span class="op">=</span> <span class="st">"standard_free_fall"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Static component estimated with a 3 second running mean</span></span></span>
+<span class="r-in"><span><span class="co"># Static component estimated with a 3-second running mean</span></span></span>
 <span class="r-in"><span><span class="fu">vedba</span><span class="op">(</span><span class="va">a</span>, smoothing_window <span class="op">=</span> <span class="fu">units</span><span class="fu">::</span><span class="fu"><a href="https://r-quantities.github.io/units/reference/units.html" class="external-link">set_units</a></span><span class="op">(</span><span class="fl">3</span>, <span class="st">"s"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Units: [standard_free_fall]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [1]          NA 0.068884904 0.072239477 0.064800946 0.058539038 0.072790297</span>

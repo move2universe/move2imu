@@ -3,13 +3,13 @@
 or timestamp vectors. Use this to identify changes in sampling regimes over
 the course of data collection.
 Sample collection times are grouped into bins spanning a given time range.
-Each bin is shaded relative to the number of samples that falls within that
+Each bin is shaded relative to the number of samples that fall within that
 bin for each input vector. Bins are grouped by input vector and optionally
 by a user-provided grouping factor (often identifying individual tracks)."><meta property="og:description" content="Create a plot showing the sampling effort over time for a set of imu
 or timestamp vectors. Use this to identify changes in sampling regimes over
 the course of data collection.
 Sample collection times are grouped into bins spanning a given time range.
-Each bin is shaded relative to the number of samples that falls within that
+Each bin is shaded relative to the number of samples that fall within that
 bin for each input vector. Bins are grouped by input vector and optionally
 by a user-provided grouping factor (often identifying individual tracks)."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -57,7 +57,7 @@ by a user-provided grouping factor (often identifying individual tracks)."></hea
 or timestamp vectors. Use this to identify changes in sampling regimes over
 the course of data collection.</p>
 <p>Sample collection times are grouped into bins spanning a given time range.
-Each bin is shaded relative to the number of samples that falls within that
+Each bin is shaded relative to the number of samples that fall within that
 bin for each input vector. Bins are grouped by input vector and optionally
 by a user-provided grouping factor (often identifying individual tracks).</p>
     </div>
@@ -188,11 +188,11 @@ elements (e.g., with a built-in ggplot2 theme).</p>
 <span class="r-in"><span><span class="co"># When plotting multiple sources of data, they must be the same length</span></span></span>
 <span class="r-in"><span><span class="co"># and aligned with `ids`, if provided.</span></span></span>
 <span class="r-in"><span><span class="co">#</span></span></span>
-<span class="r-in"><span><span class="co"># For instance, to extract GPS coordinates from a move2, mask out the non-GPS</span></span></span>
-<span class="r-in"><span><span class="co"># observations, but leave them as `NA`:</span></span></span>
+<span class="r-in"><span><span class="co"># For instance, to extract GPS fix timestamps from a move2, mask out the</span></span></span>
+<span class="r-in"><span><span class="co"># non-GPS observations, but leave them as `NA`:</span></span></span>
 <span class="r-in"><span><span class="va">gps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/replace.html" class="external-link">replace</a></span><span class="op">(</span><span class="fu">move2</span><span class="fu">::</span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_time.html" class="external-link">mt_time</a></span><span class="op">(</span><span class="va">alb</span><span class="op">)</span>, <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_query.html" class="external-link">st_is_empty</a></span><span class="op">(</span><span class="va">alb</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># This ensures GPS coordinates will be correctly grouped by `ids`:</span></span></span>
+<span class="r-in"><span><span class="co"># This ensures GPS fixes will be correctly grouped by `ids`:</span></span></span>
 <span class="r-in"><span><span class="fu">plot_sampling_effort</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">acc</span>,</span></span>
 <span class="r-in"><span>  <span class="va">gps</span>,</span></span>

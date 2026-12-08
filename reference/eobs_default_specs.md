@@ -1,6 +1,6 @@
 # Default e-obs tag configuration table
 
-Returns a data.frame of known e-obs tag generations with their tag ID
+Returns a data frame of known e-obs tag generations with their tag ID
 ranges and default calibration parameters.
 
 ## Usage
@@ -11,7 +11,7 @@ eobs_default_specs()
 
 ## Value
 
-A data.frame with columns `tag_gen`, `min_tag_id`, `max_tag_id`,
+A data frame with columns `tag_gen`, `min_tag_id`, `max_tag_id`,
 `sensitivity`, `orientation_x`, `orientation_y`, `orientation_z`,
 `offset`, and `slope`.
 
@@ -20,7 +20,7 @@ A data.frame with columns `tag_gen`, `min_tag_id`, `max_tag_id`,
 [`acc_calibration()`](https://move2universe.github.io/move2imu/reference/acc_calibration.md)
 to set up tag-specific calibration specifications and
 [`transform_imu()`](https://move2universe.github.io/move2imu/reference/transform_imu.md)
-to apply them to eobs acceleration values.
+to apply them to e-obs acceleration values.
 
 ## Examples
 

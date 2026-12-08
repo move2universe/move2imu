@@ -173,7 +173,7 @@ tibble::tibble(
 #> 5   NA     1
 ```
 
-Here we see two bursts at 20 Hz, 1 burst of 7 samples at 1 Hz, and two
+Here we see two bursts at 20 Hz, one burst of 7 samples at 1 Hz, and two
 bursts with only a single sample and no frequency. To understand where
 this output might be coming from, we first need to describe how bursts
 are identified in expanded-format data.
@@ -207,7 +207,7 @@ samples are grouped into a single burst with a frequency derived from
 those intervals. Whenever the time interval between samples changes, a
 new burst is initiated.
 
-The problem is that without an explicitly-recorded sampling frequency,
+The problem is that without an explicitly recorded sampling frequency,
 it is impossible to distinguish a change in sampling frequency from
 noise in the recorded timestamps: either will produce irregular sampling
 intervals.
@@ -215,7 +215,7 @@ intervals.
 ### Adding tolerance when parsing bursts
 
 Looking again at the gaps between the recorded timestamps, we can see
-that there is a small discrepancy that occurs between position 5 and 8.
+that there is a small discrepancy that occurs between positions 5 and 8.
 
 ``` r
 
@@ -226,8 +226,8 @@ gaps[5:8]
 
 Up to this point, the timestamps had been arriving regularly every 50
 milliseconds (ms), or at 20 Hz. However, the 7th timestamp comes
-slightly late: 52.5ms elapse before it arrives, and the subsequent
-timestamp thus comes relatively quickly (47.5ms) as the sampling
+slightly late: 52.5 ms elapse before it arrives, and the subsequent
+timestamp thus comes relatively quickly (47.5 ms) as the sampling
 frequency reestablishes itself.
 
 The changes in the sampling interval on either side of this late sample
@@ -241,7 +241,7 @@ We can smooth over these kinds of issues with the `interval_tol`
 argument to
 [`as_acc()`](https://move2universe.github.io/move2imu/reference/as_acc.md).
 `interval_tol` allows you to specify how much noise (in seconds) to
-allow in the recorded timestamps without initating burst splits. Two
+allow in the recorded timestamps without initiating burst splits. Two
 consecutive intervals are treated as belonging to the same burst if they
 differ by at most `interval_tol`.
 

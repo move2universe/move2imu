@@ -32,7 +32,7 @@ will need its own transformation.
 move2imu facilitates this transformation process with two functions:
 
 - [`acc_calibration()`](https://move2universe.github.io/move2imu/reference/acc_calibration.md)
-  specifies the parameters for a set of transformation functions
+  specifies the parameters for a set of transformation functions.
 - [`transform_imu()`](https://move2universe.github.io/move2imu/reference/transform_imu.md)
   applies that specification to an `acc` vector, yielding a vector with
   proper physical units.
@@ -112,9 +112,9 @@ move2imu currently has built-in support for two tag manufacturers:
 These sample data were collected with e-obs tags. The default
 calibration suggested by e-obs differs by tag generation. Thus, to build
 a calibration, we need to specify both the tag manufacturer and the tag
-ID, which identifies the tag generation. Based on the timestamps in
-these data, these tags are generation 1 (tag IDs up to 2241). For the
-purposes of demonstration, we’ll suppose these were collected on low
+ID, which identifies the tag generation. The deployment dates in these
+data imply that these tags are generation 1 (tag IDs up to 2241). For
+the purposes of demonstration, we’ll suppose these were collected on low
 sensitivity:
 
 ``` r
@@ -440,7 +440,7 @@ with
 Any columns in the `data.frame` that correspond to the available
 arguments to
 [`acc_calibration()`](https://move2universe.github.io/move2imu/reference/acc_calibration.md)
-will be used to build calibration functions.
+will be used to build an `acc_calibration` vector.
 
 For instance, for the following set of calibration specifications:
 
@@ -466,8 +466,8 @@ cal_table
 #> 9   4203     2049     2048     2050 0.00195 0.00197 0.00196             1
 ```
 
-We can generate a vector of `acc_calibration` objects linked to their
-corresponding `tag_id` like so:
+We can generate an `acc_calibration` vector with each element linked to
+its corresponding `tag_id` like so:
 
 ``` r
 

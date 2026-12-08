@@ -7,7 +7,7 @@ parameters to be applied by
 - Use `acc_calibration()` to specify calibration parameters manually.
   Arguments are vectorized and matched by index.
 
-- Use `as_acc_calibration()` to convert a data.frame containing row-wise
+- Use `as_acc_calibration()` to convert a data frame containing row-wise
   burst calibration parameters to an `acc_calibration` object.
 
 This allows you to provide burst-specific calibration parameters to
@@ -65,7 +65,7 @@ as_acc_calibration(df)
 
 - slope, slope_x, slope_y, slope_z:
 
-  Custom slope to use when calibrating. To specify axis-specific slope,
+  Custom slope to use when calibrating. To specify axis-specific slopes,
   use `slope_x`, `slope_y`, and/or `slope_z`.
 
   Required if no `manufacturer` is specified.
@@ -85,7 +85,7 @@ as_acc_calibration(df)
 
 - df:
 
-  data.frame containing columns with names corresponding to the
+  data frame containing columns with names corresponding to the
   available arguments in `acc_calibration()`. Each row produces a single
   calibration.
 
@@ -119,14 +119,14 @@ If no manufacturer is provided, then both `offset_*` and `slope_*` must
 be provided for at least one axis.
 
 If calibration parameters are provided for some axes and not others
-(e.g. `offset_x = 2048` and `slope_x = 0.001`), then only those axes
+(e.g., `offset_x = 2048` and `slope_x = 0.001`), then only those axes
 will be transformed by
 [`transform_imu()`](https://move2universe.github.io/move2imu/reference/transform_imu.md).
 Values for other axes will be converted to `NA`.
 
-If both `manufacturer` and a custom `offset` or `slope`, and/or
-`orientation` are provided, then the value of the custom parameters will
-override the manufacturer defaults for that calibration entry.
+If `manufacturer` is provided along with a custom `offset`, `slope`,
+and/or `orientation`, the custom values override the manufacturer
+defaults for that calibration entry.
 
 ## See also
 
@@ -136,12 +136,12 @@ to apply a calibration to the entries in an `acc` vector.
 ## Examples
 
 ``` r
-# Calibration for ornitela tags:
+# Calibration for Ornitela tags:
 acc_calibration(manufacturer = "ornitela")
 #> <acc_calibration[1]>
 #> [1] {offset=[0] slope=[0.001]}
 
-# E-obs tag defaults vary by tag_id and sensitivity (default `"low"`)
+# e-obs tag defaults vary by tag_id and sensitivity (default `"low"`)
 acc_calibration(manufacturer = "eobs", tag_id = 1000, sensitivity = "high")
 #> <acc_calibration[1]>
 #> [1] {offset=[2048] slope=[0.001] orientation=[1, -1, 1]}
@@ -178,7 +178,7 @@ transform_imu(acc_example(), cal)
 #> [1] (-39.21 39.19 -39.21) [m/s^2] (-39.23 39.2 -39.21) [m/s^2] 
 #> # frequency: 20 [Hz]
 
-# Convert a data.frame of calibration specs into a calibration vector
+# Convert a data frame of calibration specs into a calibration vector
 # (Useful for instance if specifications are stored as metadata alongside
 # acc data in a move2)
 cal <- as_acc_calibration(

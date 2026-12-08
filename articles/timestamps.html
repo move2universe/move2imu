@@ -212,7 +212,7 @@ numbers themselves:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>   20     5</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>    1     7</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>   <span style="color: #BB0000;">NA</span>     1</span></span></code></pre></div>
-<p>Here we see two bursts at 20 Hz, 1 burst of 7 samples at 1 Hz, and
+<p>Here we see two bursts at 20 Hz, one burst of 7 samples at 1 Hz, and
 two bursts with only a single sample and no frequency. To understand
 where this output might be coming from, we first need to describe how
 bursts are identified in expanded-format data.</p>
@@ -239,7 +239,7 @@ For instance, a signal collected at 20 Hz would produce intervals of
 identical, the samples are grouped into a single burst with a frequency
 derived from those intervals. Whenever the time interval between samples
 changes, a new burst is initiated.</p>
-<p>The problem is that without an explicitly-recorded sampling
+<p>The problem is that without an explicitly recorded sampling
 frequency, it is impossible to distinguish a change in sampling
 frequency from noise in the recorded timestamps: either will produce
 irregular sampling intervals.</p>
@@ -248,7 +248,7 @@ irregular sampling intervals.</p>
 <h3 id="adding-tolerance-when-parsing-bursts">Adding tolerance when parsing bursts<a class="anchor" aria-label="anchor" href="#adding-tolerance-when-parsing-bursts"></a>
 </h3>
 <p>Looking again at the gaps between the recorded timestamps, we can see
-that there is a small discrepancy that occurs between position 5 and
+that there is a small discrepancy that occurs between positions 5 and
 8.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gaps</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span></span>
@@ -256,8 +256,8 @@ that there is a small discrepancy that occurs between position 5 and
 <span><span class="co">#&gt; [1] 0.0500 0.0525 0.0475 0.0500</span></span></code></pre></div>
 <p>Up to this point, the timestamps had been arriving regularly every 50
 milliseconds (ms), or at 20 Hz. However, the 7th timestamp comes
-slightly late: 52.5ms elapse before it arrives, and the subsequent
-timestamp thus comes relatively quickly (47.5ms) as the sampling
+slightly late: 52.5 ms elapse before it arrives, and the subsequent
+timestamp thus comes relatively quickly (47.5 ms) as the sampling
 frequency reestablishes itself.</p>
 <p>The changes in the sampling interval on either side of this late
 sample would both initiate a new burst, leaving the late sample in a
@@ -268,7 +268,7 @@ rather than representing a new collection frequency.</p>
 <p>We can smooth over these kinds of issues with the
 <code>interval_tol</code> argument to <code><a href="../reference/as_acc.html">as_acc()</a></code>.
 <code>interval_tol</code> allows you to specify how much noise (in
-seconds) to allow in the recorded timestamps without initating burst
+seconds) to allow in the recorded timestamps without initiating burst
 splits. Two consecutive intervals are treated as belonging to the same
 burst if they differ by at most <code>interval_tol</code>.</p>
 <p>By default, <code>interval_tol = 0.001</code>, which accommodates

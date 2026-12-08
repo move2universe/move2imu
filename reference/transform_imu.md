@@ -36,14 +36,14 @@ the corresponding calibration.
 
 ## Details
 
-An `acc_calibration` object may contain missing (`NA`) elements (e.g. if
-produced by
+An `acc_calibration` object may contain missing (`NA`) elements (e.g.,
+if produced by
 [`as_acc_calibration()`](https://move2universe.github.io/move2imu/reference/acc_calibration.md)).
 `transform_imu()` returns `NA` in such cases and emits a warning if any
 bursts are lost because of missing calibration specifications.
 
 If an `acc_calibration` only has calibration parameters for certain axes
-(e.g. `offset_x = 2048` and `slope_x = 0.001`), then only those axes
+(e.g., `offset_x = 2048` and `slope_x = 0.001`), then only those axes
 will be transformed by `transform_imu()`. Values for other axes will be
 converted to `NA`. The dimension of the input burst matrices therefore
 remains the same.

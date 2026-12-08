@@ -5,13 +5,13 @@ IMU data from a `move2` or `data.frame`. Column sets are processed
 independently, but a single source may contain multiple active column
 sets for one IMU sensor.
 
-- `active_acc_colsets()` — column sets used by
+- `active_acc_colsets()`: Column sets used by
   [`as_acc()`](https://move2universe.github.io/move2imu/reference/as_acc.md).
 
-- `active_mag_colsets()` — column sets used by
+- `active_mag_colsets()`: Column sets used by
   [`as_mag()`](https://move2universe.github.io/move2imu/reference/as_mag.md).
 
-- `active_gyro_colsets()` — column sets used by
+- `active_gyro_colsets()`: Column sets used by
   [`as_gyro()`](https://move2universe.github.io/move2imu/reference/as_gyro.md).
 
 A column set is considered active when it contains IMU data values.
@@ -59,17 +59,17 @@ IMU data are stored in two ways:
 ### Alternate column name separators
 
 Some column names may differ depending on how the data were downloaded.
-The Movebank API (e.g.
+The Movebank API (e.g.,
 [`move2::movebank_download_study()`](https://bartk.gitlab.io/move2/reference/movebank_download_study.html))
-provides columns with `_` separators, while manually downloaded data
-uses `:` and `-` separators and occasionally includes additional
-prefixes. For full compatibility, the `active_*_colsets()` functions
-recognize these alternate spellings as additional column sets even
-though `movebank_*_colsets()` lists only the standard API names.
+provides columns with `_` separators, while manually downloaded data use
+`:` and `-` separators and occasionally includes additional prefixes.
+For full compatibility, the `active_*_colsets()` functions recognize
+these alternate spellings as additional column sets even though
+`movebank_*_colsets()` lists only the standard API names.
 
-For future compatibility, consider converting data with the
-manually-downloaded column names to use `_` separators. To use a custom
-column set, provide the names explicitly with
+For future compatibility, consider converting data with the manually
+downloaded column names to use `_` separators. To use a custom column
+set, provide the names explicitly with
 [`imu_colset()`](https://move2universe.github.io/move2imu/reference/imu_colset.md).
 
 ## See also

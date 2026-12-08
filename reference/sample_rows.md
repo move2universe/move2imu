@@ -34,8 +34,8 @@ gyro_sample_rows(x, colset = NULL)
 
 ## Value
 
-A logical vector the same length as `nrow(x)`. `TRUE` values indicate
-rows where IMU data is present under at least one active colset.
+A logical vector of length `nrow(x)`. `TRUE` values indicate rows where
+IMU data are present under at least one active colset.
 
 ## Details
 
@@ -44,11 +44,12 @@ If `x` has data in more than one active IMU column set,
 parsed by
 [`as_acc()`](https://move2universe.github.io/move2imu/reference/as_acc.md),
 [`as_mag()`](https://move2universe.github.io/move2imu/reference/as_mag.md),
-etc. as they contain duplicated IMU data. To ensure that
-`*_sample_rows()` only considers certain column sets, use the `colset`
-argument.
+or
+[`as_gyro()`](https://move2universe.github.io/move2imu/reference/as_gyro.md),
+as they contain duplicated IMU data. To ensure that `*_sample_rows()`
+only considers certain column sets, use the `colset` argument.
 
-If no active colset is detected (e.g. data with only GPS records),
+If no active colset is detected (e.g., data with only GPS records),
 `*_sample_rows()` returns `FALSE` for all rows.
 
 For expanded-format data (where multiple rows compose a single burst)

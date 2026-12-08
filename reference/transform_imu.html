@@ -77,12 +77,12 @@ by the corresponding calibration.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>An <code>acc_calibration</code> object may contain missing (<code>NA</code>) elements (e.g. if
+    <p>An <code>acc_calibration</code> object may contain missing (<code>NA</code>) elements (e.g., if
 produced by <code><a href="acc_calibration.html">as_acc_calibration()</a></code>). <code>transform_imu()</code> returns <code>NA</code> in such
 cases and emits a warning if any bursts are lost because of missing
 calibration specifications.</p>
 <p>If an <code>acc_calibration</code> only has calibration parameters for certain
-axes (e.g. <code>offset_x = 2048</code> and <code>slope_x = 0.001</code>), then only those axes
+axes (e.g., <code>offset_x = 2048</code> and <code>slope_x = 0.001</code>), then only those axes
 will be transformed by <code>transform_imu()</code>. Values for other axes will be
 converted to <code>NA</code>. The dimension of the input burst matrices therefore
 remains the same.</p>

@@ -101,7 +101,7 @@ functions:</p>
 <ul>
 <li>
 <code><a href="../reference/acc_calibration.html">acc_calibration()</a></code> specifies the parameters for a set of
-transformation functions</li>
+transformation functions.</li>
 <li>
 <code><a href="../reference/transform_imu.html">transform_imu()</a></code> applies that specification to an
 <code>acc</code> vector, yielding a vector with proper physical
@@ -161,9 +161,9 @@ default transformation settings.</p>
 <p>These sample data were collected with e-obs tags. The default
 calibration suggested by e-obs differs by tag generation. Thus, to build
 a calibration, we need to specify both the tag manufacturer and the tag
-ID, which identifies the tag generation. Based on the timestamps in
-these data, these tags are generation 1 (tag IDs up to 2241). For the
-purposes of demonstration, we’ll suppose these were collected on low
+ID, which identifies the tag generation. The deployment dates in these
+data imply that these tags are generation 1 (tag IDs up to 2241). For
+the purposes of demonstration, we’ll suppose these were collected on low
 sensitivity:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/acc_calibration.html">acc_calibration</a></span><span class="op">(</span></span>
@@ -429,8 +429,8 @@ to an external file for later reuse.</p>
 contains these calibration parameters to an <code>acc_calibration</code>
 vector on a per-row basis with <code><a href="../reference/acc_calibration.html">as_acc_calibration()</a></code>. Any
 columns in the <code>data.frame</code> that correspond to the available
-arguments to <code><a href="../reference/acc_calibration.html">acc_calibration()</a></code> will be used to build
-calibration functions.</p>
+arguments to <code><a href="../reference/acc_calibration.html">acc_calibration()</a></code> will be used to build an
+<code>acc_calibration</code> vector.</p>
 <p>For instance, for the following set of calibration
 specifications:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
@@ -449,8 +449,8 @@ specifications:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span>   <span style="text-decoration: underline;">4</span>201     <span style="text-decoration: underline;">2</span>050     <span style="text-decoration: underline;">2</span>047     <span style="text-decoration: underline;">2</span>049 0.001<span style="text-decoration: underline;">96</span> 0.001<span style="text-decoration: underline;">95</span> 0.001<span style="text-decoration: underline;">95</span>             1</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">8</span>   <span style="text-decoration: underline;">4</span>202     <span style="text-decoration: underline;">2</span>046     <span style="text-decoration: underline;">2</span>051     <span style="text-decoration: underline;">2</span>048 0.001<span style="text-decoration: underline;">96</span> 0.001<span style="text-decoration: underline;">96</span> 0.001<span style="text-decoration: underline;">97</span>             1</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">9</span>   <span style="text-decoration: underline;">4</span>203     <span style="text-decoration: underline;">2</span>049     <span style="text-decoration: underline;">2</span>048     <span style="text-decoration: underline;">2</span>050 0.001<span style="text-decoration: underline;">95</span> 0.001<span style="text-decoration: underline;">97</span> 0.001<span style="text-decoration: underline;">96</span>             1</span></span></code></pre></div>
-<p>We can generate a vector of <code>acc_calibration</code> objects
-linked to their corresponding <code>tag_id</code> like so:</p>
+<p>We can generate an <code>acc_calibration</code> vector with each
+element linked to its corresponding <code>tag_id</code> like so:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cals_df</span> <span class="op">&lt;-</span> <span class="va">cal_table</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>cals <span class="op">=</span> <span class="fu"><a href="../reference/acc_calibration.html">as_acc_calibration</a></span><span class="op">(</span><span class="va">cal_table</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>

@@ -7,12 +7,12 @@ Set, convert, or drop units in burst matrices of `acc`, `mag`, and
 compatible units. The target unit must be dimensionally compatible with
 the IMU class:
 
-- `acc`: acceleration units (e.g., `"m/s^2"`, `"standard_free_fall"`)
+- `acc`: Acceleration units (e.g., `"m/s^2"`, `"standard_free_fall"`).
 
-- `mag`: magnetic flux density units (e.g., `"tesla"`, `"uT"`,
-  `"gauss"`)
+- `mag`: Magnetic flux density units (e.g., `"tesla"`, `"uT"`,
+  `"gauss"`).
 
-- `gyro`: angular velocity units (e.g., `"rad/s"`, `"degree/s"`)
+- `gyro`: Angular velocity units (e.g., `"rad/s"`, `"degree/s"`).
 
 `drop_imu_units()` strips units from each burst, leaving the underlying
 numeric values unchanged. Bursts that do not carry units are returned

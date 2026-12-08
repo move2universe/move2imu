@@ -3,9 +3,9 @@
 data from a move2 or data.frame. Column sets are processed
 independently, but a single source may contain multiple active column sets
 for one IMU sensor.
-active_acc_colsets() — column sets used by as_acc().
-active_mag_colsets() — column sets used by as_mag().
-active_gyro_colsets() — column sets used by as_gyro().
+active_acc_colsets(): Column sets used by as_acc().
+active_mag_colsets(): Column sets used by as_mag().
+active_gyro_colsets(): Column sets used by as_gyro().
 
 
 A column set is considered active when it contains IMU data values. These
@@ -16,9 +16,9 @@ a custom set of columns that contain IMU data."><meta property="og:description" 
 data from a move2 or data.frame. Column sets are processed
 independently, but a single source may contain multiple active column sets
 for one IMU sensor.
-active_acc_colsets() — column sets used by as_acc().
-active_mag_colsets() — column sets used by as_mag().
-active_gyro_colsets() — column sets used by as_gyro().
+active_acc_colsets(): Column sets used by as_acc().
+active_mag_colsets(): Column sets used by as_mag().
+active_gyro_colsets(): Column sets used by as_gyro().
 
 
 A column set is considered active when it contains IMU data values. These
@@ -70,9 +70,9 @@ a custom set of columns that contain IMU data."></head><body>
     <p>Determine the column sets that will be used by default when extracting IMU
 data from a <code>move2</code> or <code>data.frame</code>. Column sets are processed
 independently, but a single source may contain multiple active column sets
-for one IMU sensor.</p><ul><li><p><code>active_acc_colsets()</code> — column sets used by <code><a href="as_acc.html">as_acc()</a></code>.</p></li>
-<li><p><code>active_mag_colsets()</code> — column sets used by <code><a href="as_mag.html">as_mag()</a></code>.</p></li>
-<li><p><code>active_gyro_colsets()</code> — column sets used by <code><a href="as_gyro.html">as_gyro()</a></code>.</p></li>
+for one IMU sensor.</p><ul><li><p><code>active_acc_colsets()</code>: Column sets used by <code><a href="as_acc.html">as_acc()</a></code>.</p></li>
+<li><p><code>active_mag_colsets()</code>: Column sets used by <code><a href="as_mag.html">as_mag()</a></code>.</p></li>
+<li><p><code>active_gyro_colsets()</code>: Column sets used by <code><a href="as_gyro.html">as_gyro()</a></code>.</p></li>
 </ul><p>A column set is considered active when it contains IMU data values. These
 functions do not evaluate whether the values themselves are valid. <code>as_*()</code>
 functions will report any identified data issues when parsing.</p>
@@ -115,14 +115,14 @@ of these columns must be present to form a valid compact-format column set.</p><
 
 
 <p>Some column names may differ depending on how the data were downloaded.
-The Movebank API (e.g. <code><a href="https://bartk.gitlab.io/move2/reference/movebank_download_study.html" class="external-link">move2::movebank_download_study()</a></code>) provides columns
-with <code>_</code> separators, while manually downloaded data uses <code>:</code> and <code>-</code>
+The Movebank API (e.g., <code><a href="https://bartk.gitlab.io/move2/reference/movebank_download_study.html" class="external-link">move2::movebank_download_study()</a></code>) provides columns
+with <code>_</code> separators, while manually downloaded data use <code>:</code> and <code>-</code>
 separators and occasionally includes additional prefixes. For full
 compatibility, the <code>active_*_colsets()</code> functions recognize these alternate
 spellings as additional column sets even though <code>movebank_*_colsets()</code> lists
 only the standard API names.</p>
 <p>For future compatibility, consider converting data with
-the manually-downloaded column names to use <code>_</code> separators. To use
+the manually downloaded column names to use <code>_</code> separators. To use
 a custom column set, provide the names explicitly with
 <code><a href="imu_colset.html">imu_colset()</a></code>.</p>
 </div>

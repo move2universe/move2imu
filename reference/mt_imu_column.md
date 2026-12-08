@@ -45,11 +45,11 @@ mt_set_gyro_column(x, value)
 
   A string giving the name of the column in `x` that contains the
   extracted IMU data. The column must contain a vector of the
-  corresponding sensor type (e.g. `acc`).
+  corresponding sensor type (e.g., `acc`).
 
 ## Value
 
-`mt_*_column()` returns a length-one character vector naming the
+`mt_*_column()` returns a length-1 character vector naming the
 designated column.
 
 `mt_set_*_column()` returns `x` with the corresponding attribute set to
@@ -57,12 +57,12 @@ designated column.
 
 ## Details
 
-These functions behave similarly to move2's native helpers (e.g.
+These functions behave similarly to move2's native helpers (e.g.,
 [`move2::mt_time_column()`](https://bartk.gitlab.io/move2/reference/column_name.html)).
 They work by storing a character attribute in the input `move2` object
 naming the relevant column of IMU data.
 
-Save your data to RDS (e.g. with
+Save your data to RDS (e.g., with
 [`saveRDS()`](https://rdrr.io/r/base/readRDS.html)) so the attributes
 are kept when data are loaded again.
 
@@ -84,7 +84,7 @@ This behavior depends on how lower-level packages like sf and move2
 handle these attributes, so many of these discrepancies may be resolved
 in the future.
 
-Further, renaming the column (e.g. with
+Further, renaming the column (e.g., with
 [`dplyr::rename()`](https://dplyr.tidyverse.org/reference/rename.html))
 does not update the attribute simultaneously, which can create a
 mismatch between the stored column name and the name of the column in

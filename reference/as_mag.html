@@ -136,7 +136,7 @@ adjacent bursts. Two adjacent bursts are merged if the end of the first
 burst coincides with the start of the second burst (within <code>interval_tol</code>)
 and they have the same sampling frequency. This is useful for
 processing continuous data that have been stored in chunks
-split at regular intervals (i.e. in compact-format data). See
+split at regular intervals (i.e., in compact-format data). See
 <code><a href="merge_imu.html">merge_imu()</a></code>.</p></dd>
 
 
@@ -172,7 +172,7 @@ built across tracks, and adjacent bursts are only merged within a track.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>By default (<code>drop = FALSE</code>), the output vector will be the same length
 as the input. This facilitates the use of an IMU burst vector as a column
-in a data.frame. For expanded data formats, multiple rows of input data will
+in a data frame. For expanded data formats, multiple rows of input data will
 be represented in a single row in the output (corresponding to the start
 timestamp of the burst).</p><div class="section">
 <h3 id="input-requirements">Input requirements<a class="anchor" aria-label="anchor" href="#input-requirements"></a></h3>
@@ -193,7 +193,7 @@ contains any non-numeric data values.</p></li>
 <li><p>The values in a compact-format burst string are separated by something
 other than single spaces.</p></li>
 <li><p>A compact-format burst has no recorded axes or incorrectly recorded axes
-(that is, not some combination of <code>"X"</code>, <code>"Y"</code> or <code>"Z"</code>).</p></li>
+(that is, not some combination of <code>"X"</code>, <code>"Y"</code>, or <code>"Z"</code>).</p></li>
 <li><p>The number of values in a compact-format burst is not a multiple of the
 number of axes recorded for that burst.</p></li>
 <li><p>The compact-format frequency column contains invalid (e.g., negative)
@@ -231,13 +231,13 @@ bursts are only merged if they also have the same sampling frequency.</p><div cl
 timestamps to correctly absorb artifacts that result from timestamp rounding.
 For instance, for data reported at the millisecond level, <code>interval_tol</code>
 should be set to <code>0.001</code>. If your data contain additional timestamp jitter
-(see below), then raise the <code>interval_tol</code> further to account for it.</p>
+(see below), then raise <code>interval_tol</code> further to account for it.</p>
 <p>Sometimes individual timestamps come earlier or later than expected. This
 perturbs both the preceding and the subsequent timestamps. For
 instance, at 20 Hz (intervals of 50 ms), a sample recorded 2 ms late gives
 adjacent intervals of 52 ms and 48 ms. To avoid splitting a burst at this
 timestamp, the provided <code>interval_tol</code> must cover the difference between the
-two (i.e. <code>0.004</code>). Note that this is twice the actual error in the timestamp
+two (i.e., <code>0.004</code>). Note that this is twice the actual error in the timestamp
 itself. When <code>interval_tol</code> is too low, the burst is split at the late
 timestamp, often leaving that sample in a single-sample "burst" of its own.</p>
 <p>You can explore the distribution of sampling intervals in your data with
@@ -272,7 +272,7 @@ drift in the timestamps themselves.</p>
 <h4 id="single-sample-bursts">Single-sample bursts<a class="anchor" aria-label="anchor" href="#single-sample-bursts"></a></h4>
 
 
-<p>A sample that can't be grouped with a neighbouring sample is returned on its
+<p>A sample that can't be grouped with a neighboring sample is returned on its
 own, with <code>NA</code> frequency. These samples cannot later be merged with
 <code><a href="merge_imu.html">merge_imu()</a></code>. If they should belong to a burst, increase <code>interval_tol</code>.
 Samples in runs whose frequency falls below <code>min_freq</code> (0.5 Hz by default)
@@ -293,7 +293,7 @@ in Movebank.</p></div>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Example magnetometer data, with each burst stored as a single string</span></span></span>
-<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  magnetic_field_axes <span class="op">=</span> <span class="st">"XYZ"</span>,</span></span>
 <span class="r-in"><span>  magnetic_field_sampling_frequency_per_axis <span class="op">=</span> <span class="fl">10</span>,</span></span>
 <span class="r-in"><span>  magnetic_fields_raw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span></span>
@@ -304,15 +304,15 @@ in Movebank.</p></div>
 <span class="r-in"><span>  id <span class="op">=</span> <span class="st">"tag_1"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mag</span> <span class="op">&lt;-</span> <span class="fu">as_mag</span><span class="op">(</span><span class="va">m</span>, timestamp <span class="op">=</span> <span class="va">m</span><span class="op">$</span><span class="va">timestamp</span>, track_id <span class="op">=</span> <span class="va">m</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu">as_mag</span><span class="op">(</span><span class="va">d</span>, timestamp <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">timestamp</span>, track_id <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">id</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="va">mag</span></span></span>
+<span class="r-in"><span><span class="va">m</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;magnetometer[2]&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] (2.5 6.5 10.5) (3.5 7.5 11.5)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # frequency: 10 [Hz]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Each burst holds a column of samples per recorded axis</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="imu-fields.html">bursts</a></span><span class="op">(</span><span class="va">mag</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="imu-fields.html">bursts</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      X Y  Z</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1 5  9</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 2 6 10</span>
@@ -320,10 +320,10 @@ in Movebank.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 4 8 12</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Output is index-matched to the input so the result can be easily attached:</span></span></span>
-<span class="r-in"><span><span class="va">m</span><span class="op">$</span><span class="va">mag</span> <span class="op">&lt;-</span> <span class="va">mag</span></span></span>
+<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">mag</span> <span class="op">&lt;-</span> <span class="va">m</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Data can also be provided with one sample per row:</span></span></span>
-<span class="r-in"><span><span class="va">m_expanded</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span><span class="va">d_expanded</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
 <span class="r-in"><span>  mag_x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  mag_y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">6</span>, <span class="fl">7</span>, <span class="fl">8</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  mag_z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9</span>, <span class="fl">10</span>, <span class="fl">11</span>, <span class="fl">12</span><span class="op">)</span>,</span></span>
@@ -334,10 +334,10 @@ in Movebank.</p></div>
 <span class="r-in"><span><span class="co"># If column names are not identified automatically, specify your</span></span></span>
 <span class="r-in"><span><span class="co"># own column set:</span></span></span>
 <span class="r-in"><span><span class="fu">as_mag</span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="va">m_expanded</span>,</span></span>
+<span class="r-in"><span>  <span class="va">d_expanded</span>,</span></span>
 <span class="r-in"><span>  colset <span class="op">=</span> <span class="fu"><a href="imu_colset.html">imu_colset</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"mag_x"</span>, y <span class="op">=</span> <span class="st">"mag_y"</span>, z <span class="op">=</span> <span class="st">"mag_z"</span><span class="op">)</span>,</span></span>
-<span class="r-in"><span>  timestamp <span class="op">=</span> <span class="va">m_expanded</span><span class="op">$</span><span class="va">timestamp</span>,</span></span>
-<span class="r-in"><span>  track_id <span class="op">=</span> <span class="va">m_expanded</span><span class="op">$</span><span class="va">id</span></span></span>
+<span class="r-in"><span>  timestamp <span class="op">=</span> <span class="va">d_expanded</span><span class="op">$</span><span class="va">timestamp</span>,</span></span>
+<span class="r-in"><span>  track_id <span class="op">=</span> <span class="va">d_expanded</span><span class="op">$</span><span class="va">id</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;magnetometer[4]&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] (2.5 6.5 10.5) &lt;NA&gt;           &lt;NA&gt;           &lt;NA&gt;          </span>
@@ -346,7 +346,7 @@ in Movebank.</p></div>
 <span class="r-in"><span><span class="co"># For a `move2`, timestamps and track IDs come from the object's metadata.</span></span></span>
 <span class="r-in"><span><span class="co"># Build a sample move2 with empty geometries:</span></span></span>
 <span class="r-in"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu">move2</span><span class="fu">::</span><span class="fu"><a href="https://bartk.gitlab.io/move2/reference/mt_as_move2.html" class="external-link">mt_as_move2</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">st_sf</a></span><span class="op">(</span><span class="va">m</span>, geometry <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_point</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sf.html" class="external-link">st_sf</a></span><span class="op">(</span><span class="va">d</span>, geometry <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_point</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  time_column <span class="op">=</span> <span class="st">"timestamp"</span>,</span></span>
 <span class="r-in"><span>  track_id_column <span class="op">=</span> <span class="st">"id"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>

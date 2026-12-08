@@ -3,7 +3,7 @@
 Construct an `acc`, `mag`, or `gyro` vector from a list of burst
 matrices and the sampling frequency at which they were recorded.
 
-The three constructors share the same signature and semantics — they
+The three constructors share the same signature and semantics. They
 differ only in the sensor type recorded by the resulting vector and in
 the units typically attached to its samples (acceleration, magnetic
 field strength, angular velocity).
@@ -79,7 +79,7 @@ acc(
 #> [1] (0.67 0.01 1.55)
 #> # frequency: 40 [Hz]
 
-# Multiple bursts with different axes — combined into one vector
+# Multiple bursts with different axes, combined into one vector
 acc(
   bursts = list(
     cbind(X = sin(1:20 / 10), Y = cos(1:20 / 10)),

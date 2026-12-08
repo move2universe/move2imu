@@ -4,8 +4,8 @@ Return the values contained in the currently designated column storing
 data for the indicated sensor.
 
 To set a column that contains data from a given sensor, use the
-corresponding setting function. For instance,
-[`mt_set_acc_column()`](https://move2universe.github.io/move2imu/reference/mt_imu_column.md).
+corresponding setting function (e.g.,
+[`mt_set_acc_column()`](https://move2universe.github.io/move2imu/reference/mt_imu_column.md)).
 
 ## Usage
 
@@ -35,7 +35,7 @@ indicated column of `x`.
 ## Details
 
 The data contained in the designated IMU column for the given sensor
-must be in the corresponding class. For instance, the `acc_column` set
+must be of the corresponding class. For instance, the `acc_column` set
 by
 [`mt_set_acc_column()`](https://move2universe.github.io/move2imu/reference/mt_imu_column.md)
 must contain an `acc` vector. `mt_acc()` validates the data class before

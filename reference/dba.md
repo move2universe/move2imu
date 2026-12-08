@@ -73,7 +73,7 @@ leaves the dynamic component for each sample.
 ### Choosing a window
 
 The running mean separates the static from the dynamic component by
-averaging over complete movement cycles (e.g. wingbeats or strides):
+averaging over complete movement cycles (e.g., wingbeats or strides):
 within a full cycle, the dynamic component averages to approximately
 zero, leaving the slowly varying static component. The window therefore
 defines what counts as "movement" (anything faster than the window) and
@@ -96,14 +96,14 @@ for a worked example.
 static component, so the effective window is each burst's duration. This
 can be useful for short bursts, where a running mean would leave few or
 no samples, but is unlikely to be useful for long recordings of
-continuously-sampled data.
+continuously sampled data.
 
 Note that this means that bursts that differ in duration will have DBA
 calculated with different window sizes, impacting comparability.
-Further, bursts less than a second or two may be too short to reliably
-separate posture from movement. This method can also count posture
-changes as movement for long bursts, in which case a numeric window
-should be provided.
+Further, bursts shorter than a second or two may not be long enough to
+reliably separate posture from movement. This method can also count
+posture changes as movement for long bursts, in which case a numeric
+window should be provided.
 
 ### Applying the smoothing window
 
@@ -143,7 +143,7 @@ a <- transform_imu(
   acc_calibration("eobs", 1000, units = "standard_free_fall")
 )
 
-# Static component estimated with a 3 second running mean
+# Static component estimated with a 3-second running mean
 vedba(a, smoothing_window = units::set_units(3, "s"))
 #> Units: [standard_free_fall]
 #>  [1]          NA 0.068884904 0.072239477 0.064800946 0.058539038 0.072790297

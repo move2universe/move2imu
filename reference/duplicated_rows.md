@@ -8,13 +8,13 @@ sources of IMU data for the same sensor.
 To resolve duplicated rows, pass a specific set of IMU columns to the
 `colset` argument of `as_*()` or remove the duplicated data.
 
-- `duplicated_acc_rows()` — checks acceleration column sets used by
+- `duplicated_acc_rows()`: Checks acceleration column sets used by
   [`as_acc()`](https://move2universe.github.io/move2imu/reference/as_acc.md).
 
-- `duplicated_mag_rows()` — checks magnetometer column sets used by
+- `duplicated_mag_rows()`: Checks magnetometer column sets used by
   [`as_mag()`](https://move2universe.github.io/move2imu/reference/as_mag.md).
 
-- `duplicated_gyro_rows()` — checks gyroscope column sets used by
+- `duplicated_gyro_rows()`: Checks gyroscope column sets used by
   [`as_gyro()`](https://move2universe.github.io/move2imu/reference/as_gyro.md).
 
 ## Usage

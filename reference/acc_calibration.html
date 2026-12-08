@@ -3,7 +3,7 @@
 parameters to be applied by transform_imu().
 Use acc_calibration() to specify calibration parameters manually.
 Arguments are vectorized and matched by index.
-Use as_acc_calibration() to convert a data.frame containing row-wise
+Use as_acc_calibration() to convert a data frame containing row-wise
 burst calibration parameters to an acc_calibration object.
 
 
@@ -13,7 +13,7 @@ that contain data from heterogeneous sources."><meta property="og:description" c
 parameters to be applied by transform_imu().
 Use acc_calibration() to specify calibration parameters manually.
 Arguments are vectorized and matched by index.
-Use as_acc_calibration() to convert a data.frame containing row-wise
+Use as_acc_calibration() to convert a data frame containing row-wise
 burst calibration parameters to an acc_calibration object.
 
 
@@ -64,7 +64,7 @@ that contain data from heterogeneous sources."></head><body>
     <p>Generate an <code>acc_calibration</code> object holding the per-burst calibration
 parameters to be applied by <code><a href="transform_imu.html">transform_imu()</a></code>.</p><ul><li><p>Use <code>acc_calibration()</code> to specify calibration parameters manually.
 Arguments are vectorized and matched by index.</p></li>
-<li><p>Use <code>as_acc_calibration()</code> to convert a data.frame containing row-wise
+<li><p>Use <code>as_acc_calibration()</code> to convert a data frame containing row-wise
 burst calibration parameters to an <code>acc_calibration</code> object.</p></li>
 </ul><p>This allows you to provide burst-specific calibration parameters to
 flexibly convert raw acceleration values to physical units in <code>acc</code> vectors
@@ -124,7 +124,7 @@ calibrating. To specify axis-specific offsets, use <code>offset_x</code>,
 
 <dt id="arg-slope-slope-x-slope-y-slope-z">slope, slope_x, slope_y, slope_z<a class="anchor" aria-label="anchor" href="#arg-slope-slope-x-slope-y-slope-z"></a></dt>
 <dd><p>Custom slope to use when
-calibrating. To specify axis-specific slope, use <code>slope_x</code>,
+calibrating. To specify axis-specific slopes, use <code>slope_x</code>,
 <code>slope_y</code>, and/or <code>slope_z</code>.</p>
 <p>Required if no <code>manufacturer</code> is specified.</p></dd>
 
@@ -144,7 +144,7 @@ manufacturers or generations.</p></dd>
 
 
 <dt id="arg-df">df<a class="anchor" aria-label="anchor" href="#arg-df"></a></dt>
-<dd><p>data.frame containing columns with names corresponding to the
+<dd><p>data frame containing columns with names corresponding to the
 available arguments in <code>acc_calibration()</code>. Each row produces a single
 calibration.</p></dd>
 
@@ -172,13 +172,12 @@ default calibration parameters.</p>
 <p>If no manufacturer is provided, then both <code>offset_*</code> and <code>slope_*</code> must be
 provided for at least one axis.</p>
 <p>If calibration parameters are provided for some axes and not others
-(e.g. <code>offset_x = 2048</code> and <code>slope_x = 0.001</code>), then only those axes will
+(e.g., <code>offset_x = 2048</code> and <code>slope_x = 0.001</code>), then only those axes will
 be transformed by <code><a href="transform_imu.html">transform_imu()</a></code>. Values for other axes will be converted
 to <code>NA</code>.</p>
-<p>If both <code>manufacturer</code> and a custom <code>offset</code> or <code>slope</code>, and/or <code>orientation</code>
-are provided, then
-the value of the custom parameters will override the manufacturer defaults
-for that calibration entry.</p>
+<p>If <code>manufacturer</code> is provided along with a custom <code>offset</code>, <code>slope</code>, and/or
+<code>orientation</code>, the custom values override the manufacturer defaults for
+that calibration entry.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -188,12 +187,12 @@ in an <code>acc</code> vector.</p></div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Calibration for ornitela tags:</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Calibration for Ornitela tags:</span></span></span>
 <span class="r-in"><span><span class="fu">acc_calibration</span><span class="op">(</span>manufacturer <span class="op">=</span> <span class="st">"ornitela"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;acc_calibration[1]&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] {offset=[0] slope=[0.001]}</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># E-obs tag defaults vary by tag_id and sensitivity (default `"low"`)</span></span></span>
+<span class="r-in"><span><span class="co"># e-obs tag defaults vary by tag_id and sensitivity (default `"low"`)</span></span></span>
 <span class="r-in"><span><span class="fu">acc_calibration</span><span class="op">(</span>manufacturer <span class="op">=</span> <span class="st">"eobs"</span>, tag_id <span class="op">=</span> <span class="fl">1000</span>, sensitivity <span class="op">=</span> <span class="st">"high"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;acc_calibration[1]&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] {offset=[2048] slope=[0.001] orientation=[1, -1, 1]}</span>
@@ -230,7 +229,7 @@ in an <code>acc</code> vector.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] (-39.21 39.19 -39.21) [m/s^2] (-39.23 39.2 -39.21) [m/s^2] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> # frequency: 20 [Hz]</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Convert a data.frame of calibration specs into a calibration vector</span></span></span>
+<span class="r-in"><span><span class="co"># Convert a data frame of calibration specs into a calibration vector</span></span></span>
 <span class="r-in"><span><span class="co"># (Useful for instance if specifications are stored as metadata alongside</span></span></span>
 <span class="r-in"><span><span class="co"># acc data in a move2)</span></span></span>
 <span class="r-in"><span><span class="va">cal</span> <span class="op">&lt;-</span> <span class="fu">as_acc_calibration</span><span class="op">(</span></span></span>

@@ -2,20 +2,20 @@
 
 These functions describe characteristics of the bursts in an IMU vector.
 
-- `n_axis()` — number of axes (columns) in each burst
+- `n_axis()`: Number of axes (columns) in each burst.
 
-- `n_samples()` — number of samples (rows) in each burst.
+- `n_samples()`: Number of samples (rows) in each burst.
 
-- `burst_dur()` — duration of each burst, in seconds.
+- `burst_dur()`: Duration of each burst, in seconds.
 
-- `burst_intervals()` — interval between each burst and its preceding
+- `burst_intervals()`: Interval between each burst and its preceding
   burst, in seconds.
 
-- `imu_units()` — units for each burst's data values
+- `imu_units()`: Units for each burst's data values.
 
-- `is_uniform()` — logical indicating whether every burst in a vector
+- `is_uniform()`: Logical indicating whether every burst in a vector
   shares a consistent structure (axes, frequency, sample count, and
-  units)
+  units).
 
 ## Usage
 
@@ -42,8 +42,8 @@ is_uniform(x)
 - ids:
 
   For `burst_intervals()`, an optional sorted vector the same length as
-  `x` giving the group (e.g. animal ID) of each burst. Intervals are not
-  measured across changes in `ids`.
+  `x` giving the group (e.g., animal ID) of each burst. Intervals are
+  not measured across changes in `ids`.
 
 - from:
 
@@ -55,13 +55,13 @@ is_uniform(x)
 ## Value
 
 `is_uniform()` returns a length-1 logical. All others return a vector of
-`length(x)`
+length `length(x)`.
 
 ## Details
 
 `burst_intervals()` measures intervals between consecutive bursts in
 vector order. Missing (`NA`) bursts are ignored when calculating
-intervals. Thus, element `i` is the interval in between the most recent
+intervals. Thus, element `i` is the interval between the most recent
 preceding non-NA burst and burst `i`.
 
 Only bursts flagged with [`is.na()`](https://rdrr.io/r/base/NA.html) are
@@ -71,7 +71,7 @@ frequency are also retained and will produce `NA` intervals when
 `from = "end"`, as the frequency is required to determine the burst end
 time.
 
-Pass `ids` to measure intervals within groups (e.g. per animal).
+Pass `ids` to measure intervals within groups (e.g., per animal).
 Intervals are not measured across group boundaries. Intervals are taken
 in vector order, so a vector mixing sources should be ordered by group.
 
@@ -87,15 +87,15 @@ x <- acc(
   start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC") + c(0, 60)
 )
 
-# Number of axes for which data was collected
+# Number of axes for which data were collected
 n_axis(x)
 #> [1] 3 2
 
-# Number of samples in the burst
+# Number of samples in each burst
 n_samples(x)
 #> [1] 30 20
 
-# Time duration of the burst
+# Time duration of each burst
 burst_dur(x)
 #> Units: [s]
 #> [1] 1.5000000 0.6666667
