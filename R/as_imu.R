@@ -339,9 +339,10 @@ as_imu_expanded <- function(
 
   colnames(m) <- names(colset)
 
-  # TODO: may want a safer way to handle units. Some columns will have units, others not
+  # `check_colset()` ensures all columns share the same units, but
+  # `as.matrix()` drops them, so reattach the shared units here.
   if (inherits(x[[colset[[1]]]], "units")) {
-    m <- m * units::as_units(units::deparse_unit(x[[colset[[1]]]]))
+    units(m) <- units(x[[colset[[1]]]])
   }
 
   # Group samples into bursts. `parse_bursts()` returns, per burst, both its row
