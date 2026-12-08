@@ -36,7 +36,7 @@ the following columns:
 argument's name or expression. Each lane is drawn as one
 row by \code{\link[=plot_sampling_effort]{plot_sampling_effort()}}.
 \item \code{id}: Grouping identifier, as a factor. Absent when \code{ids} is \code{NULL}.
-\item \code{time}: Bin start, in the timezone of the first lane.
+\item \code{time}: Bin start, in the time zone of the first input vector.
 \item \code{n}: Samples recorded in the bin.
 \item \code{rate}: Effective sampling rate, \code{n / bin_width}, in Hz.
 \item \code{effort}: \code{rate} as a fraction of the highest rate in the same lane,
@@ -47,7 +47,7 @@ The bin width in seconds is attached as the \code{"bin_width"} attribute.
 }
 \description{
 Summarize sensor sampling regimes for a set of \code{imu} or timestamp vectors by
-counting samples within fixed time bins. This produces the data that is
+counting samples within fixed time bins. This produces the data that are
 used by \code{\link[=plot_sampling_effort]{plot_sampling_effort()}}, exposed for custom plots.
 }
 \details{
@@ -60,9 +60,9 @@ of \code{bin_width} at or before the first sample.
 for every track.
 \item dividing each count by the bin width, giving an effective sampling rate
 in Hz.
-\item normalizing those rates within each lane, so that each lane's sampling
-effort values are relative to the maximum sampling effort in that lane,
-across all values of \code{ids}.
+\item normalizing those rates within each input vector, so that each sensor's
+sampling effort values are relative to the maximum sampling effort
+recorded in that vector, across all groups in \code{ids}.
 }
 }
 \examples{

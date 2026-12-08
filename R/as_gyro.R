@@ -29,7 +29,7 @@
 #'
 #' @examples
 #' # Example gyroscope data, with one sample per row
-#' g <- data.frame(
+#' d <- data.frame(
 #'   angular_velocity_x = c(1, 2, 3, 4),
 #'   angular_velocity_y = c(5, 6, 7, 8),
 #'   angular_velocity_z = c(9, 10, 11, 12),
@@ -38,17 +38,17 @@
 #' )
 #'
 #' # Samples are combined into a 10 Hz burst, placed at the row where it starts
-#' gyro <- as_gyro(g, timestamp = g$timestamp, track_id = g$id)
+#' g <- as_gyro(d, timestamp = d$timestamp, track_id = d$id)
 #'
 #' # Each burst holds a column of samples per recorded axis
-#' bursts(gyro)[[1]]
+#' bursts(g)[[1]]
 #'
 #' # Output is index-matched to the input so the result can be easily attached:
-#' g$gyro <- gyro
+#' d$gyro <- g
 #'
 #' # Samples can also be stored as space-delimited strings with associated
 #' # axis and frequency metadata:
-#' g_compact <- data.frame(
+#' d_compact <- data.frame(
 #'   gyro_axes = "XYZ",
 #'   gyro_freq = 10,
 #'   gyro_raw = c(
@@ -62,21 +62,21 @@
 #' # If column names are not automatically recognized, provide your own
 #' # column set:
 #' as_gyro(
-#'   g_compact,
+#'   d_compact,
 #'   colset = imu_colset(
 #'     bursts = "gyro_raw",
 #'     axes = "gyro_axes",
 #'     frequency = "gyro_freq"
 #'   ),
-#'   timestamp = g_compact$timestamp,
-#'   track_id = g_compact$id
+#'   timestamp = d_compact$timestamp,
+#'   track_id = d_compact$id
 #' )
 #'
 #' @examplesIf rlang::is_installed(c("move2", "sf"))
 #' # For a `move2`, timestamps and track IDs come from the object's metadata.
 #' # Build a sample move2 with empty geometries:
 #' g2 <- move2::mt_as_move2(
-#'   sf::st_sf(g, geometry = sf::st_sfc(rep(list(sf::st_point()), nrow(g)))),
+#'   sf::st_sf(d, geometry = sf::st_sfc(rep(list(sf::st_point()), nrow(d)))),
 #'   time_column = "timestamp",
 #'   track_id_column = "id"
 #' )

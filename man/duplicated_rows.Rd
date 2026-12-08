@@ -33,9 +33,9 @@ for the same sensor.
 To resolve duplicated rows, pass a specific set of IMU columns to the
 \code{colset} argument of \verb{as_*()} or remove the duplicated data.
 \itemize{
-\item \code{duplicated_acc_rows()} — checks acceleration column sets used by \code{\link[=as_acc]{as_acc()}}.
-\item \code{duplicated_mag_rows()} — checks magnetometer column sets used by \code{\link[=as_mag]{as_mag()}}.
-\item \code{duplicated_gyro_rows()} — checks gyroscope column sets used by \code{\link[=as_gyro]{as_gyro()}}.
+\item \code{duplicated_acc_rows()}: Checks acceleration column sets used by \code{\link[=as_acc]{as_acc()}}.
+\item \code{duplicated_mag_rows()}: Checks magnetometer column sets used by \code{\link[=as_mag]{as_mag()}}.
+\item \code{duplicated_gyro_rows()}: Checks gyroscope column sets used by \code{\link[=as_gyro]{as_gyro()}}.
 }
 }
 \seealso{

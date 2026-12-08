@@ -84,8 +84,8 @@ library(dplyr)
 You can create an `acc` vector from scratch by providing a list of burst
 matrices (containing the raw acceleration data) and the associated sampling
 frequency for those observations. Each burst can contain up to three recording
-axes: `X`, `Y`, and/or `Z`. Note that the frequency must be provided in
-frequency units (in this case, `"Hz"`). move2imu uses the
+axes: `X`, `Y`, and/or `Z`. The frequency should be provided in
+frequency units (otherwise `"Hz"` is assumed). move2imu uses the
 [units](https://r-quantities.github.io/units/) package to support unit
 manipulation.
 
@@ -322,9 +322,9 @@ plot_sampling_effort(
 )
 ```
 
-`plot_sampling_effort()` accepts both `imu` objects as well as timestamp
-vectors, so you can also plot other sensors based on their recorded timestamps
-(e.g. GPS coordinates):
+`plot_sampling_effort()` accepts both `imu` objects and timestamp vectors, so
+you can also plot other sensors based on their recorded timestamps (e.g., GPS
+fixes):
 
 ```{r, fig.height=6}
 # Mask out timestamps to get only those where a GPS location was recorded

@@ -72,7 +72,7 @@ need its own transformation.
 move2imu facilitates this transformation process with two functions:
 
 - `acc_calibration()` specifies the parameters for a set of transformation
-functions
+functions.
 - `transform_imu()` applies that specification to an `acc` vector,
 yielding a vector with proper physical units.
 
@@ -127,9 +127,10 @@ move2imu currently has built-in support for two tag manufacturers:
 These sample data were collected with e-obs tags.
 The default calibration suggested by e-obs differs by tag generation. Thus, 
 to build a calibration, we need to specify both the tag manufacturer and the
-tag ID, which identifies the tag generation. Based on the timestamps in these
-data, these tags are generation 1 (tag IDs up to 2241). For the purposes of
-demonstration, we'll suppose these were collected on low sensitivity:
+tag ID, which identifies the tag generation. The deployment dates in these
+data imply that these tags are generation 1 (tag IDs up to 2241). For the
+purposes of demonstration, we'll suppose these were collected on low
+sensitivity:
 
 ```{r single}
 cal <- acc_calibration(
@@ -275,7 +276,7 @@ acc_calibration(
 ```
 
 You can also specify individual arguments to override a manufacturer 
-default---for instance, if you have detailed information about some
+default—for instance, if you have detailed information about some
 calibration parameters but not others.
 
 This can also be useful to standardize different tags that have defined their 
@@ -313,7 +314,7 @@ parameters to an `acc_calibration` vector on a per-row basis
 with `as_acc_calibration()`.
 Any columns in the `data.frame` that
 correspond to the available arguments to `acc_calibration()` will be used
-to build calibration functions.
+to build an `acc_calibration` vector.
 
 For instance, for the following set of calibration specifications:
 
@@ -340,7 +341,7 @@ cal_table <- read.csv("calibration.csv")
 cal_table
 ```
 
-We can generate a vector of `acc_calibration` objects linked to their
+We can generate an `acc_calibration` vector with each element linked to its
 corresponding `tag_id` like so:
 
 ```{r}

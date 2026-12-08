@@ -77,7 +77,7 @@ adjacent bursts. Two adjacent bursts are merged if the end of the first
 burst coincides with the start of the second burst (within \code{interval_tol})
 and they have the same sampling frequency. This is useful for
 processing continuous data that have been stored in chunks
-split at regular intervals (i.e. in compact-format data). See
+split at regular intervals (i.e., in compact-format data). See
 \code{\link[=merge_imu]{merge_imu()}}.}
 
 \item{drop}{Logical indicating whether empty bursts should
@@ -112,7 +112,7 @@ Data are extracted from the object's \code{\link[=active_gyro_colsets]{active_gy
 \details{
 By default (\code{drop = FALSE}), the output vector will be the same length
 as the input. This facilitates the use of an IMU burst vector as a column
-in a data.frame. For expanded data formats, multiple rows of input data will
+in a data frame. For expanded data formats, multiple rows of input data will
 be represented in a single row in the output (corresponding to the start
 timestamp of the burst).
 \subsection{Input requirements}{
@@ -136,7 +136,7 @@ contains any non-numeric data values.
 \item The values in a compact-format burst string are separated by something
 other than single spaces.
 \item A compact-format burst has no recorded axes or incorrectly recorded axes
-(that is, not some combination of \code{"X"}, \code{"Y"} or \code{"Z"}).
+(that is, not some combination of \code{"X"}, \code{"Y"}, or \code{"Z"}).
 \item The number of values in a compact-format burst is not a multiple of the
 number of axes recorded for that burst.
 \item The compact-format frequency column contains invalid (e.g., negative)
@@ -175,14 +175,14 @@ In general, \code{interval_tol} should be set at least to the precision of your
 timestamps to correctly absorb artifacts that result from timestamp rounding.
 For instance, for data reported at the millisecond level, \code{interval_tol}
 should be set to \code{0.001}. If your data contain additional timestamp jitter
-(see below), then raise the \code{interval_tol} further to account for it.
+(see below), then raise \code{interval_tol} further to account for it.
 
 Sometimes individual timestamps come earlier or later than expected. This
 perturbs both the preceding and the subsequent timestamps. For
 instance, at 20 Hz (intervals of 50 ms), a sample recorded 2 ms late gives
 adjacent intervals of 52 ms and 48 ms. To avoid splitting a burst at this
 timestamp, the provided \code{interval_tol} must cover the difference between the
-two (i.e. \code{0.004}). Note that this is twice the actual error in the timestamp
+two (i.e., \code{0.004}). Note that this is twice the actual error in the timestamp
 itself. When \code{interval_tol} is too low, the burst is split at the late
 timestamp, often leaving that sample in a single-sample "burst" of its own.
 
@@ -216,7 +216,7 @@ drift in the timestamps themselves.
 
 \subsection{Single-sample bursts}{
 
-A sample that can't be grouped with a neighbouring sample is returned on its
+A sample that can't be grouped with a neighboring sample is returned on its
 own, with \code{NA} frequency. These samples cannot later be merged with
 \code{\link[=merge_imu]{merge_imu()}}. If they should belong to a burst, increase \code{interval_tol}.
 Samples in runs whose frequency falls below \code{min_freq} (0.5 Hz by default)
@@ -228,7 +228,7 @@ are also returned individually. If you expect slower bursts, lower
 }
 \examples{
 # Example gyroscope data, with one sample per row
-g <- data.frame(
+d <- data.frame(
   angular_velocity_x = c(1, 2, 3, 4),
   angular_velocity_y = c(5, 6, 7, 8),
   angular_velocity_z = c(9, 10, 11, 12),
@@ -237,17 +237,17 @@ g <- data.frame(
 )
 
 # Samples are combined into a 10 Hz burst, placed at the row where it starts
-gyro <- as_gyro(g, timestamp = g$timestamp, track_id = g$id)
+g <- as_gyro(d, timestamp = d$timestamp, track_id = d$id)
 
 # Each burst holds a column of samples per recorded axis
-bursts(gyro)[[1]]
+bursts(g)[[1]]
 
 # Output is index-matched to the input so the result can be easily attached:
-g$gyro <- gyro
+d$gyro <- g
 
 # Samples can also be stored as space-delimited strings with associated
 # axis and frequency metadata:
-g_compact <- data.frame(
+d_compact <- data.frame(
   gyro_axes = "XYZ",
   gyro_freq = 10,
   gyro_raw = c(
@@ -261,21 +261,21 @@ g_compact <- data.frame(
 # If column names are not automatically recognized, provide your own
 # column set:
 as_gyro(
-  g_compact,
+  d_compact,
   colset = imu_colset(
     bursts = "gyro_raw",
     axes = "gyro_axes",
     frequency = "gyro_freq"
   ),
-  timestamp = g_compact$timestamp,
-  track_id = g_compact$id
+  timestamp = d_compact$timestamp,
+  track_id = d_compact$id
 )
 
 \dontshow{if (rlang::is_installed(c("move2", "sf"))) withAutoprint(\{ # examplesIf}
 # For a `move2`, timestamps and track IDs come from the object's metadata.
 # Build a sample move2 with empty geometries:
 g2 <- move2::mt_as_move2(
-  sf::st_sf(g, geometry = sf::st_sfc(rep(list(sf::st_point()), nrow(g)))),
+  sf::st_sf(d, geometry = sf::st_sfc(rep(list(sf::st_point()), nrow(d)))),
   time_column = "timestamp",
   track_id_column = "id"
 )

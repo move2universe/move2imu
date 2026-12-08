@@ -9,7 +9,7 @@
 #' @details
 #' The intervals shown are the gaps between consecutive bursts (end of one to
 #' the start of the next), computed in vector order (see [burst_intervals()]).
-#' If bursts come from different sources (e.g. different tags), there may be
+#' If bursts come from different sources (e.g., different tags), there may be
 #' noticeable interval artifacts between some bursts where sources change.
 #'
 #' Note that the sample-value quantiles consider all axes and units
@@ -18,7 +18,7 @@
 #' @param object An `imu` object.
 #' @param ... Ignored.
 #'
-#' @returns An `imu_summary` object
+#' @returns An `imu_summary` object.
 #'
 #' @name imu_summary
 #' @examples
@@ -43,7 +43,7 @@ summary.imu <- function(object, ...) {
 
   br <- bursts(x)
 
-  # Axis combos (e.g. "XYZ", "XY")
+  # Axis combos (e.g., "XYZ", "XY")
   axis_combos <- vapply(br, function(b) paste(colnames(b), collapse = ""), "")
   out$axes <- sort(table(axis_combos), decreasing = TRUE)
 

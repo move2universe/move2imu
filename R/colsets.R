@@ -122,9 +122,9 @@ print.imu_colset <- function(x, ...) {
 #' functions show the recognized columns for each sensor that can be extracted
 #' from a `move2` or `data.frame` by default.
 #'
-#' - `movebank_acc_colsets()` — standard column sets for [as_acc()].
-#' - `movebank_mag_colsets()` — standard column sets for [as_mag()].
-#' - `movebank_gyro_colsets()` — standard column sets for [as_gyro()].
+#' - `movebank_acc_colsets()`: Standard column sets for [as_acc()].
+#' - `movebank_mag_colsets()`: Standard column sets for [as_mag()].
+#' - `movebank_gyro_colsets()`: Standard column sets for [as_gyro()].
 #'
 #' To extract IMU data from columns whose names don't correspond to
 #' Movebank's conventions, provide a custom set of IMU columns with
@@ -145,15 +145,15 @@ print.imu_colset <- function(x, ...) {
 #' ## Alternate column name separators
 #'
 #' Some column names may differ depending on how the data were downloaded.
-#' The Movebank API (e.g. `move2::movebank_download_study()`) provides columns
-#' with `_` separators, while manually downloaded data uses `:` and `-`
+#' The Movebank API (e.g., `move2::movebank_download_study()`) provides columns
+#' with `_` separators, while manually downloaded data use `:` and `-`
 #' separators and occasionally includes additional prefixes. For full
 #' compatibility, the `active_*_colsets()` functions recognize these alternate
 #' spellings as additional column sets even though `movebank_*_colsets()` lists
 #' only the standard API names.
 #'
 #' For future compatibility, consider converting data with
-#' the manually-downloaded column names to use `_` separators. To use
+#' the manually downloaded column names to use `_` separators. To use
 #' a custom column set, provide the names explicitly with
 #' [imu_colset()].
 #'
@@ -203,7 +203,7 @@ movebank_gyro_colsets <- function() {
   )
 }
 
-# Generate alternately-spelled colset names, since manually-downloaded data from
+# Generate alternately spelled colset names, since manually downloaded data from
 # Movebank has different column names. These columns are also supported by
 # active_*_colsets(), though not exposed officially through movebank_*_colsets()
 #
@@ -233,9 +233,9 @@ movebank_alt_colsets <- function(config) {
 #' independently, but a single source may contain multiple active column sets
 #' for one IMU sensor.
 #'
-#' - `active_acc_colsets()` — column sets used by [as_acc()].
-#' - `active_mag_colsets()` — column sets used by [as_mag()].
-#' - `active_gyro_colsets()` — column sets used by [as_gyro()].
+#' - `active_acc_colsets()`: Column sets used by [as_acc()].
+#' - `active_mag_colsets()`: Column sets used by [as_mag()].
+#' - `active_gyro_colsets()`: Column sets used by [as_gyro()].
 #'
 #' A column set is considered active when it contains IMU data values. These
 #' functions do not evaluate whether the values themselves are valid. `as_*()`
@@ -310,7 +310,7 @@ active_colsets_ <- function(x, sensor, call = rlang::caller_env()) {
     gyro = movebank_gyro_colsets()
   )
 
-  # Ensure that manually-downloaded column spellings (with `:`/`-`) are
+  # Ensure that manually downloaded column spellings (with `:`/`-`) are
   # recognized as valid "alternate" spellings. These are treated as separate
   # colsets alongside the ones officially supported via movebank_*_colsets()
   config <- c(config, movebank_alt_colsets(config))
@@ -337,9 +337,9 @@ active_colsets_ <- function(x, sensor, call = rlang::caller_env()) {
 #' To resolve duplicated rows, pass a specific set of IMU columns to the
 #' `colset` argument of `as_*()` or remove the duplicated data.
 #'
-#' - `duplicated_acc_rows()` — checks acceleration column sets used by [as_acc()].
-#' - `duplicated_mag_rows()` — checks magnetometer column sets used by [as_mag()].
-#' - `duplicated_gyro_rows()` — checks gyroscope column sets used by [as_gyro()].
+#' - `duplicated_acc_rows()`: Checks acceleration column sets used by [as_acc()].
+#' - `duplicated_mag_rows()`: Checks magnetometer column sets used by [as_mag()].
+#' - `duplicated_gyro_rows()`: Checks gyroscope column sets used by [as_gyro()].
 #'
 #' @param x A `move2` or `data.frame`.
 #' @param colsets A list of `imu_colset` objects to check for overlap. Defaults
@@ -404,7 +404,7 @@ duplicated_imu_rows <- function(x, colsets = NULL) {
 #
 # The format ("expanded"/"compact") is stored in the `imu_colset_<type>`
 # subclass. This enables S3 dispatch for behavior that differs across compact
-# and expanded colsets (e.g. compact requires all cols, expanded allows a
+# and expanded colsets (e.g., compact requires all cols, expanded allows a
 # subset). Use `colset_type()` to recover the format as a string.
 new_imu_colset <- function(cols, type) {
   type <- rlang::arg_match(type, c("expanded", "compact"))
@@ -592,7 +592,7 @@ colset_active.imu_colset_expanded <- function(colset, x) {
 # reinstating the `mag:` prefix for magnetometer columns. This is the inverse
 # of `to_download_names()` from move2, restricted to the IMU columns we support.
 #
-# This allows us to detect and parse manually-downloaded IMU cols alongside
+# This allows us to detect and parse manually downloaded IMU cols alongside
 # the standard Movebank API column names.
 to_alt_names <- function(x) {
   x <- gsub("_", "-", x, fixed = TRUE)
@@ -600,7 +600,7 @@ to_alt_names <- function(x) {
   sub("^magnetic-", "mag:magnetic-", x)
 }
 
-# Convert a supported colset to its alternately-named format
+# Convert a supported colset to its alternately named format
 to_alt_colset <- function(colset) {
   new_imu_colset(
     rlang::set_names(to_alt_names(unclass(colset)), names(colset)),

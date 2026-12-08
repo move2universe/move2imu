@@ -6,7 +6,7 @@
 #'
 #'   - Use `acc_calibration()` to specify calibration parameters manually.
 #'     Arguments are vectorized and matched by index.
-#'   - Use `as_acc_calibration()` to convert a data.frame containing row-wise
+#'   - Use `as_acc_calibration()` to convert a data frame containing row-wise
 #'     burst calibration parameters to an `acc_calibration` object.
 #'
 #' This allows you to provide burst-specific calibration parameters to
@@ -35,14 +35,13 @@
 #' provided for at least one axis.
 #'
 #' If calibration parameters are provided for some axes and not others
-#' (e.g. `offset_x = 2048` and `slope_x = 0.001`), then only those axes will
+#' (e.g., `offset_x = 2048` and `slope_x = 0.001`), then only those axes will
 #' be transformed by [transform_imu()]. Values for other axes will be converted
 #' to `NA`.
 #'
-#' If both `manufacturer` and a custom `offset` or `slope`, and/or `orientation`
-#' are provided, then
-#' the value of the custom parameters will override the manufacturer defaults
-#' for that calibration entry.
+#' If `manufacturer` is provided along with a custom `offset`, `slope`, and/or
+#' `orientation`, the custom values override the manufacturer defaults for
+#' that calibration entry.
 #'
 #' @param manufacturer Manufacturer of the tag. Currently, `"eobs"` and
 #'   `"ornitela"` are supported. For other manufacturers, leave `NULL` and
@@ -57,7 +56,7 @@
 #'
 #'   Required if no `manufacturer` is specified.
 #' @param slope,slope_x,slope_y,slope_z Custom slope to use when
-#'   calibrating. To specify axis-specific slope, use `slope_x`,
+#'   calibrating. To specify axis-specific slopes, use `slope_x`,
 #'   `slope_y`, and/or `slope_z`.
 #'
 #'   Required if no `manufacturer` is specified.
@@ -78,10 +77,10 @@
 #'   in an `acc` vector.
 #'
 #' @examples
-#' # Calibration for ornitela tags:
+#' # Calibration for Ornitela tags:
 #' acc_calibration(manufacturer = "ornitela")
 #'
-#' # E-obs tag defaults vary by tag_id and sensitivity (default `"low"`)
+#' # e-obs tag defaults vary by tag_id and sensitivity (default `"low"`)
 #' acc_calibration(manufacturer = "eobs", tag_id = 1000, sensitivity = "high")
 #' acc_calibration(manufacturer = "eobs", tag_id = 4000)
 #'
@@ -106,7 +105,7 @@
 #' # Apply calibration with transform_imu()
 #' transform_imu(acc_example(), cal)
 #'
-#' # Convert a data.frame of calibration specs into a calibration vector
+#' # Convert a data frame of calibration specs into a calibration vector
 #' # (Useful for instance if specifications are stored as metadata alongside
 #' # acc data in a move2)
 #' cal <- as_acc_calibration(
@@ -157,7 +156,7 @@ acc_calibration <- function(
   build_calibrations(args)
 }
 
-#' @param df data.frame containing columns with names corresponding to the
+#' @param df data frame containing columns with names corresponding to the
 #'   available arguments in `acc_calibration()`. Each row produces a single
 #'   calibration.
 #'
@@ -380,15 +379,15 @@ new_acc_calibration <- function(
 
 #' Default e-obs tag configuration table
 #'
-#' Returns a data.frame of known e-obs tag generations with their tag ID
+#' Returns a data frame of known e-obs tag generations with their tag ID
 #' ranges and default calibration parameters.
 #'
-#' @return A data.frame with columns `tag_gen`, `min_tag_id`, `max_tag_id`,
+#' @return A data frame with columns `tag_gen`, `min_tag_id`, `max_tag_id`,
 #'   `sensitivity`, `orientation_x`, `orientation_y`, `orientation_z`,
 #'   `offset`, and `slope`.
 #'
 #' @seealso [acc_calibration()] to set up tag-specific calibration specifications
-#'   and [transform_imu()] to apply them to eobs acceleration values.
+#'   and [transform_imu()] to apply them to e-obs acceleration values.
 #'
 #' @export
 #'
@@ -418,7 +417,7 @@ eobs_default_specs <- function() {
 #' @param sensitivity Accelerometer sensitivity setting(s): `"low"` (default)
 #'   or `"high"`. Recycled to match the length of `tag_id`.
 #'
-#' @return A data.frame with columns `tag_id`, `offset`, `slope`,
+#' @return A data frame with columns `tag_id`, `offset`, `slope`,
 #'   `orientation_x`, `orientation_y`, and `orientation_z`, one row per input
 #'   tag ID.
 #' @noRd
@@ -509,7 +508,7 @@ eobs_specs <- function(tag_id, sensitivity = "low") {
 #' Returns the default offset, slope, and per-axis orientation parameters for
 #' Ornitela tags.
 #'
-#' @return A data.frame with columns `offset`, `slope`, `orientation_x`,
+#' @return A data frame with columns `offset`, `slope`, `orientation_x`,
 #'   `orientation_y`, and `orientation_z`.
 #' @noRd
 ornitela_specs <- function() {

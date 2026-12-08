@@ -44,7 +44,7 @@ calibrating. To specify axis-specific offsets, use \code{offset_x},
 Required if no \code{manufacturer} is specified.}
 
 \item{slope, slope_x, slope_y, slope_z}{Custom slope to use when
-calibrating. To specify axis-specific slope, use \code{slope_x},
+calibrating. To specify axis-specific slopes, use \code{slope_x},
 \code{slope_y}, and/or \code{slope_z}.
 
 Required if no \code{manufacturer} is specified.}
@@ -60,7 +60,7 @@ manufacturers or generations.}
 \item{units}{Output units. Either \code{"m/s^2"} (default) or
 \code{"standard_free_fall"}.}
 
-\item{df}{data.frame containing columns with names corresponding to the
+\item{df}{data frame containing columns with names corresponding to the
 available arguments in \code{acc_calibration()}. Each row produces a single
 calibration.}
 }
@@ -73,7 +73,7 @@ parameters to be applied by \code{\link[=transform_imu]{transform_imu()}}.
 \itemize{
 \item Use \code{acc_calibration()} to specify calibration parameters manually.
 Arguments are vectorized and matched by index.
-\item Use \code{as_acc_calibration()} to convert a data.frame containing row-wise
+\item Use \code{as_acc_calibration()} to convert a data frame containing row-wise
 burst calibration parameters to an \code{acc_calibration} object.
 }
 
@@ -103,20 +103,19 @@ If no manufacturer is provided, then both \verb{offset_*} and \verb{slope_*} mus
 provided for at least one axis.
 
 If calibration parameters are provided for some axes and not others
-(e.g. \code{offset_x = 2048} and \code{slope_x = 0.001}), then only those axes will
+(e.g., \code{offset_x = 2048} and \code{slope_x = 0.001}), then only those axes will
 be transformed by \code{\link[=transform_imu]{transform_imu()}}. Values for other axes will be converted
 to \code{NA}.
 
-If both \code{manufacturer} and a custom \code{offset} or \code{slope}, and/or \code{orientation}
-are provided, then
-the value of the custom parameters will override the manufacturer defaults
-for that calibration entry.
+If \code{manufacturer} is provided along with a custom \code{offset}, \code{slope}, and/or
+\code{orientation}, the custom values override the manufacturer defaults for
+that calibration entry.
 }
 \examples{
-# Calibration for ornitela tags:
+# Calibration for Ornitela tags:
 acc_calibration(manufacturer = "ornitela")
 
-# E-obs tag defaults vary by tag_id and sensitivity (default `"low"`)
+# e-obs tag defaults vary by tag_id and sensitivity (default `"low"`)
 acc_calibration(manufacturer = "eobs", tag_id = 1000, sensitivity = "high")
 acc_calibration(manufacturer = "eobs", tag_id = 4000)
 
@@ -141,7 +140,7 @@ cal <- acc_calibration(
 # Apply calibration with transform_imu()
 transform_imu(acc_example(), cal)
 
-# Convert a data.frame of calibration specs into a calibration vector
+# Convert a data frame of calibration specs into a calibration vector
 # (Useful for instance if specifications are stored as metadata alongside
 # acc data in a move2)
 cal <- as_acc_calibration(

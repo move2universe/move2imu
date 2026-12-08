@@ -21,8 +21,8 @@ specifying the columns to check for IMU data. By default, all active
 colsets detected in \code{x} are considered (see \code{\link[=active_acc_colsets]{active_acc_colsets()}}).}
 }
 \value{
-A logical vector the same length as \code{nrow(x)}. \code{TRUE} values
-indicate rows where IMU data is present under at least one active colset.
+A logical vector of length \code{nrow(x)}. \code{TRUE} values indicate rows
+where IMU data are present under at least one active colset.
 }
 \description{
 These functions return a logical vector flagging the rows of an input
@@ -33,11 +33,11 @@ These are the rows that will be used to build IMU bursts when calling
 \details{
 If \code{x} has data in more than one active IMU column set, \verb{*_sample_rows()}
 will return \code{TRUE}. However, these rows cannot be parsed by \code{\link[=as_acc]{as_acc()}},
-\code{\link[=as_mag]{as_mag()}}, etc. as they contain duplicated IMU data. To ensure that
-\verb{*_sample_rows()} only considers certain column sets, use the \code{colset}
+\code{\link[=as_mag]{as_mag()}}, or \code{\link[=as_gyro]{as_gyro()}}, as they contain duplicated IMU data. To ensure
+that \verb{*_sample_rows()} only considers certain column sets, use the \code{colset}
 argument.
 
-If no active colset is detected (e.g. data with only GPS records),
+If no active colset is detected (e.g., data with only GPS records),
 \verb{*_sample_rows()} returns \code{FALSE} for all rows.
 
 For expanded-format data (where multiple rows compose a single burst)

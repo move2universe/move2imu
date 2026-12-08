@@ -45,7 +45,7 @@ x <- split_imu(a, units::set_units(1, "s"))
 x
 
 # By default, `split_imu()` returns a list of the same length as `x`, which
-# is useful when data are stored in a data.frame (see below). To instead get
+# is useful when data are stored in a data frame (see below). To instead get
 # a single vector of all the split pieces, use `flatten = TRUE`:
 flat <- split_imu(a, units::set_units(1, "s"), flatten = TRUE)
 flat

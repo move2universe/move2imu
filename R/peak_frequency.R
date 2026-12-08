@@ -11,7 +11,7 @@
 #'   but two peaks can only be told apart if they are more than roughly
 #'   1 / (burst duration) apart.
 #'
-#' @returns a list with the same length as `x` with the peak frequency per axis
+#' @returns A list with the same length as `x` with the peak frequency per axis.
 #'
 #' @details
 #' The peak is found with a Fourier transform. By default, the grid spacing used
@@ -61,7 +61,7 @@ peak_frequency <- function(x, resolution = NA) {
 
   # A peak frequency is undefined without both a burst and a known sampling
   # frequency, so missing bursts and present bursts with an unknown frequency
-  # (e.g. single-sample bursts) both resolve to NA.
+  # (e.g., single-sample bursts) both resolve to NA.
   x_na <- is.na(x) | is.na(freqs(x))
 
   if (all(x_na)) {

@@ -26,11 +26,11 @@ Return the values contained in the currently designated column storing
 data for the indicated sensor.
 
 To set a column that contains data from a given sensor, use the corresponding
-setting function. For instance, \code{\link[=mt_set_acc_column]{mt_set_acc_column()}}.
+setting function (e.g., \code{\link[=mt_set_acc_column]{mt_set_acc_column()}}).
 }
 \details{
 The data contained in the designated IMU column for the given sensor must
-be in the corresponding class. For instance, the \code{acc_column} set by
+be of the corresponding class. For instance, the \code{acc_column} set by
 \code{\link[=mt_set_acc_column]{mt_set_acc_column()}} must contain an \code{acc} vector. \code{mt_acc()} validates
 the data class before returning.
 

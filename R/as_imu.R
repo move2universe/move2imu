@@ -490,7 +490,7 @@ which_imu_vals <- function(x, colset) {
 #' to `freq_changes()` for details on our approach.
 #'
 #' @inheritParams as_acc
-#' @param x data.frame with expanded-format IMU data
+#' @param x data frame with expanded-format IMU data
 #' @param timestamp Timestamp of each row of `x`, as a `POSIXct` vector.
 #' @param track_id Track identifier of each row of `x`, as a `character` vector.
 #'

@@ -45,7 +45,7 @@
 #' ## Choosing a window
 #'
 #' The running mean separates the static from the dynamic component by
-#' averaging over complete movement cycles (e.g. wingbeats or strides): within
+#' averaging over complete movement cycles (e.g., wingbeats or strides): within
 #' a full cycle, the dynamic component averages to approximately zero, leaving
 #' the slowly varying static component. The window therefore defines what
 #' counts as "movement" (anything faster than the window) and what counts as
@@ -66,14 +66,14 @@
 #' component, so the effective window is each burst's duration. This can be
 #' useful for short bursts, where a running mean would leave few or no
 #' samples, but is unlikely to be useful for long recordings of
-#' continuously-sampled data.
+#' continuously sampled data.
 #'
 #' Note that this means that bursts that differ in duration will have DBA
 #' calculated with different window sizes, impacting comparability. Further,
-#' bursts less than a second or two may be too
-#' short to reliably separate posture from movement. This method can also
-#' count posture changes as movement for long bursts, in which case a
-#' numeric window should be provided.
+#' bursts shorter than a second or two may not be long enough to reliably
+#' separate posture from movement. This method can also count posture changes
+#' as movement for long bursts, in which case a numeric window should be
+#' provided.
 #'
 #' ## Applying the smoothing window
 #'
@@ -115,7 +115,7 @@
 #'   acc_calibration("eobs", 1000, units = "standard_free_fall")
 #' )
 #'
-#' # Static component estimated with a 3 second running mean
+#' # Static component estimated with a 3-second running mean
 #' vedba(a, smoothing_window = units::set_units(3, "s"))
 #'
 #' # Bare numbers are interpreted as seconds
@@ -152,7 +152,7 @@ odba <- function(x, smoothing_window) {
 #' @inherit dba details
 #'
 #' @returns An `acc` vector with the same length and burst structure as `x`:
-#'   each burst keeps its sample count, start time and units. Samples without
+#'   each burst keeps its sample count, start time, and units. Samples without
 #'   a static estimate (see details) are `NA`.
 #'
 #' @inherit dba references
@@ -179,7 +179,7 @@ odba <- function(x, smoothing_window) {
 #'
 #' a <- set_imu_units(a, "standard_free_fall")
 #'
-#' # The dynamic acc component with a 1 second smoothing window
+#' # The dynamic acc component with a 1-second smoothing window
 #' d_acc <- dynamic_acc(a, smoothing_window = 1)
 #' d_acc
 #'
@@ -195,7 +195,7 @@ odba <- function(x, smoothing_window) {
 #'   plot_imu_trace(s_acc)
 #' }
 #'
-#' # Split the dynamic component into 10 second intervals and calculate VeDBA
+#' # Split the dynamic component into 10-second intervals and calculate VeDBA
 #' # for each one. (vedba() would decompose the signal again, so we apply the
 #' # VeDBA formula directly.)
 #' d_split <- split_imu(d_acc, units::set_units(10, "s"), flatten = TRUE)
@@ -244,7 +244,7 @@ dba_ <- function(x, smoothing_window, .norm, call = rlang::caller_env()) {
 
       dba <- mean(.norm(b), na.rm = TRUE)
 
-      # If DBA can't be calculated (e.g. bursts too short for the window, or
+      # If DBA can't be calculated (e.g., bursts too short for the window, or
       # missing values), we get NaN. Convert to NA for consistency.
       if (is.nan(dba)) NA_real_ else dba
     }
@@ -429,7 +429,7 @@ window_to_sec <- function(window, call = rlang::caller_env()) {
 # frequency (in Hz), so that the window can be centered on each sample. An
 # exact even number of samples is rounded up. The product is rounded first so
 # that floating point noise just below an even number doesn't change the
-# result (e.g. 0.58 * 100 = 57.9999... would otherwise give 57
+# result (e.g., 0.58 * 100 = 57.9999... would otherwise give 57
 # samples instead of 59).
 samples_in_window <- function(window, freq) {
   2L * as.integer(floor(round(window * freq, 6) / 2)) + 1L

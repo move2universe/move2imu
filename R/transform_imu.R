@@ -14,13 +14,13 @@
 #'   Currently, only [acc_calibration()] is supported.
 #'
 #' @details
-#' An `acc_calibration` object may contain missing (`NA`) elements (e.g. if
+#' An `acc_calibration` object may contain missing (`NA`) elements (e.g., if
 #' produced by [as_acc_calibration()]). `transform_imu()` returns `NA` in such
 #' cases and emits a warning if any bursts are lost because of missing
 #' calibration specifications.
 #'
 #' If an `acc_calibration` only has calibration parameters for certain
-#' axes (e.g. `offset_x = 2048` and `slope_x = 0.001`), then only those axes
+#' axes (e.g., `offset_x = 2048` and `slope_x = 0.001`), then only those axes
 #' will be transformed by [transform_imu()]. Values for other axes will be
 #' converted to `NA`. The dimension of the input burst matrices therefore
 #' remains the same.
@@ -173,7 +173,7 @@ transform_imu <- function(x, calibration) {
 # bursts in an imu object.
 #
 # `calibration` is a length-1 calibration record. The returned function takes a
-# numeric matrix of raw values with axis columns (e.g. "X", "Y", "Z").
+# numeric matrix of raw values with axis columns (e.g., "X", "Y", "Z").
 burst_transformer <- function(calibration, ...) {
   UseMethod("burst_transformer")
 }

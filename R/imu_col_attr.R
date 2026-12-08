@@ -12,11 +12,11 @@
 #'   sensor.
 #'
 #' @details
-#' These functions behave similarly to move2's native helpers (e.g.
+#' These functions behave similarly to move2's native helpers (e.g.,
 #' [move2::mt_time_column()]). They work by storing a character attribute
 #' in the input `move2` object naming the relevant column of IMU data.
 #'
-#' Save your data to RDS (e.g. with `saveRDS()`) so the attributes are kept
+#' Save your data to RDS (e.g., with `saveRDS()`) so the attributes are kept
 #' when data are loaded again.
 #'
 #' @section Current limitations:
@@ -29,7 +29,7 @@
 #' behavior depends on how lower-level packages like sf and move2 handle these
 #' attributes, so many of these discrepancies may be resolved in the future.
 #'
-#' Further, renaming the column (e.g. with [dplyr::rename()]) does not update
+#' Further, renaming the column (e.g., with [dplyr::rename()]) does not update
 #' the attribute simultaneously, which can create a mismatch between the stored
 #' column name and the name of the column in the data themselves. Use
 #' `mt_set_*_column()` to update the column name accordingly.
@@ -38,10 +38,10 @@
 #'   by [as_acc()], [as_mag()], or [as_gyro()]).
 #' @param value A string giving the name of the column in `x` that contains
 #'   the extracted IMU data. The column must contain a vector of the
-#'   corresponding sensor type (e.g. `acc`).
+#'   corresponding sensor type (e.g., `acc`).
 #'
 #' @returns
-#' `mt_*_column()` returns a length-one character vector naming the designated
+#' `mt_*_column()` returns a length-1 character vector naming the designated
 #' column.
 #'
 #' `mt_set_*_column()` returns `x` with the corresponding attribute set to
@@ -107,11 +107,11 @@ mt_set_gyro_column <- function(x, value) {
 #' data for the indicated sensor.
 #'
 #' To set a column that contains data from a given sensor, use the corresponding
-#' setting function. For instance, [mt_set_acc_column()].
+#' setting function (e.g., [mt_set_acc_column()]).
 #'
 #' @details
 #' The data contained in the designated IMU column for the given sensor must
-#' be in the corresponding class. For instance, the `acc_column` set by
+#' be of the corresponding class. For instance, the `acc_column` set by
 #' [mt_set_acc_column()] must contain an `acc` vector. `mt_acc()` validates
 #' the data class before returning.
 #'

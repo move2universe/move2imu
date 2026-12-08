@@ -13,7 +13,7 @@
 \item{...}{Ignored.}
 }
 \value{
-An \code{imu_summary} object
+An \code{imu_summary} object.
 }
 \description{
 Provides a diagnostic overview of an IMU vector (\code{acc}, \code{mag}, or \code{gyro}).
@@ -24,7 +24,7 @@ burst lengths, inter-burst intervals, and sample values.
 \details{
 The intervals shown are the gaps between consecutive bursts (end of one to
 the start of the next), computed in vector order (see \code{\link[=burst_intervals]{burst_intervals()}}).
-If bursts come from different sources (e.g. different tags), there may be
+If bursts come from different sources (e.g., different tags), there may be
 noticeable interval artifacts between some bursts where sources change.
 
 Note that the sample-value quantiles consider all axes and units
