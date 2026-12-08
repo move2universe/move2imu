@@ -8,8 +8,6 @@
 [![R-CMD-check](https://github.com/move2universe/move2imu/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/move2universe/move2imu/actions/workflows/R-CMD-check.yaml)
 [![Codecov test
 coverage](https://codecov.io/gh/move2universe/move2imu/graph/badge.svg)](https://app.codecov.io/gh/move2universe/move2imu)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/move2imu)](https://CRAN.R-project.org/package=move2imu)
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
