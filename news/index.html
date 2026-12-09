@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">move2imu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,8 +40,24 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="move2imu-development-version">move2imu (development version)<a class="anchor" aria-label="anchor" href="#move2imu-development-version"></a></h2>
-<ul><li>Initial package development</li>
+<h2 class="pkg-version" data-toc-text="0.1.0" id="move2imu-010">move2imu 0.1.0<a class="anchor" aria-label="anchor" href="#move2imu-010"></a></h2>
+<p>Initial release, including:</p>
+<ul><li>
+<code>acc</code>, <code>mag</code>, and <code>gyro</code> vector classes, which store IMU burst matrices alongside their sampling frequency and start time metadata.</li>
+<li>Getters and setters for these classes (<code><a href="../reference/imu-fields.html">bursts()</a></code>, <code><a href="../reference/imu-fields.html">freqs()</a></code>, <code><a href="../reference/imu-fields.html">starts()</a></code>).</li>
+<li>
+<code><a href="../reference/as_acc.html">as_acc()</a></code>, <code><a href="../reference/as_mag.html">as_mag()</a></code>, and <code><a href="../reference/as_gyro.html">as_gyro()</a></code> extractors to convert IMU data in tabular format (including <code>move2</code> objects) to <code>acc</code>, <code>mag</code>, and <code>gyro</code> objects.</li>
+<li>Functions to identify and specify data structure in tabular objects (e.g., <code><a href="../reference/active_colsets.html">active_acc_colsets()</a></code>, <code><a href="../reference/imu_colset.html">imu_colset()</a></code>, <code><a href="../reference/sample_rows.html">acc_sample_rows()</a></code>).</li>
+<li>Exploratory data analysis tools for understanding properties of extracted IMU data (e.g., <code><a href="../reference/imu-properties.html">n_samples()</a></code>, <code><a href="../reference/imu-properties.html">burst_intervals()</a></code>, <code><a href="../reference/imu-properties.html">burst_dur()</a></code>).</li>
+<li>Plotting functions to visualize burst traces (<code><a href="../reference/plot_imu_trace.html">plot_imu_trace()</a></code>) and sampling schedules (<code><a href="../reference/plot_sampling_effort.html">plot_sampling_effort()</a></code>).</li>
+<li>
+<code><a href="../reference/split_imu.html">split_imu()</a></code> and <code><a href="../reference/merge_imu.html">merge_imu()</a></code> for manipulating burst properties.</li>
+<li>
+<code><a href="../reference/imu_samples.html">imu_samples()</a></code> to convert <code>acc</code>, <code>mag</code>, or <code>gyro</code> objects to a tabular format with one sample per row.</li>
+<li>General units handling with <code><a href="../reference/set_imu_units.html">set_imu_units()</a></code>.</li>
+<li>Basic conversion of raw acceleration values to physical units using <code><a href="../reference/acc_calibration.html">acc_calibration()</a></code> and <code><a href="../reference/transform_imu.html">transform_imu()</a></code>.</li>
+<li>
+<code><a href="../reference/dba.html">vedba()</a></code>, <code><a href="../reference/dba.html">odba()</a></code>, <code><a href="../reference/static_acc.html">static_acc()</a></code>, and <code><a href="../reference/static_acc.html">dynamic_acc()</a></code>, helpers to decompose acceleration and compute dynamic body acceleration metrics.</li>
 </ul></div>
   </main></div>
 

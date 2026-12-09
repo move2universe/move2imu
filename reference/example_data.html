@@ -79,7 +79,7 @@ Source: https://www.movebank.org/cms/webapp?gwt_fragment=page=studies,path=study
 
     <a class="navbar-brand me-2" href="../index.html">move2imu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -164,6 +164,101 @@ System (<a href="https://www.uva-bits.nl/" class="external-link">UvA-BiTS</a>).<
     <p><code>move2</code> object with GPS and acceleration data columns</p>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">albatrosses</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A <span style="color: #0000BB;">&lt;move2&gt;</span> with `track_id_column` <span style="color: #0000BB;">"individual_local_identifier"</span> and</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> `time_column` <span style="color: #0000BB;">"timestamp"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Containing 9 tracks lasting on average 59.3 mins in a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Simple feature collection with 54 features and 21 fields (with 45 geometries empty)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Geometry type: POINT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Dimension:     XY</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bounding box:  xmin: -89.67882 ymin: -9.06721 xmax: -78.67636 ymax: -1.025846</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Geodetic CRS:  WGS 84</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 54 × 22</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    sensor_type_id individual_local_identifier eobs_battery_voltage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span>        <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                                       <span style="color: #949494;">[mV]</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>            653 4266-84831108                               <span style="text-decoration: underline;">3</span>759</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>        2<span style="text-decoration: underline;">365</span>683 4266-84831108                                 <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>        2<span style="text-decoration: underline;">365</span>683 4266-84831108                                 <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>        2<span style="text-decoration: underline;">365</span>683 4266-84831108                                 <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>        2<span style="text-decoration: underline;">365</span>683 4266-84831108                                 <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>        2<span style="text-decoration: underline;">365</span>683 4266-84831108                                 <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>            653 4261-2228                                   <span style="text-decoration: underline;">3</span>720</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>        2<span style="text-decoration: underline;">365</span>683 4261-2228                                     <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>        2<span style="text-decoration: underline;">365</span>683 4261-2228                                     <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>        2<span style="text-decoration: underline;">365</span>683 4261-2228                                     <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 44 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 19 more variables: eobs_fix_battery_voltage [mV],</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   eobs_horizontal_accuracy_estimate [m], eobs_key_bin_checksum &lt;int64&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   eobs_speed_accuracy_estimate [m/s], eobs_start_timestamp &lt;dttm&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   eobs_status &lt;ord&gt;, eobs_temperature [°C], eobs_type_of_fix &lt;fct&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   eobs_used_time_to_get_fix [s], ground_speed [m/s], heading [°],</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   height_above_ellipsoid [m], timestamp &lt;dttm&gt;, visible &lt;lgl&gt;, …</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Track features:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 9 × 52</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   deployment_id  tag_id individual_id animal_life_stage attachment_type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span> <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>       9<span style="text-decoration: underline;">472</span>222 2<span style="text-decoration: underline;">911</span>134       2<span style="text-decoration: underline;">911</span>065 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>       9<span style="text-decoration: underline;">472</span>220 2<span style="text-decoration: underline;">911</span>111       2<span style="text-decoration: underline;">911</span>067 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">3</span>       9<span style="text-decoration: underline;">472</span>218 2<span style="text-decoration: underline;">911</span>109       2<span style="text-decoration: underline;">911</span>060 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">4</span>       9<span style="text-decoration: underline;">472</span>214 2<span style="text-decoration: underline;">911</span>130       2<span style="text-decoration: underline;">911</span>066 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">5</span>       9<span style="text-decoration: underline;">472</span>208 2<span style="text-decoration: underline;">911</span>108       2<span style="text-decoration: underline;">911</span>074 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">6</span>       2<span style="text-decoration: underline;">911</span>178 2<span style="text-decoration: underline;">911</span>132       2<span style="text-decoration: underline;">911</span>094 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">7</span>       2<span style="text-decoration: underline;">911</span>168 2<span style="text-decoration: underline;">911</span>129       2<span style="text-decoration: underline;">911</span>093 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">8</span>       2<span style="text-decoration: underline;">911</span>167 2<span style="text-decoration: underline;">911</span>127       2<span style="text-decoration: underline;">911</span>092 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">9</span>       2<span style="text-decoration: underline;">911</span>150 2<span style="text-decoration: underline;">911</span>126       2<span style="text-decoration: underline;">911</span>091 adult             tape           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 47 more variables: deployment_comments &lt;chr&gt;, deploy_on_timestamp &lt;dttm&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   duty_cycle &lt;chr&gt;, deployment_local_identifier &lt;fct&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   manipulation_type &lt;fct&gt;, study_site &lt;chr&gt;, tag_readout_method &lt;fct&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   sensor_type_ids &lt;chr&gt;, capture_location &lt;POINT [°]&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   deploy_on_location &lt;POINT [°]&gt;, deploy_off_location &lt;POINT [°]&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   individual_comments &lt;chr&gt;, individual_local_identifier &lt;fct&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   taxon_canonical_name &lt;fct&gt;, individual_number_of_deployments &lt;int&gt;, …</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">gulls</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> A <span style="color: #0000BB;">&lt;move2&gt;</span> with `track_id_column` <span style="color: #0000BB;">"individual_local_identifier"</span> and</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> `time_column` <span style="color: #0000BB;">"timestamp"</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Containing 1 track lasting 22.8 hours in a</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Simple feature collection with 1239 features and 24 fields (with 1180 geometries empty)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Geometry type: POINT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Dimension:     XY</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Bounding box:  xmin: -3.123133 ymin: 43.42745 xmax: -1.493399 ymax: 45.34697</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Geodetic CRS:  WGS 84</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,239 × 25</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    sensor_type_id individual_local_identifier barometric_pressure</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  <span style="color: #BCBCBC;">*</span>        <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>                                    <span style="color: #949494;">[mbar]</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span>            653 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span>        2<span style="text-decoration: underline;">365</span>683 5508292                                      <span style="color: #BB0000;">NA</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,229 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 22 more variables: external_temperature [°C], gps_dop [1],</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   gps_satellite_count [count], gps_time_to_fix [s], ground_speed [m/s],</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   heading [°], height_above_msl [m], import_marked_outlier &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   location_error_numerical [m], manually_marked_outlier &lt;lgl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   timestamp &lt;dttm&gt;, vertical_error_numerical [m], event_id &lt;int64&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   visible &lt;lgl&gt;, acceleration_raw_x &lt;dbl&gt;, acceleration_raw_y &lt;dbl&gt;, …</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Track features:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 61</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   deployment_id    tag_id individual_id alt_project_id animal_life_stage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;int64&gt;</span> <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>    <span style="text-decoration: underline;">1</span>790<span style="text-decoration: underline;">632</span>519 985<span style="text-decoration: underline;">147</span>368     985<span style="text-decoration: underline;">147</span>052 LBBG_ZEEBRUGGE adult            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 56 more variables: animal_mass [g], attachment_type &lt;fct&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   deployment_comments &lt;chr&gt;, deploy_off_timestamp &lt;dttm&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   deploy_on_timestamp &lt;dttm&gt;, deployment_end_type &lt;fct&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   deployment_local_identifier &lt;fct&gt;, location_accuracy_comments &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   manipulation_type &lt;fct&gt;, study_site &lt;chr&gt;, tag_firmware &lt;fct&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   tag_readout_method &lt;fct&gt;, sensor_type_ids &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   capture_location &lt;POINT [°]&gt;, deploy_on_location &lt;POINT [°]&gt;, …</span></span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

@@ -27,7 +27,7 @@ duplicated_gyro_rows(): Checks gyroscope column sets used by as_gyro().
 
     <a class="navbar-brand me-2" href="../index.html">move2imu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,6 +108,59 @@ tabular data source.</p>
 tabular data source.</p></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Data frame with overlapping acceleration records in two different colsets</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  timestamp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="st">"2024-01-01"</span>, tz <span class="op">=</span> <span class="st">"UTC"</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  acceleration_raw_x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="cn">NA</span>, <span class="fl">1</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  acceleration_raw_y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="cn">NA</span>, <span class="fl">2</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  acceleration_raw_z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="cn">NA</span>, <span class="fl">3</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  eobs_accelerations_raw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="st">"1 2 3"</span>, <span class="st">"1 2 3"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  eobs_acceleration_axes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="st">"XYZ"</span>, <span class="st">"XYZ"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  eobs_acceleration_sampling_frequency_per_axis <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">10</span>, <span class="fl">10</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">active_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="active_colsets.html">active_acc_colsets</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">active_cols</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $eobs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;imu_colset&gt; [</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   bursts = "eobs_accelerations_raw",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   axes = "eobs_acceleration_axes",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   frequency = "eobs_acceleration_sampling_frequency_per_axis"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $raw_xyz</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;imu_colset&gt; [</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   X = "acceleration_raw_x",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Y = "acceleration_raw_y",</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Z = "acceleration_raw_z"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="fu">duplicated_acc_rows</span><span class="op">(</span><span class="va">d</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] FALSE FALSE  TRUE</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># `as_acc()` fails if duplicates exist</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/try.html" class="external-link">try</a></span><span class="op">(</span><span class="fu"><a href="as_acc.html">as_acc</a></span><span class="op">(</span><span class="va">d</span>, timestamp <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">timestamp</span>, track_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Detected multiple valid acc column sets.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error in as_acc(d, timestamp = d$timestamp, track_id = NULL) : </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   `x` contains 1 row with multiple sources of acc data.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> Use `duplicated_acc_rows()` (`?move2imu::duplicated_acc_rows()`) to identify</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   duplications.</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Extract from one colset to avoid conflicts</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="as_acc.html">as_acc</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">d</span>,</span></span>
+<span class="r-in"><span>  colset <span class="op">=</span> <span class="va">active_cols</span><span class="op">$</span><span class="va">raw_xyz</span>,</span></span>
+<span class="r-in"><span>  timestamp <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">timestamp</span>,</span></span>
+<span class="r-in"><span>  track_id <span class="op">=</span> <span class="cn">NULL</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;acceleration[3]&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] (1 2 3) &lt;NA&gt;    &lt;NA&gt;   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> # frequency: 5 [Hz]</span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 
