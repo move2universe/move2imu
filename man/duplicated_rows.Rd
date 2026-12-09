@@ -38,6 +38,34 @@ To resolve duplicated rows, pass a specific set of IMU columns to the
 \item \code{duplicated_gyro_rows()}: Checks gyroscope column sets used by \code{\link[=as_gyro]{as_gyro()}}.
 }
 }
+\examples{
+# Data frame with overlapping acceleration records in two different colsets
+d <- data.frame(
+  timestamp = as.POSIXct("2024-01-01", tz = "UTC") + c(0, 0.1, 0.2),
+  acceleration_raw_x = c(1, NA, 1),
+  acceleration_raw_y = c(2, NA, 2),
+  acceleration_raw_z = c(3, NA, 3),
+  eobs_accelerations_raw = c(NA, "1 2 3", "1 2 3"),
+  eobs_acceleration_axes = c(NA, "XYZ", "XYZ"),
+  eobs_acceleration_sampling_frequency_per_axis = c(NA, 10, 10)
+)
+
+active_cols <- active_acc_colsets(d)
+active_cols
+
+duplicated_acc_rows(d)
+
+# `as_acc()` fails if duplicates exist
+try(as_acc(d, timestamp = d$timestamp, track_id = NULL))
+
+# Extract from one colset to avoid conflicts
+as_acc(
+  d,
+  colset = active_cols$raw_xyz,
+  timestamp = d$timestamp,
+  track_id = NULL
+)
+}
 \seealso{
 \code{\link[=active_acc_colsets]{active_acc_colsets()}}, \code{\link[=active_mag_colsets]{active_mag_colsets()}},
 \code{\link[=active_gyro_colsets]{active_gyro_colsets()}} to identify available column sets in a

@@ -12,4 +12,7 @@ An \code{acc} vector with two bursts.
 \description{
 A simple \code{acc} vector for use in examples.
 }
+\examples{
+acc_example()
+}
 \keyword{internal}

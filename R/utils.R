@@ -6,6 +6,9 @@
 #'
 #' @keywords internal
 #' @export
+#'
+#' @examples
+#' acc_example()
 acc_example <- function() {
   acc(
     list(

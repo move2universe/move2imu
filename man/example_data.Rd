@@ -54,3 +54,8 @@ Only individual 5508292 is included.
 \emph{Source:} \url{https://www.movebank.org/cms/webapp?gwt_fragment=page=studies,path=study985143423}
 }
 }
+\examples{
+albatrosses()
+
+gulls()
+}

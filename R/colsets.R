@@ -359,6 +359,34 @@ active_colsets_ <- function(x, sensor, call = rlang::caller_env()) {
 #'
 #'   [as_acc()], [as_mag()], [as_gyro()] to extract IMU data from a
 #'   tabular data source.
+#'
+#' @examples
+#' # Data frame with overlapping acceleration records in two different colsets
+#' d <- data.frame(
+#'   timestamp = as.POSIXct("2024-01-01", tz = "UTC") + c(0, 0.1, 0.2),
+#'   acceleration_raw_x = c(1, NA, 1),
+#'   acceleration_raw_y = c(2, NA, 2),
+#'   acceleration_raw_z = c(3, NA, 3),
+#'   eobs_accelerations_raw = c(NA, "1 2 3", "1 2 3"),
+#'   eobs_acceleration_axes = c(NA, "XYZ", "XYZ"),
+#'   eobs_acceleration_sampling_frequency_per_axis = c(NA, 10, 10)
+#' )
+#'
+#' active_cols <- active_acc_colsets(d)
+#' active_cols
+#'
+#' duplicated_acc_rows(d)
+#'
+#' # `as_acc()` fails if duplicates exist
+#' try(as_acc(d, timestamp = d$timestamp, track_id = NULL))
+#'
+#' # Extract from one colset to avoid conflicts
+#' as_acc(
+#'   d,
+#'   colset = active_cols$raw_xyz,
+#'   timestamp = d$timestamp,
+#'   track_id = NULL
+#' )
 NULL
 
 #' @export
